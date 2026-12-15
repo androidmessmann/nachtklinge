@@ -1,0 +1,35 @@
+# Nachtklinge – Projektnotizen für Claude
+
+Antworte auf Deutsch, per du, gut verständlich: Der Besitzer ist kein Profi-Entwickler.
+
+## Idee
+Isometrisches Fantasy-Schleichspiel fürs Handy (später iOS/Android, zuerst im Browser über GitHub Pages).
+Die Diebin **Ryn** (violetter Umhang, roter Schal) schleicht allein durch nächtliche Burgen. Die Wachen haben Sichtkegel. Spielerisch angelehnt an Commandos und die Einzelmissionen von C&C, aber ohne Namen, Figuren oder Optik daraus zu übernehmen.
+Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
+
+## Feste Entscheidungen
+- **Kein Zeitdruck, keine Zeitwertung.** Die Spieler sollen in Ruhe ihren eigenen Weg finden. Das Ende würdigt den gewählten Stil (Geist / Schattenjägerin / Sturmwind), statt zu benoten.
+- **Grafikstil: stilisiertes 3D (Low-Poly)** mit fester Schrägansicht, echtem Mond- und Fackellicht, warmen Farben.
+- Mechaniken:
+  - Sichtkegel in Zonen: nah = sofort, mittel = auch im Dunkeln, fern = nur im Licht
+  - Fackeln löschen, Steine werfen
+  - Büsche zum Verstecken
+  - Wachen bewusstlos schlagen; Bewusstlose werden gefunden und lösen Alarm aus
+
+## Dateien
+- `index.html` – spielbarer 2D-Prototyp (Canvas) von Mission 1 „Der Burghof“: Befreie den Schmied Bram, flieh durchs Südtor.
+- `3d/index.html` – 3D-Look-Test mit three.js r128 (cdnjs): Burghof-Ausschnitt mit Licht, Ryn, 3 Wachen und Sichtkegeln. Tippen zum Laufen, Fackeln löschen.
+- Live: https://androidmessmann.github.io/nachtklinge/ und …/nachtklinge/3d/
+
+## Rückmeldungen des Besitzers
+- Mission 1 im 4. Versuch geschafft, 3 Wachen ausgeschaltet. Wenn man die Laufwege kennt, ist es leicht → Ausschalten soll einen Preis bekommen.
+- Die 2D-Grafik wirkt „wie C64“ → deshalb der Umstieg auf 3D.
+
+## Nächste Schritte (Vorschlag)
+1. 3D-Look verfeinern: Mauerwerk weniger klotzig, Bram als Figur, Nebel/Glühen, Feinschliff am Licht.
+2. Spiellogik aus dem 2D-Prototyp ins 3D übernehmen (Bram befreien, Steine, Ausschalten, Ende mit Stil).
+3. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
+4. Mission 2 mit neuen Elementen (z. B. Hunde, Schlüssel).
+
+## Arbeitsweise
+Commits mit kurzer deutscher Beschreibung direkt auf `main` pushen. GitHub Pages aktualisiert sich dann in 1–2 Minuten.
