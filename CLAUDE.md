@@ -37,7 +37,7 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 
 - Ryn als echtes 3D-Modell: `models/ryn.glb` (Higgsfield/Meshy, Konzeptbild „Halbelfe mit violettem Mundtuch“, Job d8be8433…; Modell-Job 385fa566…). Clip: Sneaky_Walk_inplace. Textur auf 1024 px verkleinert (0,9 MB).
   - Stolperfallen bei Meshy-GLBs in three r128: Größe an `geometry.boundingBox` messen, nicht mit Box3.setFromObject (Skelett in cm unter 0,01-Knoten → sonst 70× zu groß). Textur-`encoding` auf Linear setzen, sonst zu dunkel. Umriss hinter Mauern per `SkinnedMesh` mit `skinning:true`.
-  - Fehlen noch: Stehen (Idle, z. B. id 0) und Rennen (z. B. run_fast_… _inplace), je 8 Credits per `3d_rigging`.
+  - Zusatzbewegungen: `models/ryn_idle.glb` (Idle, id 0) und `models/ryn_run.glb` (Lean_Forward_Sprint_inplace, id 644), per `3d_rigging` auf das fertige Modell (je 8 Credits). Daraus nur Knoten + Animation behalten (Skript `tools/animonly.py`: Mesh/Textur raus → 46–136 KB). Im Spiel nur Quaternion-Spuren + Hips.position nutzen, Überblenden per Gewicht (`animRyn`).
 
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
