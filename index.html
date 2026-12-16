@@ -88,6 +88,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -373,6 +374,17 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
 /* ---------- state ---------- */
 let S={},aim=false,paused=true,AT=0,toastT=0;
 const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
+/* echtes 3D-Modell für Ryn (Higgsfield/Meshy); bis es geladen ist, bleibt die Baukasten-Figur */
+function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn.glb',gl=>{
+ const m=gl.scene,box=new T3.Box3().setFromObject(m),s=1.25/(box.max.y-box.min.y);m.scale.setScalar(s);m.position.y=-box.min.y*s;
+ const silM=new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
+ m.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ for(const o of meshes){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  if(o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
+ const u=ryn.g.userData;u.rig.b.visible=false;u.sils=sils;ryn.g.add(m);
+ ryn.mixer=new T3.AnimationMixer(m);const clip=gl.animations[0];if(clip){ryn.act=ryn.mixer.clipAction(clip);ryn.act.play()}
+},undefined,e=>console.warn('Ryn-Modell nicht geladen, nutze Ersatzfigur',e))}
+loadRyn();
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
 function reset(){
@@ -498,6 +510,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
+ if(ryn.mixer){if(ryn.act)ryn.act.timeScale=ryn.moving?(ryn.running?1.8:1.05):0;ryn.mixer.update(rdt)}
  for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
