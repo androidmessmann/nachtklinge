@@ -391,10 +391,11 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
  const u=e.g.userData;u.rig.b.visible=false;if(silM)u.sils=sils;u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
  m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o}});return m}
-/* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Fußweg vor-zurück × 2 pro Zyklus – damit die Füße beim Laufen nicht rutschen */
-function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 0;const m=e.g.userData.model,mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration;let lo=1e9,hi=-1e9;
- for(let i=0;i<=40;i++){mx.setTime(d*i/40);e.g.updateMatrixWorld(true);inv.copy(e.g.matrixWorld).invert();v.setFromMatrixPosition(e.foot.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)}
- mx.stopAllAction();mx.uncacheRoot(m);const r=2*(hi-lo)/d;SPD.set(clip,r);return r}
+/* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Der aufgesetzte Fuß wandert genau so schnell nach hinten,
+   wie die Figur vorankäme – damit die Füße beim Laufen nicht rutschen. Klappt auch bei Clips mit mehreren Schritten. */
+function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 0;const m=e.g.userData.model,mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration,n=120;let pz=null,back=0,tb=0;
+ for(let i=0;i<=n;i++){mx.setTime(d*i/n);e.g.updateMatrixWorld(true);inv.copy(e.g.matrixWorld).invert();v.setFromMatrixPosition(e.foot.matrixWorld).applyMatrix4(inv);if(pz!==null&&v.z<pz){back+=pz-v.z;tb+=d/n}pz=v.z}
+ mx.stopAllAction();mx.uncacheRoot(m);const r=tb>0?back/tb:0;SPD.set(clip,r);return r}
 function addClip(e,k,clip,once){if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');e.spd[k]=stride(e,clip);
  const old=e.acts[k],w=old?e.w[k]:k==='walk'?1:0;if(old)old.stop();const a=e.mixer.clipAction(clip);
  if(once){a.setLoop(T3.LoopOnce);a.clampWhenFinished=true}a.play();a.setEffectiveWeight(w);e.acts[k]=a;e.w[k]=w}
@@ -407,7 +408,7 @@ function animChar(e,dt,want,sp){const A=e.acts,W=e.w,k=Math.min(1,dt*8);if(!A[wa
  for(const n in sp)if(A[n])A[n].timeScale=e.spd[n]>.05?Math.min(3.2,sp[n]/e.spd[n]):1;
  e.mixer.update(dt)}
 loadChar(ryn,'models/ryn.glb',1.42,0xcbb8ff,[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb'],['walk','models/ryn_sneak.glb']]);
-loadChar(bram,'models/bram.glb',1.55,0xe6d6a8,[['idle','models/bram_idle.glb'],['sit','models/bram_sit.glb']]);
+loadChar(bram,'models/bram.glb',1.55,0xe6d6a8,[['idle','models/bram_idle.glb'],['sit','models/bram_sit.glb'],['run','models/bram_run.glb']]);
 /* Schemel im Käfig: Bram sitzt im Modell auf einem Stuhl – der Schemel wächst passend unter seine Hüfte */
 const stool=mk(new T3.CylinderGeometry(.16,.19,1,8),mat(0x6b4a2a));stool.visible=false;
 function stoolUpd(){const v=bram.sit&&bram.hips&&bram.w.sit>.5;stool.visible=!!v;if(!v)return;const p=new T3.Vector3().setFromMatrixPosition(bram.hips.matrixWorld),h=Math.max(.1,p.y-.2);stool.scale.y=h;stool.position.set(p.x,.1+h/2,p.z)}
@@ -543,7 +544,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
- if(bram.mixer){animChar(bram,rdt,bram.sit?'sit':bram.moving?'walk':'idle',{walk:bram.moving?bram.v||2.4:0});stoolUpd()}
+ if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
  for(const g of guards)if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearUpd(g)}
  for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
