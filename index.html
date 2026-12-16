@@ -390,7 +390,7 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=e.g.userData;u.rig.b.visible=false;if(silM)u.sils=sils;u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
- m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o}});return m}
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});return m}
 /* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Der aufgesetzte Fuß wandert genau so schnell nach hinten,
    wie die Figur vorankäme – damit die Füße beim Laufen nicht rutschen. Klappt auch bei Clips mit mehreren Schritten. */
 function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 0;const m=e.g.userData.model,mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration,n=120;let pz=null,back=0,tb=0;
@@ -398,7 +398,9 @@ function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 
  mx.stopAllAction();mx.uncacheRoot(m);const r=tb>0?back/tb:0;SPD.set(clip,r);return r}
 function addClip(e,k,clip,once){if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');e.spd[k]=stride(e,clip);
  const old=e.acts[k],w=old?e.w[k]:k==='walk'?1:0;if(old)old.stop();const a=e.mixer.clipAction(clip);
- if(once){a.setLoop(T3.LoopOnce);a.clampWhenFinished=true}a.play();a.setEffectiveWeight(w);e.acts[k]=a;e.w[k]=w}
+ if(once){a.setLoop(T3.LoopOnce);a.clampWhenFinished=true}
+ else{a.time=Math.random()*clip.duration;if(k==='idle'||k==='sit')a.timeScale=.82+Math.random()*.3}/* jede Figur an anderer Stelle und im eigenen Takt – sonst atmen alle im Gleichschritt */
+ a.play();a.setEffectiveWeight(w);e.acts[k]=a;e.w[k]=w}
 function loadChar(e,f,h,sil,clips){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);addClip(e,'walk',gl.animations[0]);
  for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{})}).catch(err=>console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err))}
 /* Bewegung überblenden; sp = gewünschtes Tempo je Clip, daraus die Abspielgeschwindigkeit */
@@ -412,7 +414,14 @@ loadChar(bram,'models/bram.glb',1.55,0xe6d6a8,[['idle','models/bram_idle.glb'],[
 /* Schemel im Käfig: Bram sitzt im Modell auf einem Stuhl – der Schemel wächst passend unter seine Hüfte */
 const stool=mk(new T3.CylinderGeometry(.16,.19,1,8),mat(0x6b4a2a));stool.visible=false;
 function stoolUpd(){const v=bram.sit&&bram.hips&&bram.w.sit>.5;stool.visible=!!v;if(!v)return;const p=new T3.Vector3().setFromMatrixPosition(bram.hips.matrixWorld),h=Math.max(.1,p.y-.2);stool.scale.y=h;stool.position.set(p.x,.1+h/2,p.z)}
-/* Speer der Modell-Wachen: hängt an der rechten Hand, bleibt aber aufrecht (bei Alarm gesenkt, bewusstlos am Boden) */
+/* Knochen in eine Richtung drehen (Richtung im Körperraum der Figur: x links, y oben, z vorn) */
+const _p=new T3.Vector3(),_c=new T3.Vector3(),_t=new T3.Vector3(),_q=new T3.Quaternion(),_w=new T3.Quaternion(),_pq=new T3.Quaternion();
+function aimBone(b,child,dir,g){_p.setFromMatrixPosition(b.matrixWorld);_c.setFromMatrixPosition(child.matrixWorld).sub(_p).normalize();_t.copy(dir).applyQuaternion(g.quaternion).normalize();
+ _q.setFromUnitVectors(_c,_t);b.getWorldQuaternion(_w);_w.premultiply(_q);b.parent.getWorldQuaternion(_pq);b.quaternion.copy(_pq.invert().multiply(_w));b.updateMatrixWorld(true)}
+/* rechter Arm hält den Speer: Die Clips lassen beide Arme pendeln, deshalb wird der rechte Arm hier festgelegt */
+const ARM_UP=new T3.Vector3(-.18,-1,.3),ARM_FORE=new T3.Vector3(-.06,.2,1);
+function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.updateMatrixWorld(true);aimBone(g.rArm,g.rFore,ARM_UP,g.g);aimBone(g.rFore,g.hand,ARM_FORE,g.g)}
+/* Speer der Modell-Wachen: steckt in der rechten Faust, bleibt aber aufrecht (bei Alarm gesenkt, bewusstlos am Boden) */
 function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
  const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
  if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
@@ -545,8 +554,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  pose(ryn,rdt);pose(bram,rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
- for(const g of guards)if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearUpd(g)}
- for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
