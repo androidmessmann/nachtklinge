@@ -40,6 +40,7 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
 3. Figuren aufwerten (echte 3D-Modelle, z. B. Higgsfield 3D + Mixamo-Animationen).
 4. Mission 2 mit neuen Elementen (z. B. Hunde, Schlüssel).
+5. Idee des Besitzers (erinnert ihn an Thief): Fackeln aus der Ferne löschen. Eigene Umsetzung: **Wasserbeutel für Ryns Schleuder** (begrenzte Anzahl, wie die Steine). Keine Namen oder Begriffe aus Thief übernehmen.
 
 ## Arbeitsweise
 Commits mit kurzer deutscher Beschreibung direkt auf `main` pushen. GitHub Pages aktualisiert sich dann in 1–2 Minuten.

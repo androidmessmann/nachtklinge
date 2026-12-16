@@ -253,46 +253,92 @@ const SP=torches.length*6,spGeo=new T3.BufferGeometry();spGeo.setAttribute('posi
 scene.add(new T3.Points(spGeo,new T3.PointsMaterial({map:glowTex,color:0xffb050,size:5*renderer.getPixelRatio(),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false})));
 
 /* ---------- characters ---------- */
-function legPair(c,y,len,spread,p){return[-1,1].map(s=>{const g=new T3.Group();g.position.set(s*spread,y,0);p.add(g);mk(new T3.CylinderGeometry(.065,.06,len,6),mat(c),0,-len/2,0,g);return g})}
-function labelSprite(g){const l=new T3.Sprite(new T3.SpriteMaterial({map:TEX['!'],depthTest:false,transparent:true,fog:false}));l.position.y=2.25;l.scale.set(.5,.5,1);l.visible=false;l.renderOrder=30;g.add(l);return l}
-function makeGuard(){const g=new T3.Group(),b=new T3.Group();g.add(b);const legs=legPair(0x34363f,.42,.38,.1,b),steel={metalness:.55,roughness:.35};
- mk(new T3.CylinderGeometry(.2,.25,.44,8),mat(0x8d94a1,{metalness:.3,roughness:.55}),0,.64,0,b);
- for(const z of[.2,-.2])mk(new T3.BoxGeometry(.32,.42,.06),mat(0x2b59bd),0,.62,z,b);
- mk(new T3.BoxGeometry(.1,.1,.03),mat(0xe6b43a),0,.68,.235,b).rotation.z=Math.PI/4;
- mk(new T3.CylinderGeometry(.235,.235,.07,8),mat(0x5a3a1e),0,.44,0,b);
- for(const s of[-1,1])mk(new T3.CylinderGeometry(.06,.055,.38,6),mat(0x8d94a1),s*.27,.62,0,b).rotation.z=s*.15;
- mk(new T3.SphereGeometry(.15,10,8),mat(0xe0ab82),0,1.0,0,b);
- mk(new T3.SphereGeometry(.172,12,6,0,Math.PI*2,0,Math.PI/2),mat(0xc9ced8,steel),0,1.03,0,b);
- mk(new T3.CylinderGeometry(.24,.24,.03,14),mat(0xc9ced8,steel),0,1.03,0,b);
- for(const s of[-1,1])mk(new T3.SphereGeometry(.022,6,4),basic(0x1a1410),s*.055,.99,.14,b);
- const sp=new T3.Group();sp.position.set(.34,0,.06);b.add(sp);mk(new T3.CylinderGeometry(.022,.022,1.75,5),mat(0x6e4826),0,.9,0,sp);mk(new T3.ConeGeometry(.06,.22,6),mat(0xd5d9e0,steel),0,1.88,0,sp);
- g.userData={legs,b,lab:labelSprite(g)};scene.add(g);return g}
-function makeRyn(){const g=new T3.Group(),b=new T3.Group();g.add(b);const legs=legPair(0x231b33,.32,.3,.09,b);
- mk(new T3.ConeGeometry(.33,.8,9),mat(0x5d3aa6),0,.45,0,b);
- mk(new T3.SphereGeometry(.2,12,10),mat(0x51329a),0,.93,0,b);
- mk(new T3.SphereGeometry(.135,10,8),basic(0x150f22),0,.91,.1,b);
- for(const s of[-1,1])mk(new T3.SphereGeometry(.026,6,4),basic(0xffd75e),s*.055,.93,.228,b);
- mk(new T3.ConeGeometry(.1,.27,6),mat(0x51329a),0,1.07,-.13,b).rotation.x=-.9;
- mk(new T3.TorusGeometry(.17,.055,6,14),mat(0xdd3a40),0,.75,0,b).rotation.x=Math.PI/2;
- const tail=new T3.Group();tail.position.set(0,.75,-.15);b.add(tail);mk(new T3.BoxGeometry(.1,.035,.36),mat(0xdd3a40),0,0,-.17,tail);
- mk(new T3.BoxGeometry(.03,.03,.3),mat(0xdfe3ea,{metalness:.7,roughness:.25}),.29,.42,.08,b).rotation.x=.5;
- g.userData={legs,b,tail};scene.add(g);return g}
-function makeBram(){const g=new T3.Group(),b=new T3.Group();g.add(b);const legs=legPair(0x3a2c20,.4,.36,.11,b);
- mk(new T3.CylinderGeometry(.24,.28,.46,8),mat(0x7a5a3a),0,.62,0,b);
- mk(new T3.BoxGeometry(.3,.4,.05),mat(0x4a3422),0,.6,.25,b);
- for(const s of[-1,1])mk(new T3.CylinderGeometry(.075,.07,.38,6),mat(0xd09a72),s*.31,.62,0,b).rotation.z=s*.2;
- mk(new T3.SphereGeometry(.16,10,8),mat(0xd8a47a),0,1.0,0,b);
- mk(new T3.SphereGeometry(.125,8,6,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0x6a4529),0,.96,.06,b);
- for(const s of[-1,1])mk(new T3.SphereGeometry(.022,6,4),basic(0x1a1410),s*.055,1.03,.145,b);
- g.userData={legs,b};scene.add(g);return g}
+function labelSprite(g,y){const l=new T3.Sprite(new T3.SpriteMaterial({map:TEX['!'],depthTest:false,transparent:true,fog:false}));l.position.y=y;l.scale.set(.5,.5,1);l.visible=false;l.renderOrder=30;g.add(l);return l}
+const sm=(geo,m,x,y,z,p)=>{const o=mk(geo,m,x,y,z,p);o.castShadow=false;return o};
+/* Gelenk-Gerüst: Hüfte → Oberschenkel → Knie → Unterschenkel/Stiefel, Schulter → Oberarm → Ellbogen → Unterarm/Hand */
+function limb(p,x,y,l1,l2,r,m1,m2,end,em){const a=new T3.Group();a.position.set(x,y,0);p.add(a);
+ mk(new T3.CylinderGeometry(r,r*.88,l1,7),m1,0,-l1/2,0,a);sm(new T3.SphereGeometry(r*.9,7,5),m2,0,-l1,0,a);
+ const k=new T3.Group();k.position.y=-l1;a.add(k);mk(new T3.CylinderGeometry(r*.88,r*.72,l2,7),m2,0,-l2/2,0,k);
+ if(end==='boot')mk(new T3.BoxGeometry(r*2.1,.075,r*2+.11),em,0,-l2-.0225,.045,k);else sm(new T3.SphereGeometry(r*.95,7,5),em,0,-l2-.02,0,k);
+ return{a,k}}
+function rig(o){const g=new T3.Group(),b=new T3.Group();g.add(b);o.hy=o.l1+o.l2+.06;const hip=new T3.Group();hip.position.y=o.hy;b.add(hip);
+ const legs=[-1,1].map(s=>limb(hip,s*o.hw,0,o.l1,o.l2,o.lr,mat(o.leg),mat(o.leg2||o.leg),'boot',mat(o.boot)));
+ const torso=new T3.Group();hip.add(torso);
+ const arms=[-1,1].map(s=>limb(torso,s*o.sw,o.sy,o.a1,o.a2,o.ar,mat(o.arm),mat(o.arm2||o.arm),'hand',mat(o.hand)));
+ const head=new T3.Group();head.position.y=o.ny;torso.add(head);
+ const R={g,b,hip,torso,head,legs,arms,o};g.userData={rig:R,b};scene.add(g);return R}
+function makeGuard(){const R=rig({l1:.27,l2:.26,lr:.068,hw:.1,leg:0x3a3d48,boot:0x2a2420,sw:.25,sy:.4,a1:.22,a2:.21,ar:.06,arm:0x8d94a1,hand:0x4a3424,ny:.6}),t=R.torso,h=R.head,
+  steel=mat(0xc9ced8,{metalness:.55,roughness:.35}),mail=mat(0x8d94a1,{metalness:.35,roughness:.55}),blue=mat(0x2b59bd);
+ mk(new T3.CylinderGeometry(.19,.17,.46,8),mail,0,.2,0,t);
+ for(const z of[.175,-.175])mk(new T3.BoxGeometry(.3,.56,.035),blue,0,.15,z,t);
+ sm(new T3.BoxGeometry(.11,.11,.03),mat(0xe6b43a),0,.27,.2,t).rotation.z=Math.PI/4;
+ mk(new T3.CylinderGeometry(.2,.2,.06,10),mat(0x5a3a1e),0,.02,0,t);sm(new T3.BoxGeometry(.06,.05,.03),mat(0xc9a43a,IRON),0,.02,.2,t);
+ for(const s of[-1,1])mk(new T3.SphereGeometry(.105,8,6,0,Math.PI*2,0,Math.PI/2),steel,s*.24,.42,0,t);
+ mk(new T3.CylinderGeometry(.07,.08,.1,7),mail,0,.48,0,t);
+ mk(new T3.SphereGeometry(.14,10,8),mat(0xe0ab82),0,0,0,h);
+ mk(new T3.SphereGeometry(.157,12,6,0,Math.PI*2,0,Math.PI/2),steel,0,.035,0,h);
+ mk(new T3.CylinderGeometry(.245,.25,.025,16),steel,0,.035,0,h);
+ sm(new T3.CylinderGeometry(.158,.158,.03,14),mat(0x5a3a1e),0,.05,0,h);
+ sm(new T3.BoxGeometry(.13,.028,.03),mat(0x5a3a22),0,-.055,.128,h);
+ for(const s of[-1,1])sm(new T3.SphereGeometry(.02,6,4),basic(0x1a1410),s*.052,.0,.13,h);
+ const sp=new T3.Group();sp.position.y=-R.o.a2-.02;R.arms[1].k.add(sp);
+ mk(new T3.CylinderGeometry(.02,.02,1.7,5),mat(0x6e4826),0,.28,0,sp);mk(new T3.ConeGeometry(.05,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.23,0,sp);
+ sm(new T3.CylinderGeometry(.03,.03,.05,6),mat(0xc9a43a,IRON),0,1.11,0,sp);
+ R.spear=sp;R.g.userData.lab=labelSprite(R.g,1.85);return R.g}
+function makeRyn(){const R=rig({l1:.24,l2:.23,lr:.056,hw:.085,leg:0x2a2238,boot:0x4a3020,sw:.2,sy:.34,a1:.19,a2:.18,ar:.048,arm:0x4a3380,arm2:0x5a3a22,hand:0x2a2030,ny:.5}),t=R.torso,h=R.head,
+  cloak=0x5d3aa6,hood=0x51329a;
+ mk(new T3.CylinderGeometry(.145,.16,.38,8),mat(0x3e2d5c),0,.17,0,t);
+ mk(new T3.CylinderGeometry(.17,.21,.16,8),mat(0x3e2d5c),0,-.04,0,t);
+ mk(new T3.CylinderGeometry(.165,.165,.05,10),mat(0x5a3a1e),0,.04,0,t);sm(new T3.BoxGeometry(.05,.045,.03),mat(0xe0b040,IRON),0,.04,.165,t);
+ mk(new T3.BoxGeometry(.08,.09,.05),mat(0x6b4524),.13,.0,.1,t);
+ mk(new T3.BoxGeometry(.04,.24,.035),mat(0x2a2030),-.12,.02,-.15,t).rotation.z=.55;
+ mk(new T3.SphereGeometry(.2,12,6,0,Math.PI*2,0,Math.PI/2.3),mat(hood),0,.33,0,t).scale.y=.55;
+ const cape=new T3.Group();cape.position.set(0,.42,-.03);t.add(cape);
+ mk(new T3.CylinderGeometry(.13,.3,.7,12,1,true,Math.PI*.3,Math.PI*1.4),mat(cloak,{side:T3.DoubleSide}),0,-.35,0,cape);
+ mk(new T3.TorusGeometry(.105,.042,6,14),mat(0xdd3a40),0,.42,0,t).rotation.x=Math.PI/2;
+ const tail=new T3.Group();tail.position.set(.06,.42,-.1);t.add(tail);mk(new T3.BoxGeometry(.08,.03,.32),mat(0xdd3a40),0,0,-.15,tail);
+ mk(new T3.SphereGeometry(.185,12,10),mat(hood),0,.0,-.01,h);
+ sm(new T3.SphereGeometry(.128,10,8),basic(0x150f22),0,-.01,.075,h);
+ for(const s of[-1,1])sm(new T3.SphereGeometry(.025,6,4),basic(0xffd75e),s*.052,.0,.19,h);
+ mk(new T3.ConeGeometry(.09,.26,6),mat(hood),0,.12,-.13,h).rotation.x=-.95;
+ const dg=new T3.Group();dg.position.y=-R.o.a2-.03;R.arms[1].k.add(dg);
+ sm(new T3.BoxGeometry(.09,.02,.025),mat(0x8a6a2a,IRON),0,-.03,0,dg);mk(new T3.BoxGeometry(.022,.2,.01),mat(0xdfe3ea,{metalness:.7,roughness:.25}),0,-.14,0,dg);
+ R.cape=cape;R.tail=tail;R.g.userData.crouch=true;return R.g}
+function makeBram(){const R=rig({l1:.25,l2:.24,lr:.075,hw:.11,leg:0x4a3a2a,boot:0x2a2018,sw:.27,sy:.38,a1:.21,a2:.2,ar:.075,arm:0xb89a6a,arm2:0xd09a72,hand:0xd09a72,ny:.57}),t=R.torso,h=R.head,skin=mat(0xd8a47a);
+ mk(new T3.CylinderGeometry(.23,.19,.44,8),mat(0xb89a6a),0,.19,0,t);
+ mk(new T3.BoxGeometry(.32,.6,.04),mat(0x5a3a22),0,.05,.205,t);
+ for(const s of[-1,1])sm(new T3.BoxGeometry(.03,.25,.02),mat(0x5a3a22),s*.12,.34,.19,t);
+ mk(new T3.CylinderGeometry(.2,.2,.05,10),mat(0x3a2818),0,.0,0,t);
+ const hm=new T3.Group();hm.position.set(.22,-.02,.02);t.add(hm);mk(new T3.CylinderGeometry(.018,.018,.3,5),mat(0x6e4826),0,-.1,0,hm);mk(new T3.BoxGeometry(.13,.065,.065),mat(0x3d4048,IRON),0,.05,0,hm);
+ mk(new T3.CylinderGeometry(.08,.09,.1,7),skin,0,.46,0,t);
+ mk(new T3.SphereGeometry(.15,10,8),skin,0,0,0,h);
+ mk(new T3.SphereGeometry(.13,8,6,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0x8a4a2a),0,-.04,.05,h);
+ mk(new T3.ConeGeometry(.08,.16,6),mat(0x8a4a2a),0,-.17,.09,h).rotation.x=Math.PI+.35;
+ for(const s of[-1,1]){sm(new T3.SphereGeometry(.022,6,4),basic(0x1a1410),s*.055,.03,.135,h);sm(new T3.BoxGeometry(.06,.018,.02),mat(0x6a3a1e),s*.055,.07,.13,h);sm(new T3.SphereGeometry(.035,6,4),skin,s*.15,0,0,h)}
+ return R.g}
 function addSil(g,color){const sm=new T3.MeshBasicMaterial({color,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false}),list=[];g.traverse(o=>{if(o.isMesh)list.push(o)});
  g.userData.sils=list.map(m=>{const s=new T3.Mesh(m.geometry,sm);s.position.copy(m.position);s.rotation.copy(m.rotation);s.scale.copy(m.scale);s.renderOrder=20;s.visible=false;m.parent.add(s);return s})}
 const occluded=(x,z)=>{const i=x|0,j=z|0;return[[1,0],[0,1],[1,1],[2,1],[1,2],[2,2]].some(([a,b])=>tH(i+a,j+b)>.9)};
-function pose(e,dt){const u=e.g.userData,b=u.b;
- if(e.down){b.rotation.x+=(1.45-b.rotation.x)*Math.min(1,dt*6);b.position.y=.06;u.legs.forEach(l=>l.rotation.x=0);e.g.position.set(e.x,.1,e.z);e.g.rotation.y=e.a;return}
- if(e.sit){b.position.y=-.2;u.legs.forEach(l=>l.rotation.x=-1.4)}else{b.position.y=0;e.ph+=e.moving?dt*(e.running||e.state==='alert'?13:8):0;const s=e.moving?Math.sin(e.ph):0;u.legs[0].rotation.x=s*.6;u.legs[1].rotation.x=-s*.6}
- e.g.position.set(e.x,.1+(e.moving?Math.abs(Math.cos(e.ph))*.05:0),e.z);e.g.rotation.y=e.a;
- if(u.tail)u.tail.rotation.x=.35+Math.sin(AT*7)*.12+(e.moving?.35:0);
+function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12),L=(ob,p,v)=>{ob[p]+=(v-ob[p])*k};
+ const run=!e.down&&(e.running||e.state==='alert'),mv=!e.down&&e.moving;
+ let th=[0,0],kn=[0,0],ua=[0,0],el=[-.2,-.2],lean=0,hy=o.hy,hd=0,by=0;
+ if(e.down){L(b.rotation,'x',1.45);b.position.y=.07;ua=[-.4,.3];el=[-.3,-.2];kn=[.2,.4]}
+ else{L(b.rotation,'x',0);b.position.y=0;
+  if(mv)e.ph+=dt*(run?12:e.def?6.5:8.5);
+  const s=Math.sin(e.ph),c=Math.cos(e.ph),amp=mv?(run?.8:.5):0;
+  th=[-s*amp,s*amp];kn=[Math.max(0,c)*amp*1.4,Math.max(0,-c)*amp*1.4];
+  ua=[s*amp*.8,-s*amp*.8];el=el.map(v=>v-(run?.8:.15));
+  by=mv?Math.abs(c)*(run?.05:.025):Math.sin(AT*2.2+e.x)*.006;lean=run?.28:mv?.06:0;
+  if(u.crouch&&!run){const q=.42;th=th.map(v=>v-q);kn=kn.map(v=>v+q*2);hy-=(o.l1+o.l2)*(1-Math.cos(q));lean+=.3;ua=ua.map(v=>v*.6-.25);el=el.map(v=>v-.5)}
+  if(e.sit){hy=.19;th=[-1.9,-1.9];kn=[2.4,2.4];ua=[-1.05,-1.05];el=[-.55,-.55];lean=.25;hd=.3;by=0}
+  if(R.spear){const al=e.state==='alert';ua[1]=al?-.8:-.15;el[1]=al?-.5:-1.1}}
+ L(R.hip.position,'y',hy);L(R.torso.rotation,'x',lean);L(R.head.rotation,'x',hd);
+ for(let n=0;n<2;n++){L(R.legs[n].a.rotation,'x',th[n]);L(R.legs[n].k.rotation,'x',kn[n]);L(R.arms[n].a.rotation,'x',ua[n]);L(R.arms[n].k.rotation,'x',el[n])}
+ R.arms[0].a.rotation.z=-.08;R.arms[1].a.rotation.z=.08;
+ if(R.spear)R.spear.rotation.x=-(R.torso.rotation.x+R.arms[1].a.rotation.x+R.arms[1].k.rotation.x)+(e.state==='alert'?1.35:0);
+ if(R.cape)R.cape.rotation.x=.1+(mv?.2:0)+(run?.4:0)+Math.sin(AT*3)*.04-R.torso.rotation.x*.7;
+ if(R.tail)R.tail.rotation.x=.35+Math.sin(AT*7)*.12+(mv?.35:0);
+ e.g.position.set(e.x,.1+by,e.z);e.g.rotation.y=e.a;
  if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}}
 
 /* ---------- vision cones, rings ---------- */
@@ -453,7 +499,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
  for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
-  l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:2.25}
+  l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
   t.light.intensity+=((on?2.6*f:0)-t.light.intensity)*Math.min(1,rdt*8);t.f1.visible=t.f2.visible=t.glow.visible=on;
