@@ -51,6 +51,9 @@ Licht als echte Spielmechanik – vom Besitzer gewünscht (Vorbild Thief, eigene
 - Danach Wasserbeutel für die Schleuder (Fackeln aus der Ferne löschen) und Bodengeräusche.
 - Am Handy getestet (16.12.2026): 3D-Modelle laufen und sehen gut aus.
 
+## Missionsideen des Besitzers
+- **Turm erklettern (16.12.2026):** Ryn klettert an einem Seil/Enterhaken eine Turmwand hoch, um oben z. B. eine Karte zu holen. Beim Klettern kann sie sich weder verstecken noch fliehen → erst alle Fackeln an der Turmwand mit Wasserbeuteln (Schleuder) löschen, dann im Dunkeln hoch. Evtl. Wache auf dem Wehrgang mit erkennbarem Blickrhythmus über die Brüstung. Kletter-Animationen gibt es bei Meshy (Kategorie Climbing). Setzt Lichtmechanik + Wasserbeutel voraus.
+
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
 2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
