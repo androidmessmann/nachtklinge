@@ -6,9 +6,9 @@ Die Diebin Ryn schleicht allein durch nächtliche Burgen, weicht den Sichtkegeln
 
 ## Spielen
 
-`index.html` im Browser öffnen. Es braucht keine Installation und keinen Server.
+https://androidmessmann.github.io/nachtklinge/ im Browser öffnen, am Handy oder am PC. Es braucht keine Installation.
 
 ## Stand
 
-- Mission 1 „Der Burghof“: Befreie den Schmied Bram aus dem Kerker und flieh durch das Südtor.
-- Platzhaltergrafik, komplett in Canvas gezeichnet.
+- Mission 1 „Der Burghof“ in stilisiertem 3D mit Mond- und Fackellicht: Befreie den Schmied Bram aus dem Käfig und flieh durch das Südtor.
+- Der frühere 2D-Prototyp liegt unter `2d/`.

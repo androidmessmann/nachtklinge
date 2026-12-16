@@ -17,18 +17,25 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
   - Wachen bewusstlos schlagen; Bewusstlose werden gefunden und lösen Alarm aus
 
 ## Dateien
-- `index.html` – spielbarer 2D-Prototyp (Canvas) von Mission 1 „Der Burghof“: Befreie den Schmied Bram, flieh durchs Südtor.
-- `3d/index.html` – 3D-Look-Test mit three.js r128 (cdnjs): Burghof-Ausschnitt mit Licht, Ryn, 3 Wachen und Sichtkegeln. Tippen zum Laufen, Fackeln löschen.
-- Live: https://androidmessmann.github.io/nachtklinge/ und …/nachtklinge/3d/
+- `index.html` – **Hauptspiel in 3D** (three.js r128 von cdnjs, alles in einer Datei). Mission 1 „Der Burghof“ (22×16 Felder):
+  - Garten mit Hecken im Westen, Käfig mit Bram am Bergfried im Nordosten, Flucht durchs Südtor
+  - 4 Wachen, 6 Fackeln, Steine, Ausschalten, Ende mit Stilwertung
+  - Mit `#test` in der Adresse gibt es `window.NK` für automatische Tests.
+- `2d/index.html` – alter 2D-Prototyp (Canvas), nur noch als Referenz.
+- `3d/index.html` – leitet auf die Hauptseite weiter (alter Link).
+- Live: https://androidmessmann.github.io/nachtklinge/
 
 ## Rückmeldungen des Besitzers
 - Mission 1 im 4. Versuch geschafft, 3 Wachen ausgeschaltet. Wenn man die Laufwege kennt, ist es leicht → Ausschalten soll einen Preis bekommen.
 - Die 2D-Grafik wirkt „wie C64“ → deshalb der Umstieg auf 3D.
 
+## Erledigt (16.12.2026)
+- 3D-Mission vollständig spielbar: Mauerwerk im Läuferverband, Hecken, Blumen, Glühwürmchen, Funken, Pfützen, Käfig mit Tür, Torhaus, Bram als Figur. Umrisse hinter Mauern und Bodenring unter Ryn.
+
 ## Nächste Schritte (Vorschlag)
-1. 3D-Look verfeinern: Mauerwerk weniger klotzig, Bram als Figur, Nebel/Glühen, Feinschliff am Licht.
-2. Spiellogik aus dem 2D-Prototyp ins 3D übernehmen (Bram befreien, Steine, Ausschalten, Ende mit Stil).
-3. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
+1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
+2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
+3. Figuren aufwerten (echte 3D-Modelle, z. B. Higgsfield 3D + Mixamo-Animationen).
 4. Mission 2 mit neuen Elementen (z. B. Hunde, Schlüssel).
 
 ## Arbeitsweise
