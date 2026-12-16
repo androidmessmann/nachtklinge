@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Stein</dt><dd>Knopf, dann Ziel antippen: lenkt Wachen ab</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
     </dl>
-    <p class="tip">Im Dunkeln sehen Wachen nur den kräftigen inneren Teil ihres Sichtkegels. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
+    <p class="tip">Im Dunkeln sehen Wachen nur den kräftigen inneren Teil ihres Sichtkegels. In Büschen bist du unsichtbar. Ein geworfener Stein lockt Wachen von ihrem Platz weg. Bewusstlose Wachen werden von anderen gefunden.</p>
     <button id="go">Mission starten</button>
   </div>
 </div>
@@ -100,7 +100,7 @@ const MAP=[
 "#,,,,B,H............Cl",
 "#,B,,,,H.........IIIIl",
 "#,,,,,,,.........J.PIl",
-"#,,B,,,H........TIIIIl",
+"#,,B,,,H.........IIIIl",
 "#B,,,,BH..T.........Rl",
 "#,,,,,,H.....W......Rl",
 "#HH,HHHH.CC..........l",
@@ -112,9 +112,9 @@ const MAP=[
 "#B,,,,,H.............l",
 "#llllllllGEEGlllllllll"];
 const GUARDS=[
- {wp:[[9.5,2.5],[15.5,2.5],[15.5,6.5],[9.5,5.5]]},
+ {wp:[[9.5,2.5],[13.5,2.5],[13.5,6.5],[9.5,5.5]]},
  {wp:[[9.5,12.5],[19.5,12.5],[19.5,9.5],[12.5,9.5]]},
- {post:[16.5,3.5],a:-Math.PI/2,amp:.7},
+ {post:[16.5,6.5],a:0,amp:.9},
  {post:[10.5,14.5],a:Math.PI,amp:.8}];
 const W=MAP[0].length,H=MAP.length,HA=.6,DEF='Tippen: schleichen · Doppeltipp: rennen';
 const T=[],gate={i:0,j:0,open:false};let START,PRIS;
@@ -348,7 +348,7 @@ function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.leng
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>7)return 0;if(!body&&o.hid&&d>1.5)return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const L=lit(o.x,o.z);if(d>(L?6:3.4)*(S.alarm?1.15:1))return 0;
- if(ray(g.x,g.z,an,d)<d-.05)return 0;let r=d<1.8?3:(L?1.1:.7);if(o.running)r*=1.4;return r}
+ if(ray(g.x,g.z,an,d)<d-.05)return 0;let r=d<1.8?2.2:(L?1.1:.7);if(o.running)r*=1.4;return r}
 function investigate(g,x,z){if(g.down||g.state==='alert')return;g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
