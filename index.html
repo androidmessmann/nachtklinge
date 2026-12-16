@@ -390,7 +390,13 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=e.g.userData;u.rig.b.visible=false;if(silM)u.sils=sils;u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
- m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});return m}
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
+ /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
+ if(e.hand){let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hi=sk?sk.skeleton.bones.indexOf(e.hand):-1;
+  if(hi>=0){const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),acc=new T3.Vector3();let n=0;
+   for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.array[i*4+k]===hi)w+=SW.array[i*4+k];if(w>.5){acc.add(v.fromBufferAttribute(P,i).applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[hi]));n++}}
+   if(n)e.handOff=acc.divideScalar(n)}}
+ return m}
 /* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Der aufgesetzte Fuß wandert genau so schnell nach hinten,
    wie die Figur vorankäme – damit die Füße beim Laufen nicht rutschen. Klappt auch bei Clips mit mehreren Schritten. */
 function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 0;const m=e.g.userData.model,mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration,n=120;let pz=null,back=0,tb=0;
@@ -425,7 +431,7 @@ function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.
 function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
  const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
  if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
- else{s.position.setFromMatrixPosition(g.hand.matrixWorld).add(_t.copy(ARM_FORE).normalize().multiplyScalar(.07).applyQuaternion(g.g.quaternion));s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
+ else{if(g.handOff)s.position.copy(g.handOff).applyMatrix4(g.hand.matrixWorld);else s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
 if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
