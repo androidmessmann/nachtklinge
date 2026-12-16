@@ -376,7 +376,9 @@ let S={},aim=false,paused=true,AT=0,toastT=0;
 const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
 /* echtes 3D-Modell für Ryn (Higgsfield/Meshy); bis es geladen ist, bleibt die Baukasten-Figur */
 function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn.glb',gl=>{
- const m=gl.scene,box=new T3.Box3().setFromObject(m),s=1.25/(box.max.y-box.min.y);m.scale.setScalar(s);m.position.y=-box.min.y*s;
+ /* Meshy-Modelle: Geometrie in Metern, Skelett in Zentimetern unter einem 0,01-Knoten – gerendert wird in Geometrie-Einheiten, also danach skalieren */
+ const m=gl.scene;let gb=null;m.traverse(o=>{if(o.isSkinnedMesh&&!gb){o.geometry.computeBoundingBox();gb=o.geometry.boundingBox}});
+ if(!gb)gb=new T3.Box3().setFromObject(m);const s=1.25/(gb.max.y-gb.min.y);m.scale.setScalar(s);m.position.y=-gb.min.y*s;
  const silM=new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
  m.traverse(o=>{if(o.isMesh)meshes.push(o)});
  for(const o of meshes){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
