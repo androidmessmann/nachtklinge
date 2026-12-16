@@ -375,6 +375,7 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
 let S={},aim=false,paused=true,AT=0,toastT=0;
 const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
 /* echtes 3D-Modell für Ryn (Higgsfield/Meshy); bis es geladen ist, bleibt die Baukasten-Figur */
+const SNEAK=2.3,RUN=4.2;/* Ryns Tempo in Feldern pro Sekunde */
 function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn.glb',gl=>{
  /* Meshy-Modelle: Geometrie in Metern, Skelett in Zentimetern unter einem 0,01-Knoten – gerendert wird in Geometrie-Einheiten, also danach skalieren */
  const m=gl.scene;let gb=null;m.traverse(o=>{if(o.isSkinnedMesh&&!gb){o.geometry.computeBoundingBox();gb=o.geometry.boundingBox}});
@@ -385,14 +386,21 @@ function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn
   const mt=o.material;if(mt&&mt.map){mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
   if(o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=ryn.g.userData;u.rig.b.visible=false;u.sils=sils;ryn.g.add(m);
- ryn.mixer=new T3.AnimationMixer(m);ryn.acts={};ryn.w={};
- const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(k==='walk'?1:0);ryn.acts[k]=a;ryn.w[k]=k==='walk'?1:0};
+ ryn.mixer=new T3.AnimationMixer(m);ryn.acts={};ryn.w={};ryn.spd={};
+ let foot=null;m.traverse(o=>{if(o.isBone&&o.name==='LeftFoot')foot=o});
+ /* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Fußweg vor-zurück × 2 pro Zyklus – damit die Füße beim Laufen nicht rutschen */
+ const stride=clip=>{if(!foot)return 0;const mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration;let lo=1e9,hi=-1e9;
+  for(let i=0;i<=40;i++){mx.setTime(d*i/40);ryn.g.updateMatrixWorld(true);inv.copy(ryn.g.matrixWorld).invert();v.setFromMatrixPosition(foot.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)}
+  mx.stopAllAction();mx.uncacheRoot(m);return 2*(hi-lo)/d};
+ const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');ryn.spd[k]=stride(clip);const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(k==='walk'?1:0);ryn.acts[k]=a;ryn.w[k]=k==='walk'?1:0};
  add('walk',gl.animations[0]);
  for(const[k,f]of[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb']])new T3.GLTFLoader().load(f,g2=>add(k,g2.animations[0]),undefined,()=>{});
 },undefined,e=>console.warn('Ryn-Modell nicht geladen, nutze Ersatzfigur',e))}
 function animRyn(dt){const A=ryn.acts,W=ryn.w,mv=ryn.moving,want=!mv&&A.idle?'idle':mv&&ryn.running&&A.run?'run':'walk',k=Math.min(1,dt*8);
  for(const n in A){W[n]+=((n===want?1:0)-W[n])*k;A[n].setEffectiveWeight(W[n])}
- if(A.walk)A.walk.timeScale=mv?(ryn.running&&!A.run?1.8:1.05):(A.idle?1:0);
+ const sp=ryn.running?RUN:SNEAK,ts=(n,s)=>ryn.spd[n]>.05?s/ryn.spd[n]:1;
+ if(A.walk)A.walk.timeScale=mv?ts('walk',sp):(A.idle?1:0);
+ if(A.run)A.run.timeScale=ts('run',RUN);
  ryn.mixer.update(dt)}
 loadRyn();
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
@@ -447,7 +455,7 @@ function upRyn(dt){const R=ryn,it=R.intent;
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null}
  if(!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast('Bram: „Endlich! Ich folge dir – bring uns zum Südtor.“');if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
- stepPath(R,R.run?4.2:2.3,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
+ stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid=tile(R.x|0,R.z|0)==='B';
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;noise(R.x,R.z,2.6)}}else S.nt=0;
