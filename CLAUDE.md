@@ -43,6 +43,14 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 - Gemeinsamer Figurenlader `loadChar` (alle 4 Wachen teilen ein Modell per SkeletonUtils.clone). Abspieltempo jedes Clips aus der gemessenen Fußgeschwindigkeit (`stride`) → kein Rutschen. Neue Modelle verkleinern mit `tools/shrink.py` (Textur 1024 px JPEG, ~1 MB).
 - Vorschau der Meshy-Animationen ansehen, bevor Credits ausgegeben werden: GIF von `https://cdn.meshy.ai/webapp-assets/feature-demo/animation/preview/biped/<Name>.gif` laden und Einzelbilder vergleichen.
 
+## Als Nächstes (vereinbart am 16.12.2026)
+Licht als echte Spielmechanik – vom Besitzer gewünscht (Vorbild Thief, eigene Umsetzung):
+- Bisher ist Licht nur binär (`lit()` in `sees()`: Licht = Sicht bis 6 Felder, dunkel = 3,4 und langsamer). Der Spieler merkt davon nichts, deshalb wirkt Fackellöschen nutzlos.
+- Plan: Helligkeitswert je Stelle (Fackeln mit weichem Abfall, Mond, Mauerschatten) → steuert Sichtweite und Entdeckungstempo stufenlos; dunkle Ecken, in denen man fast unsichtbar ist.
+- Sichtbarkeitsanzeige im HUD, die genau diesen Wert zeigt; Sichtkegel zeigen evtl. die tatsächliche Reichweite.
+- Danach Wasserbeutel für die Schleuder (Fackeln aus der Ferne löschen) und Bodengeräusche.
+- Am Handy getestet (16.12.2026): 3D-Modelle laufen und sehen gut aus.
+
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
 2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
