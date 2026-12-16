@@ -35,12 +35,18 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 ## Erledigt (16.12.2026)
 - 3D-Mission vollständig spielbar: Mauerwerk im Läuferverband, Hecken, Blumen, Glühwürmchen, Funken, Pfützen, Käfig mit Tür, Torhaus, Bram als Figur. Umrisse hinter Mauern und Bodenring unter Ryn.
 
+- Ryn als echtes 3D-Modell: `models/ryn.glb` (Higgsfield/Meshy, Konzeptbild „Halbelfe mit violettem Mundtuch“, Job d8be8433…; Modell-Job 385fa566…). Clip: Sneaky_Walk_inplace. Textur auf 1024 px verkleinert (0,9 MB).
+  - Stolperfallen bei Meshy-GLBs in three r128: Größe an `geometry.boundingBox` messen, nicht mit Box3.setFromObject (Skelett in cm unter 0,01-Knoten → sonst 70× zu groß). Textur-`encoding` auf Linear setzen, sonst zu dunkel. Umriss hinter Mauern per `SkinnedMesh` mit `skinning:true`.
+  - Fehlen noch: Stehen (Idle, z. B. id 0) und Rennen (z. B. run_fast_… _inplace), je 8 Credits per `3d_rigging`.
+
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
 2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
 3. Figuren aufwerten (echte 3D-Modelle, z. B. Higgsfield 3D + Mixamo-Animationen).
 4. Mission 2 mit neuen Elementen (z. B. Hunde, Schlüssel).
 5. Idee des Besitzers (erinnert ihn an Thief): Fackeln aus der Ferne löschen. Eigene Umsetzung: **Wasserbeutel für Ryns Schleuder** (begrenzte Anzahl, wie die Steine). Keine Namen oder Begriffe aus Thief übernehmen.
+6. Vom Besitzer begrüßt: **Bodengeräusche** (Stein laut, Gras/Teppich leise) und eine **Sichtbarkeitsanzeige** im HUD, die zeigt, wie gut Ryn gerade zu sehen ist (Licht, Schatten, Busch).
+7. Figuren als echte 3D-Modelle (Vorbild: ein Browserspiel eines YouTubers, gebaut mit Claude + Higgsfield; dort glTF mit Skelett und Clips idle/walk/attack/death, ca. 1 MB je Figur, GLTFLoader + SkeletonUtils). Weg über Higgsfield/Meshy: Konzeptbild in A-Pose → `image_to_3d` mit Textur + Rigging (35 Credits, mit einer Animation 38) → weitere Clips per `3d_rigging` (8 Credits je Clip). Nützliche Clips: Sneaky_Walk (559), Idle (0), RunFast (16).
 
 ## Arbeitsweise
 Commits mit kurzer deutscher Beschreibung direkt auf `main` pushen. GitHub Pages aktualisiert sich dann in 1–2 Minuten.
