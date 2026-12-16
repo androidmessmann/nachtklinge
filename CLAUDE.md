@@ -29,6 +29,7 @@ Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 - Mission 1 im 4. Versuch geschafft, 3 Wachen ausgeschaltet. Wenn man die Laufwege kennt, ist es leicht → Ausschalten soll einen Preis bekommen.
 - Die 2D-Grafik wirkt „wie C64“ → deshalb der Umstieg auf 3D.
 - Die erste 3D-Fassung war zu schwer: Der Besitzer kam nicht einmal an den Käfig. Deshalb wurde sie entschärft. Die Käfigwache steht jetzt mit dem Rücken zum Käfig, die Käfigfackel ist weg und die Nordpatrouille ist kürzer. Merke: **Mission 1 muss beim ersten Versuch machbar wirken**; es muss immer einen klar erkennbaren sicheren Weg geben.
+- Danach war es zu einfach, weil die Wache dem Käfig nur noch den Rücken zukehrte. Der Mittelweg: Die Käfigwache hat einen festen Blickrhythmus (`seq` in GUARDS) – Hof 6 s, Westen 3 s, Käfig 3,5 s. Wer beobachtet, findet das Fenster; blindes Loslaufen wird entdeckt. Solche **erkennbaren Rhythmen** sind das bevorzugte Mittel, um Schwierigkeit fein einzustellen.
 
 ## Erledigt (16.12.2026)
 - 3D-Mission vollständig spielbar: Mauerwerk im Läuferverband, Hecken, Blumen, Glühwürmchen, Funken, Pfützen, Käfig mit Tür, Torhaus, Bram als Figur. Umrisse hinter Mauern und Bodenring unter Ryn.
