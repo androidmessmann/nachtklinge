@@ -385,8 +385,15 @@ function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn
   const mt=o.material;if(mt&&mt.map){mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
   if(o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=ryn.g.userData;u.rig.b.visible=false;u.sils=sils;ryn.g.add(m);
- ryn.mixer=new T3.AnimationMixer(m);const clip=gl.animations[0];if(clip){ryn.act=ryn.mixer.clipAction(clip);ryn.act.play()}
+ ryn.mixer=new T3.AnimationMixer(m);ryn.acts={};ryn.w={};
+ const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(k==='walk'?1:0);ryn.acts[k]=a;ryn.w[k]=k==='walk'?1:0};
+ add('walk',gl.animations[0]);
+ for(const[k,f]of[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb']])new T3.GLTFLoader().load(f,g2=>add(k,g2.animations[0]),undefined,()=>{});
 },undefined,e=>console.warn('Ryn-Modell nicht geladen, nutze Ersatzfigur',e))}
+function animRyn(dt){const A=ryn.acts,W=ryn.w,mv=ryn.moving,want=!mv&&A.idle?'idle':mv&&ryn.running&&A.run?'run':'walk',k=Math.min(1,dt*8);
+ for(const n in A){W[n]+=((n===want?1:0)-W[n])*k;A[n].setEffectiveWeight(W[n])}
+ if(A.walk)A.walk.timeScale=mv?(ryn.running&&!A.run?1.8:1.05):(A.idle?1:0);
+ ryn.mixer.update(dt)}
 loadRyn();
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
@@ -513,7 +520,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
- if(ryn.mixer){if(ryn.act)ryn.act.timeScale=ryn.moving?(ryn.running?1.8:1.05):0;ryn.mixer.update(rdt)}
+ if(ryn.mixer)animRyn(rdt);
  for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
