@@ -341,7 +341,9 @@ function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12)
  if(R.cape)R.cape.rotation.x=.1+(mv?.2:0)+(run?.4:0)+Math.sin(AT*3)*.04-R.torso.rotation.x*.7;
  if(R.tail)R.tail.rotation.x=.35+Math.sin(AT*7)*.12+(mv?.35:0);
  e.g.position.set(e.x,.1+(u.model?0:by),e.z);e.g.rotation.y=e.a;
- if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}}
+ if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}
+ /* im Busch versteckt: Modell wird dunkler */
+ if(u.mats)for(const m of u.mats){const c=m.color.r+((e.hid?.5:1)-m.color.r)*Math.min(1,dt*6);m.color.setScalar(c);m.emissiveIntensity=.18*c}}
 
 /* ---------- vision cones, rings ---------- */
 const NR=26;
@@ -383,12 +385,15 @@ function glb(f){return GL[f]||(GL[f]=new Promise((ok,no)=>new T3.GLTFLoader().lo
 function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone(gl.scene):gl.scene;let gb=null;
  m.traverse(o=>{if(o.isSkinnedMesh&&!gb){o.geometry.computeBoundingBox();gb=o.geometry.boundingBox}});
  if(!gb)gb=new T3.Box3().setFromObject(m);const s=h/(gb.max.y-gb.min.y);m.scale.setScalar(s);m.position.y=-gb.min.y*s;
- const silM=silCol&&new T3.MeshBasicMaterial({color:silCol,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
+ /* Umriss nur dort, wo etwas davor steht: Tiefentest „dahinter“ + Schablone, damit die Figur sich nicht selbst durchscheint */
+ const silM=silCol&&new T3.MeshBasicMaterial({color:silCol,transparent:true,opacity:.55,depthTest:true,depthFunc:T3.GreaterDepth,depthWrite:false,fog:false,skinning:true,
+  stencilWrite:true,stencilRef:1,stencilFunc:T3.NotEqualStencilFunc,stencilFail:T3.KeepStencilOp,stencilZFail:T3.KeepStencilOp,stencilZPass:T3.KeepStencilOp}),sils=[],meshes=[],mats=[];
  m.traverse(o=>{if(o.isMesh)meshes.push(o)});
  for(const o of meshes){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const mt=o.material;if(mt&&mt.map&&!mt.userData.nk){mt.userData.nk=1;mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
+  if(silM&&mt){mt.stencilWrite=true;mt.stencilRef=1;mt.stencilFunc=T3.AlwaysStencilFunc;mt.stencilZPass=T3.ReplaceStencilOp;mats.push(mt)}
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
- const u=e.g.userData;u.rig.b.visible=false;if(silM)u.sils=sils;u.model=m;e.g.add(m);
+ const u=e.g.userData;u.rig.b.visible=false;if(silM){u.sils=sils;u.mats=mats}u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
  m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
  /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
@@ -574,7 +579,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  exitGlow.material.opacity=bram.freed?.16+.1*Math.sin(AT*4):0;
  for(const r of rings){r.t+=rdt;const k=r.t/r.dur;r.m.visible=k<1;r.m.scale.setScalar(Math.max(.01,r.r*k));r.m.material.opacity=(1-k)*.6;if(k>=1)scene.remove(r.m)}
  for(let k=rings.length-1;k>=0;k--)if(rings[k].t>=rings[k].dur)rings.splice(k,1);
- ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);
+ ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
  aimRing.visible=aim;aimRing.position.set(ryn.x,.18,ryn.z);
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
  if(manual>0)manual-=rdt;else{const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
