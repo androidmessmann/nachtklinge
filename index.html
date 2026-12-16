@@ -382,6 +382,7 @@ function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn
  const silM=new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
  m.traverse(o=>{if(o.isMesh)meshes.push(o)});
  for(const o of meshes){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  const mt=o.material;if(mt&&mt.map){mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
   if(o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=ryn.g.userData;u.rig.b.visible=false;u.sils=sils;ryn.g.add(m);
  ryn.mixer=new T3.AnimationMixer(m);const clip=gl.animations[0];if(clip){ryn.act=ryn.mixer.clipAction(clip);ryn.act.play()}
