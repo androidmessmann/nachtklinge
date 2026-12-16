@@ -89,6 +89,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -339,7 +340,7 @@ function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12)
  if(R.spear)R.spear.rotation.x=-(R.torso.rotation.x+R.arms[1].a.rotation.x+R.arms[1].k.rotation.x)+(e.state==='alert'?1.35:0);
  if(R.cape)R.cape.rotation.x=.1+(mv?.2:0)+(run?.4:0)+Math.sin(AT*3)*.04-R.torso.rotation.x*.7;
  if(R.tail)R.tail.rotation.x=.35+Math.sin(AT*7)*.12+(mv?.35:0);
- e.g.position.set(e.x,.1+by,e.z);e.g.rotation.y=e.a;
+ e.g.position.set(e.x,.1+(u.model?0:by),e.z);e.g.rotation.y=e.a;
  if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}}
 
 /* ---------- vision cones, rings ---------- */
@@ -374,37 +375,50 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
 /* ---------- state ---------- */
 let S={},aim=false,paused=true,AT=0,toastT=0;
 const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
-/* echtes 3D-Modell für Ryn (Higgsfield/Meshy); bis es geladen ist, bleibt die Baukasten-Figur */
+/* echte 3D-Modelle (Higgsfield/Meshy); bis sie geladen sind, bleiben die Baukasten-Figuren */
 const SNEAK=2.3,RUN=4.2;/* Ryns Tempo in Feldern pro Sekunde */
-function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn.glb',gl=>{
- /* Meshy-Modelle: Geometrie in Metern, Skelett in Zentimetern unter einem 0,01-Knoten – gerendert wird in Geometrie-Einheiten, also danach skalieren */
- const m=gl.scene;let gb=null;m.traverse(o=>{if(o.isSkinnedMesh&&!gb){o.geometry.computeBoundingBox();gb=o.geometry.boundingBox}});
- if(!gb)gb=new T3.Box3().setFromObject(m);const s=1.42/(gb.max.y-gb.min.y);m.scale.setScalar(s);m.position.y=-gb.min.y*s;
- const silM=new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
+const GL={},SPD=new WeakMap();
+function glb(f){return GL[f]||(GL[f]=new Promise((ok,no)=>new T3.GLTFLoader().load(f,ok,undefined,no)))}
+/* Meshy-Modelle: Geometrie in Metern, Skelett in Zentimetern unter einem 0,01-Knoten – gerendert wird in Geometrie-Einheiten, also danach skalieren */
+function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone(gl.scene):gl.scene;let gb=null;
+ m.traverse(o=>{if(o.isSkinnedMesh&&!gb){o.geometry.computeBoundingBox();gb=o.geometry.boundingBox}});
+ if(!gb)gb=new T3.Box3().setFromObject(m);const s=h/(gb.max.y-gb.min.y);m.scale.setScalar(s);m.position.y=-gb.min.y*s;
+ const silM=silCol&&new T3.MeshBasicMaterial({color:silCol,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false,skinning:true}),sils=[],meshes=[];
  m.traverse(o=>{if(o.isMesh)meshes.push(o)});
  for(const o of meshes){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-  const mt=o.material;if(mt&&mt.map){mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
-  if(o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
- const u=ryn.g.userData;u.rig.b.visible=false;u.sils=sils;ryn.g.add(m);
- ryn.mixer=new T3.AnimationMixer(m);ryn.acts={};ryn.w={};ryn.spd={};
- let foot=null;m.traverse(o=>{if(o.isBone&&o.name==='LeftFoot')foot=o});
- /* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Fußweg vor-zurück × 2 pro Zyklus – damit die Füße beim Laufen nicht rutschen */
- const stride=clip=>{if(!foot)return 0;const mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration;let lo=1e9,hi=-1e9;
-  for(let i=0;i<=40;i++){mx.setTime(d*i/40);ryn.g.updateMatrixWorld(true);inv.copy(ryn.g.matrixWorld).invert();v.setFromMatrixPosition(foot.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)}
-  mx.stopAllAction();mx.uncacheRoot(m);return 2*(hi-lo)/d};
- const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');ryn.spd[k]=stride(clip);const old=ryn.acts[k],w=old?ryn.w[k]:k==='walk'?1:0;if(old)old.stop();const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(w);ryn.acts[k]=a;ryn.w[k]=w};
- add('walk',gl.animations[0]);/* Ersatz bis ryn_sneak.glb (geduckter Gang mit längeren Schritten) da ist */
- for(const[k,f]of[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb'],['walk','models/ryn_sneak.glb']])new T3.GLTFLoader().load(f,g2=>add(k,g2.animations[0]),undefined,()=>{});
-},undefined,e=>console.warn('Ryn-Modell nicht geladen, nutze Ersatzfigur',e))}
-function animRyn(dt){const A=ryn.acts,W=ryn.w,mv=ryn.moving,want=!mv&&A.idle?'idle':mv&&ryn.running&&A.run?'run':'walk',k=Math.min(1,dt*8);
+  const mt=o.material;if(mt&&mt.map&&!mt.userData.nk){mt.userData.nk=1;mt.map.encoding=T3.LinearEncoding;mt.emissive=new T3.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.18;mt.metalness=0;mt.needsUpdate=true}
+  if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
+ const u=e.g.userData;u.rig.b.visible=false;if(silM)u.sils=sils;u.model=m;e.g.add(m);
+ e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o}});return m}
+/* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Fußweg vor-zurück × 2 pro Zyklus – damit die Füße beim Laufen nicht rutschen */
+function stride(e,clip){if(SPD.has(clip))return SPD.get(clip);if(!e.foot)return 0;const m=e.g.userData.model,mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration;let lo=1e9,hi=-1e9;
+ for(let i=0;i<=40;i++){mx.setTime(d*i/40);e.g.updateMatrixWorld(true);inv.copy(e.g.matrixWorld).invert();v.setFromMatrixPosition(e.foot.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)}
+ mx.stopAllAction();mx.uncacheRoot(m);const r=2*(hi-lo)/d;SPD.set(clip,r);return r}
+function addClip(e,k,clip,once){if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');e.spd[k]=stride(e,clip);
+ const old=e.acts[k],w=old?e.w[k]:k==='walk'?1:0;if(old)old.stop();const a=e.mixer.clipAction(clip);
+ if(once){a.setLoop(T3.LoopOnce);a.clampWhenFinished=true}a.play();a.setEffectiveWeight(w);e.acts[k]=a;e.w[k]=w}
+function loadChar(e,f,h,sil,clips){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);addClip(e,'walk',gl.animations[0]);
+ for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{})}).catch(err=>console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err))}
+/* Bewegung überblenden; sp = gewünschtes Tempo je Clip, daraus die Abspielgeschwindigkeit */
+function animChar(e,dt,want,sp){const A=e.acts,W=e.w,k=Math.min(1,dt*8);if(!A[want])want='walk';
+ if(want!==e.cur){const a=A[want];if(a&&a.loop===T3.LoopOnce){a.reset();a.play()}e.cur=want}
  for(const n in A){W[n]+=((n===want?1:0)-W[n])*k;A[n].setEffectiveWeight(W[n])}
- const sp=ryn.running?RUN:SNEAK,ts=(n,s)=>ryn.spd[n]>.05?s/ryn.spd[n]:1;
- if(A.walk)A.walk.timeScale=mv?ts('walk',sp):(A.idle?1:0);
- if(A.run)A.run.timeScale=ts('run',RUN);
- ryn.mixer.update(dt)}
-loadRyn();
+ for(const n in sp)if(A[n])A[n].timeScale=e.spd[n]>.05?Math.min(3.2,sp[n]/e.spd[n]):1;
+ e.mixer.update(dt)}
+loadChar(ryn,'models/ryn.glb',1.42,0xcbb8ff,[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb'],['walk','models/ryn_sneak.glb']]);
+loadChar(bram,'models/bram.glb',1.55,0xe6d6a8,[['idle','models/bram_idle.glb'],['sit','models/bram_sit.glb']]);
+/* Schemel im Käfig: Bram sitzt im Modell auf einem Stuhl – der Schemel wächst passend unter seine Hüfte */
+const stool=mk(new T3.CylinderGeometry(.16,.19,1,8),mat(0x6b4a2a));stool.visible=false;
+function stoolUpd(){const v=bram.sit&&bram.hips&&bram.w.sit>.5;stool.visible=!!v;if(!v)return;const p=new T3.Vector3().setFromMatrixPosition(bram.hips.matrixWorld),h=Math.max(.1,p.y-.2);stool.scale.y=h;stool.position.set(p.x,.1+h/2,p.z)}
+/* Speer der Modell-Wachen: hängt an der rechten Hand, bleibt aber aufrecht (bei Alarm gesenkt, bewusstlos am Boden) */
+function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
+ const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
+ if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
+ else{s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
+if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
 function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
@@ -432,7 +446,7 @@ function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
-function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?2.9:g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);
+function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?2.9:g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert')alertG(g);
@@ -461,7 +475,7 @@ function upRyn(dt){const R=ryn,it=R.intent;
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;noise(R.x,R.z,2.6)}}else S.nt=0;
  if(tile(R.x|0,R.z|0)==='E'){if(bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!bram.freed&&!S.exitHint){S.exitHint=true;toast('Nicht ohne Bram – sein Käfig steht am Bergfried im Nordosten.')}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
- let rem=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1)*dt;
+ p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
   if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}
  if(p.moving)turn(p,p.ta,12,dt);p.hid=tile(p.x|0,p.z|0)==='B';p.running=R.running}
@@ -528,7 +542,9 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
- if(ryn.mixer)animRyn(rdt);
+ if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
+ if(bram.mixer){animChar(bram,rdt,bram.sit?'sit':bram.moving?'walk':'idle',{walk:bram.moving?bram.v||2.4:0});stoolUpd()}
+ for(const g of guards)if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearUpd(g)}
  for(const g of guards){pose(g,rdt);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
