@@ -115,7 +115,7 @@ const MAP=[
 const GUARDS=[
  {wp:[[9.5,2.5],[13.5,2.5],[13.5,6.5],[9.5,5.5]]},
  {wp:[[9.5,12.5],[19.5,12.5],[19.5,9.5],[12.5,9.5]]},
- {post:[16.5,6.5],a:0,amp:.9},
+ {post:[16.5,6.5],a:0,amp:.3,seq:[[0,6],[-Math.PI/2,3],[Math.PI,3.5]]},
  {post:[10.5,14.5],a:Math.PI,amp:.8}];
 const W=MAP[0].length,H=MAP.length,HA=.6,DEF='Tippen: schleichen · Doppeltipp: rennen';
 const T=[],gate={i:0,j:0,open:false};let START,PRIS;
@@ -355,6 +355,7 @@ function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
+function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?2.9:g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
@@ -368,7 +369,7 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
  if(g.state==='investigate'){if(stepPath(g,sp,dt)){g.state='look';g.timer=3;g.base=g.a}else turn(g,g.ta,7,dt);return}
  if(g.state==='look'){g.timer-=dt;g.moving=false;turn(g,g.base+Math.sin((4-g.timer)*2.2)*1.1,4,dt);if(g.timer<=0){g.state='patrol';g.wait=0;const w=D.post||D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
- if(D.post){if(!g.path.length&&Math.hypot(g.x-D.post[0],g.z-D.post[1])<.2){g.moving=false;turn(g,D.a+Math.sin(S.t*.7+g.seed)*D.amp,2.5,dt)}else{if(!g.path.length)g.path=path(g.x,g.z,D.post[0],D.post[1])||[];stepPath(g,sp,dt);turn(g,g.ta,6,dt)}return}
+ if(D.post){if(!g.path.length&&Math.hypot(g.x-D.post[0],g.z-D.post[1])<.2){g.moving=false;turn(g,postDir(D)+Math.sin(S.t*.7+g.seed)*D.amp,2.5,dt)}else{if(!g.path.length)g.path=path(g.x,g.z,D.post[0],D.post[1])||[];stepPath(g,sp,dt);turn(g,g.ta,6,dt)}return}
  if(g.wait>0){g.wait-=dt;g.moving=false;turn(g,g.base+Math.sin(S.t*2+g.seed)*.6,3,dt);if(g.wait<=0){g.wi=(g.wi+1)%D.wp.length;const w=D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
  if(stepPath(g,sp,dt)){g.wait=1.6;g.base=g.a}else turn(g,g.ta,6,dt)}
 function upRyn(dt){const R=ryn,it=R.intent;
