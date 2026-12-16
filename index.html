@@ -425,7 +425,7 @@ function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.
 function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
  const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
  if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
- else{s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
+ else{s.position.setFromMatrixPosition(g.hand.matrixWorld).add(_t.copy(ARM_FORE).normalize().multiplyScalar(.07).applyQuaternion(g.g.quaternion));s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
 if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
