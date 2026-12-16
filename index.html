@@ -392,9 +392,9 @@ function loadRyn(){if(!T3.GLTFLoader)return;new T3.GLTFLoader().load('models/ryn
  const stride=clip=>{if(!foot)return 0;const mx=new T3.AnimationMixer(m);mx.clipAction(clip).play();const inv=new T3.Matrix4(),v=new T3.Vector3(),d=clip.duration;let lo=1e9,hi=-1e9;
   for(let i=0;i<=40;i++){mx.setTime(d*i/40);ryn.g.updateMatrixWorld(true);inv.copy(ryn.g.matrixWorld).invert();v.setFromMatrixPosition(foot.matrixWorld).applyMatrix4(inv);lo=Math.min(lo,v.z);hi=Math.max(hi,v.z)}
   mx.stopAllAction();mx.uncacheRoot(m);return 2*(hi-lo)/d};
- const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');ryn.spd[k]=stride(clip);const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(k==='walk'?1:0);ryn.acts[k]=a;ryn.w[k]=k==='walk'?1:0};
- add('walk',gl.animations[0]);
- for(const[k,f]of[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb']])new T3.GLTFLoader().load(f,g2=>add(k,g2.animations[0]),undefined,()=>{});
+ const add=(k,clip)=>{if(!clip)return;clip.tracks=clip.tracks.filter(t=>/\.quaternion$/.test(t.name)||t.name==='Hips.position');ryn.spd[k]=stride(clip);const old=ryn.acts[k],w=old?ryn.w[k]:k==='walk'?1:0;if(old)old.stop();const a=ryn.mixer.clipAction(clip);a.play();a.setEffectiveWeight(w);ryn.acts[k]=a;ryn.w[k]=w};
+ add('walk',gl.animations[0]);/* Ersatz bis ryn_sneak.glb (geduckter Gang mit längeren Schritten) da ist */
+ for(const[k,f]of[['idle','models/ryn_idle.glb'],['run','models/ryn_run.glb'],['walk','models/ryn_sneak.glb']])new T3.GLTFLoader().load(f,g2=>add(k,g2.animations[0]),undefined,()=>{});
 },undefined,e=>console.warn('Ryn-Modell nicht geladen, nutze Ersatzfigur',e))}
 function animRyn(dt){const A=ryn.acts,W=ryn.w,mv=ryn.moving,want=!mv&&A.idle?'idle':mv&&ryn.running&&A.run?'run':'walk',k=Math.min(1,dt*8);
  for(const n in A){W[n]+=((n===want?1:0)-W[n])*k;A[n].setEffectiveWeight(W[n])}
