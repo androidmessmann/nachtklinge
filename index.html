@@ -234,10 +234,8 @@ const nearWall=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tH(i+a,j+b)>0);
 function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x3a6a38,.78+rnd(i,j)*.3)]);
  for(let k=0;k<4;k++)TUF.push([i+.15+rnd(i,j,k)*.7,j+.15+rnd(i,j,k+4)*.7,.12+rnd(i,j,k+8)*.12,col(0x4f8a46,.8+rnd(i,j,k+2)*.4)]);
  if(rnd(i,j,20)>.7)for(let k=0;k<3;k++)FLO.push([i+.2+rnd(i,j,k+30)*.6,.1,j+.2+rnd(i,j,k+33)*.6,[0xf0d7ff,0xffe680,0xff9fc0][(i+j+k)%3]])}
-function stones(i,j){const moss=nearWall(i,j);
- for(let a=0;a<2;a++)for(let b=0;b<2;b++){const r=rnd(i*2+a,j*2+b,3),s=.41+r*.07,h=.07+rnd(i*2+a,j*2+b,4)*.05,f=.74+rnd(i*2+a,j*2+b,5)*.4;
-  const c=moss&&rnd(i*2+a,j*2+b,6)>.55?mix(0x56607c,0x4b6a46,.6,f):col(0x56607c,f);
-  BR.push([i+.25+a*.5+(r-.5)*.04,h/2,j+.25+b*.5+(rnd(i,j,a+b*2)-.5)*.04,s,h,s,c,(rnd(i*2+a,j*2+b,7)-.5)*.35])}}
+/* Pflaster: Felder sammeln, danach eine durchgehende Fläche mit Steintextur (nach der Deko) */
+const PAVE=[];function stones(i,j){PAVE.push([i,j])}
 function hedge(i,j){BR.push([i+.5,.4,j+.5,.86,.8,.86,col(0x1f4a29,1)]);
  for(let k=0;k<4;k++)FOL.push([i+.25+.5*(k%2)+(rnd(i,j,k)-.5)*.15,.72+rnd(i,j,k+4)*.45,j+.25+.5*(k>>1)+(rnd(i,j,k+8)-.5)*.15,.34+rnd(i,j,k+12)*.12,k%2?0x2c6535:0x377a3f])}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
@@ -273,6 +271,16 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='I')bars(x,z,'IJ'.includes(tile(i-1,j))||'IJ'.includes(tile(i+1,j)))}
 if(M.decor)M.decor();
+/* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
+   (weiche Übergänge statt Kachelmuster), an Mauern ein grünlicher Moosschimmer */
+if(PAVE.length){const tx=new T3.TextureLoader().load('tex/pflaster.jpg');tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const n=PAVE.length,pos=new Float32Array(n*12),nor=new Float32Array(n*12),uv=new Float32Array(n*8),cl=new Float32Array(n*12),idx=[],U=.4,CC={};
+ const cc=(x,z)=>{const key=x+','+z;if(CC[key])return CC[key];const f=.62+rnd(x,z,9)*.2,moss=[[-1,-1],[0,-1],[-1,0],[0,0]].some(([a,b])=>tH(x+a,z+b)>0)&&rnd(x,z,6)>.3;
+  return CC[key]=moss?mix(0xffffff,0x88b070,.4,f*.92):col(0xffffff,f)};
+ PAVE.forEach(([i,j],k)=>{[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].forEach(([x,z],q)=>{const c=cc(x,z);pos.set([x,.09,z],k*12+q*3);nor.set([0,1,0],k*12+q*3);uv.set([x*U,z*U],k*8+q*2);cl.set([c.r,c.g,c.b],k*12+q*3)});
+  const b=k*4;idx.push(b,b+3,b+2,b,b+2,b+1)});
+ const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(pos,3));geo.setAttribute('normal',new T3.BufferAttribute(nor,3));geo.setAttribute('uv',new T3.BufferAttribute(uv,2));geo.setAttribute('color',new T3.BufferAttribute(cl,3));geo.setIndex(idx);
+ const pv=new T3.Mesh(geo,new T3.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.92,metalness:0}));pv.receiveShadow=true;scene.add(pv)}
 {const im=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),BR.length),d=new T3.Object3D();
  BR.forEach((b,k)=>{d.position.set(b[0],b[1],b[2]);d.rotation.set(0,b[7]||0,0);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,b[6])});
  im.castShadow=im.receiveShadow=true;scene.add(im)}
