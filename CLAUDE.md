@@ -58,9 +58,20 @@ Stein in Mission 1 entfernt (17.12.2026): Knopf versteckt, `SLING=false`; Steinw
 
 Entscheidungen des Besitzers (17.12.2026):
 - **Stein aus Mission 1 entfernen.** Danach prüfen, ob Mission 1 ohne Ablenkung noch in ca. 3 Versuchen schaffbar ist.
-- **Schleuder wird erst in Mission 2 oder 3 gefunden** (in einer Kiste). Diese Mission ist nur mit der Schleuder lösbar.
+- **Schleuder wird erst in Mission 3 gefunden** (siehe Kampagne; Kiste/Geschenk von Bram). Diese Mission ist nur mit der Schleuder lösbar.
 - **Munition wahlweise:** 3 Steine (Ablenkung durch Geräusch) oder 3 Wasser-Tonkugeln (dünnwandige Tonkugeln mit Wasser, zerplatzen beim Aufprall → Fackel aus). Ersetzt die frühere Idee „Wasserbeutel“.
 - Voraussetzung für Mission 2: Missionssystem (mehrere Karten, Missionsauswahl, Fortschritt im Browser speichern).
+
+## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
+Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
+1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.
+2. **Der Nachtwald:** Bram durch den Wald nach Hause in sein Dorf bringen; Suchtrupps des Vogts. Neu: **Wachen mit Laternen** (wanderndes Licht verlängert ihren eigenen Kegel), Mondlichtungen, dunkles Unterholz, hohes Gras. Nur leicht schwerer.
+3. **Die Schmiede:** Dorf von Soldaten besetzt. Ryn bekommt die **Schleuder** von Bram (zum Dank geschmiedet bzw. in einer Kiste in seiner alten Werkstatt). Ab hier 3 Steine / 3 Wasser-Tonkugeln; Mission nur mit Schleuder lösbar.
+4. **Der Turm:** Pläne des Vogts oben im Wachturm; Fackeln an der Turmwand löschen, im Dunkeln am Seil hochklettern (siehe Missionsideen).
+5. **Zurück in die Burg:** Finale mit allem Gelernten.
+- Kaufmodell-Vorschlag: Mission 1–2 gratis, Kampagne ab Mission 3 (Schleuder als Anreiz).
+- Zwischen den Missionen kurze Texttafeln mit je einem Bild (Higgsfield, Stil der Konzeptbilder).
+- Eigene Namen und Geschichte; nichts aus Thief o. Ä. übernehmen.
 
 ## Missionsideen des Besitzers
 - **Turm erklettern (16.12.2026):** Ryn klettert an einem Seil/Enterhaken eine Turmwand hoch, um oben z. B. eine Karte zu holen. Beim Klettern kann sie sich weder verstecken noch fliehen → erst alle Fackeln an der Turmwand mit Wasserbeuteln (Schleuder) löschen, dann im Dunkeln hoch. Evtl. Wache auf dem Wehrgang mit erkennbarem Blickrhythmus über die Brüstung. Kletter-Animationen gibt es bei Meshy (Kategorie Climbing). Setzt Lichtmechanik + Wasserbeutel voraus.
