@@ -73,6 +73,14 @@ Entscheidungen des Besitzers (17.12.2026):
 - Fortschritt in localStorage `nk-done` ({"1":true}), zuletzt gespielt `nk-last`. Mission n spielbar, wenn n−1 geschafft (mit `#test` alle).
 - Ohne `P` in der Karte startet Bram befreit neben Ryn (für Mission 2).
 
+## Mission 2 „Der Nachtwald“ (17.12.2026, gebaut, noch nicht vom Besitzer gespielt)
+- Karte 28×22 aus `tools/waldkarte.py` (Zufall mit festem Startwert, prüft Erreichbarkeit). Drei Routen: West (Mondlichtung), Mitte (am Lager vorbei), Ost (Mondlichtung), alle treffen sich vor dem Dorf im Südosten (Ausgang E).
+- Neue Kartenzeichen: Y Baum, p Pfad, O Fels, A Zelt, F Lagerfeuer (Licht, nicht löschbar). `floor:'forest'`, `grass` (Bodenfarbe), `moons` (Mondlichtungen, Helligkeit 0,55).
+- Wachen mit `lamp:true` tragen eine Laterne in der linken Hand: Licht voll bis 2,5 Felder, aus bei 6 → sie sehen ca. 5 statt 4,2 Felder weit. Lagerwache ohne Laterne mit Blickrhythmus (5 s Pfad / 3 s Norden / 3 s Westen).
+- Bäume als Sammelobjekte; zwischen Ryn und Kamera werden sie ausgestanzt (Shader in `seeMat`), Schatten bleibt. Im Wald liegen Sichtkegel über allem (kein Tiefentest), Wachen bekommen einen Umriss hinter Bäumen.
+- Bram startet befreit. Mission 3 „Die Schmiede“ steht als „kommt bald“ in der Liste.
+- Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
+
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
 1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.

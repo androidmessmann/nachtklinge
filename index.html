@@ -113,7 +113,9 @@ const T3=THREE;
 /* ---------- Missionen ----------
    Jede Mission: Karte (Zeichen siehe unten), Wachen, Texte, Bäume rund um die Karte, Glühwürmchen-Bereich und eigene Deko.
    Kartenzeichen: # Mauer, K/D Bergfried, l niedrige Mauer, G Torhaus, E Ausgang, H Hecke, B Busch (Versteck), , Gras, . Pflaster,
-   T Fackel, C Kiste, R Fass, W Brunnen, I Gitter, J Käfigtür, P Bram im Käfig, S Start.
+   T Fackel, C Kiste, R Fass, W Brunnen, I Gitter, J Käfigtür, P Bram im Käfig, S Start,
+   Wald: Y Baum, p Pfad, O Fels, A Zelt, F Lagerfeuer (brennt immer). floor:'forest' = Waldboden statt Pflaster,
+   moons = Mondlichtungen [x,z,Radius], Wachen mit lamp:true tragen eine Laterne (wanderndes Licht).
    Ohne P startet Bram schon befreit an Ryns Seite. Beim Wechsel der Mission wird die Seite mit ?m=Nummer neu geladen. */
 const MISSIONS=[
 {name:'Der Burghof',
@@ -164,7 +166,58 @@ const MISSIONS=[
   mk(new T3.BoxGeometry(2.0,.5,.96),mat(0x6a7490),11,2.45,15.5);
   for(let k=0;k<6;k++)mk(new T3.BoxGeometry(.05,.5,.05),mat(0x3d4048,IRON),10.15+k*.34,1.95,15.5);
   mk(new T3.BoxGeometry(2,.05,.05),mat(0x3d4048,IRON),11,1.72,15.5)}},
-{name:'Der Nachtwald',soon:true,text:'Bring Bram durch den Wald nach Hause in sein Dorf – vorbei an den Suchtrupps des Vogts.'}
+{name:'Der Nachtwald',
+ story:'Bram ist frei, doch der Vogt schickt Suchtrupps mit Laternen in den Nachtwald. Bram kennt den Weg zu seinem Dorf – Ryn muss ihn ungesehen hindurchbringen.',
+ text:'Führe Bram durch den Wald zu seinem Dorf im Südosten. Die Suchtrupps tragen Laternen: In ihrem Licht sehen sie weiter. Auch Mondlichtungen und das Lagerfeuer sind hell – Unterholz und dunkle Baumreihen sind deine Freunde.',
+ obj:['Bring Bram durch den Wald zu seinem Dorf im Südosten'],
+ exitHint:'Bram ist zu weit weg – warte auf ihn.',
+ win:'Bram ist zu Hause. Die Suchtrupps irren noch immer durch den Wald.',
+ outro:'Bram: „Da ist mein Dorf … aber Soldaten des Vogts haben es besetzt. Meine Werkstatt steht noch – und darin liegt etwas, das ich für dich geschmiedet habe.“',
+ floor:'forest',grass:0x2f5a32,
+ /* Karte aus tools/waldkarte.py (prüft, dass alle Wege begehbar sind): drei Routen – West, Mitte am Lager vorbei, Ost über die Lichtung */
+ map:[
+"YYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+"Y,B,,B,YY,YYYYYYYYYYYYYYYYYY",
+"Y,Sppp,,,,,,,,Y,YYYYYYYYYYYY",
+"Y,pB,Bpppppp,,,B,YYYYYYYYYYY",
+"Y,p,Y,,,,,p,ppppBB,YY,,YYYYY",
+"Y,p,,,YYY,p,,,,Bpp,,,,,,YYYY",
+"Y,,p,,YYO,Bp,,,,,,pp,,,,YYYY",
+"Y,,p,,,,YY,,p,,,Y,,Bp,,YYYYY",
+"Y,,p,YYYYYYBA,,,Y,,,,p,,,,YY",
+"YY,pB,YYYY,,Bp,,,YY,,,pB,YYY",
+"YY,,pBYYYY,,,pF,,Y,OY,,pB,YY",
+"YYY,p,,,,,,,,,p,,,,YYY,Bp,,Y",
+"YYY,Bp,,YYYA,,Bpp,,YYY,BpBYY",
+"YYY,BpB,,YYY,,,,,p,,,Y,p,,YY",
+"YY,,,BpB,,OYYYYY,,pp,B,p,,YY",
+"YY,Y,,,pB,YYYY,,O,,,ppp,,YYY",
+"YY,Y,Y,,p,,B,Y,,,,,,,,pB,,,Y",
+"YYYYYYY,BpppB,,,,,,,Y,BpB,,Y",
+"YYYYYYYY,B,,ppppppp,BB,TB,TY",
+"YYYYYYYYY,,,,,,BBB,pppppp,,Y",
+"YYYYYYYYYY,,YY,,YY,,,,,,ppYY",
+"YYYYYYYYYYYYYYYYYYYYYYYYEEYY"],
+ guards:[
+  /* Westen: Laterne, pendelt den Westpfad entlang */
+  {lamp:true,wp:[[3.5,7.5],[5.5,13.5],[9.5,17.5],[5.5,13.5]]},
+  /* Lager: sitzt am Feuer, fester Blickrhythmus – Pfad im Südosten, Norden, Westen */
+  {post:[12.5,10.5],a:Math.PI/4,amp:.3,seq:[[Math.PI/4,5],[Math.PI,3],[-Math.PI/2,3]]},
+  /* Osten: Laterne, über die Mondlichtung */
+  {lamp:true,wp:[[15.5,4.5],[20.5,7.5],[24.5,11.5],[20.5,7.5]]},
+  /* Dorfrand: Laterne, vor dem Ausgang */
+  {lamp:true,wp:[[13.5,18.5],[21.5,19.5],[23.5,16.5],[21.5,19.5]]}],
+ moons:[[20,7,2],[5,13,1.7]],
+ /* Waldrand rund um die Karte, Weg und Häuser von Brams Dorf hinter dem Ausgang */
+ decor(){
+  for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>16&&z>H-.6)continue;
+   const a=Math.round(x*4),b=Math.round(z*4);if(rnd(a,b,80)<.2)continue;tree(x+(rnd(a,b,81)-.5)*.6,z+(rnd(a,b,82)-.5)*.6,.75+rnd(a,b,83)*.4)}
+  for(let z=H;z<H+10;z++)BR.push([25,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(25,z)*.2)]);
+  for(let z=H;z<H+10;z++)for(let x=16;x<W+7;x++)if(Math.abs(x+.5-25)>1.2)BR.push([x+.5,.02,z+.5,1,.04,1,col(0x2f5a32,.8+rnd(x,z,3)*.15)]);
+  for(const[x,z,ry]of[[20.5,24.6,.15],[29.6,23.8,-.25],[21.8,29.2,.05],[29.4,28.6,0]])house(x,z,ry);
+  for(let x=17.2;x<23.6;x+=.75)mk(new T3.BoxGeometry(.08,.55,.08),mat(0x5a3d22),x,.3,22.4);
+  for(const y of[.25,.45])mk(new T3.BoxGeometry(6.4,.05,.05),mat(0x6b4a2a),20.4,y,22.4)}},
+{name:'Die Schmiede',soon:true,text:'Brams Dorf ist von Soldaten besetzt. In seiner alten Werkstatt wartet etwas auf Ryn.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -182,8 +235,9 @@ const CAGE=!!PRIS&&gate.i>=0;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
 const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2};
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTI'.includes(c)};
-const opaque=(i,j)=>'#KDGHCRW'.includes(tile(i,j));
+const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTIYOFA'.includes(c)};
+const opaque=(i,j)=>'#KDGHCRWYOA'.includes(tile(i,j));
+const FOREST=M.floor==='forest',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -230,9 +284,9 @@ function wallTile(i,j,h){
  BR.push([i+.5,h+.04,j+.5,1.02,.08,1.02,col(STONE,1.05)]);
  if((i+j)%2===0)BR.push([i+.5,h+.27,j+.5,.5,.38,.5,col(STONE,.92)])}
 const nearWall=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tH(i+a,j+b)>0);
-function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x3a6a38,.88+rnd(i,j)*.12)]);
+function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.88+rnd(i,j)*.12)]);
  for(let k=0;k<4;k++)TUF.push([i+.15+rnd(i,j,k)*.7,j+.15+rnd(i,j,k+4)*.7,.12+rnd(i,j,k+8)*.12,col(0x4f8a46,.8+rnd(i,j,k+2)*.4)]);
- if(rnd(i,j,20)>.7)for(let k=0;k<3;k++)FLO.push([i+.2+rnd(i,j,k+30)*.6,.1,j+.2+rnd(i,j,k+33)*.6,[0xf0d7ff,0xffe680,0xff9fc0][(i+j+k)%3]])}
+ if(rnd(i,j,20)>(FOREST?.9:.7))for(let k=0;k<3;k++)FLO.push([i+.2+rnd(i,j,k+30)*.6,.1,j+.2+rnd(i,j,k+33)*.6,[0xf0d7ff,0xffe680,0xff9fc0][(i+j+k)%3]])}
 /* Pflaster: Felder sammeln, danach eine durchgehende Fläche mit Steintextur (nach der Deko) */
 const PAVE=[];function stones(i,j){PAVE.push([i,j])}
 /* Busch mitten im Pflaster: kein quadratisches Grasstück, sondern ein runder Erdfleck mit ein paar Halmen */
@@ -243,6 +297,39 @@ function patch(i,j){const p=mk(new T3.CircleGeometry(.46,14),mat(0x2c4a2a),i+.5,
 function hedge(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x2c4a2a,.95)]);
  for(let k=0;k<4;k++)FOL.push([i+.25+.5*(k%2)+(rnd(i,j,k+20)-.5)*.12,.32+rnd(i,j,k+24)*.08,j+.25+.5*(k>>1)+(rnd(i,j,k+28)-.5)*.12,.36+rnd(i,j,k+32)*.06,k%2?0x245a2e:0x2a6634]);
  for(let k=0;k<4;k++)FOL.push([i+.25+.5*(k%2)+(rnd(i,j,k)-.5)*.15,.72+rnd(i,j,k+4)*.45,j+.25+.5*(k>>1)+(rnd(i,j,k+8)-.5)*.15,.34+rnd(i,j,k+12)*.12,k%2?0x2c6535:0x377a3f])}
+/* Wald: Erdpfad, dunkler Waldboden unter Bäumen; Bäume als Sammelobjekte (Stämme, Nadelkronen, runde Laubkronen) */
+/* Pfad: Grasboden darunter, darauf zwei leicht gedrehte, versetzte Erdflecken – Nachbarfelder überlappen zu einem natürlichen Weg statt Kacheltreppe */
+function dirt(i,j){if(!FOREST){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x5a4a36,.85+rnd(i,j)*.2)]);return}
+ BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.8+rnd(i,j)*.1)]);
+ for(let k=0;k<2;k++){const s=.9+rnd(i,j,90+k)*.25;BR.push([i+.5+(rnd(i,j,92+k)-.5)*.25,.045+k*.006,j+.5+(rnd(i,j,94+k)-.5)*.25,s,.04,s,col(0x544634,.8+rnd(i,j,96+k)*.2),rnd(i,j,98+k)*1.6])}}
+function floorDark(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.78+rnd(i,j)*.1)])}
+const TRK=[],CON=[],CRN=[];
+function tree(x,z,s){const a=Math.round(x*10),b=Math.round(z*10);TRK.push([x,z,s]);
+ if(rnd(a,b,60)<.7){CON.push([x,1.15*s,z,.8*s,1.35*s,mix(0x1d4733,0x2a5a3a,rnd(a,b,63))]);CON.push([x,1.82*s,z,.58*s,1.05*s,mix(0x255a3e,0x2f6a46,rnd(a,b,64))])}
+ else for(let q=0;q<3;q++)CRN.push([x+(rnd(a,b,61+q)-.5)*.45*s,(1.2+q*.3)*s,z+(rnd(a,b,65+q)-.5)*.45*s,(.56-.1*q)*s,mix(0x23502c,0x31683a,rnd(a,b,68+q))])}
+function rock(i,j){for(let k=0;k<3;k++){const r=.42-k*.11,o=mk(new T3.DodecahedronGeometry(r,0),mat(k?0x7a7f8c:0x666b78),i+.5+(rnd(i,j,k)-.5)*.5,r*.7,j+.5+(rnd(i,j,k+3)-.5)*.5);o.rotation.set(rnd(i,j,k+6)*3,rnd(i,j,k+9)*3,0);o.scale.y=.8}}
+function tent(i,j){const t=mk(new T3.ConeGeometry(.78,1.25,4),mat(0x8c7a58),i+.5,.72,j+.5);t.rotation.y=Math.PI/4+rnd(i,j)*.4;
+ mk(new T3.CylinderGeometry(.03,.03,1.5,4),mat(0x4a3220),i+.5,.8,j+.5)}
+/* Lagerfeuer: wie eine Fackel (Licht, Flammen, Funken), aber am Boden, heller und nicht zu löschen */
+function campfire(i,j){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,fixed:true,r:1.8,sy:.55,f:Math.random()*9};
+ for(let k=0;k<9;k++){const a=k/9*6.283;mk(new T3.DodecahedronGeometry(.09,0),mat(0x5d6270),x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4)}
+ for(let k=0;k<3;k++){const l=mk(new T3.CylinderGeometry(.05,.05,.62,5),mat(0x4a3220),x,.2,z);l.rotation.order='YXZ';l.rotation.set(Math.PI/2,k*1.05,0)}
+ t.f1=mk(new T3.ConeGeometry(.24,.62,6),basic(0xff7a1f),x,.5,z);t.f1.castShadow=false;
+ t.f2=mk(new T3.ConeGeometry(.13,.42,6),basic(0xffe08a),x,.46,z);t.f2.castShadow=false;
+ t.glow=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xff9a3c,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));t.glow.position.set(x,.6,z);t.glow.scale.set(3.4,3.4,1);scene.add(t.glow);
+ t.light=new T3.PointLight(0xffa24e,2.6,9,1.3);t.light.position.set(x,1.1,z);scene.add(t.light);
+ t.smoke=[0,1,2].map(()=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xa0a6b4,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.35,.35,1);scene.add(s);return s});
+ torches.push(t)}
+/* Haus im Dorf: Fachwerk, Satteldach, warm erleuchtete Fenster */
+function house(x,z,ry){const g=new T3.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ mk(new T3.BoxGeometry(2.4,1.4,1.7),mat(0xb9a27a),0,.7,0,g);
+ for(const sx of[-1.18,1.18])mk(new T3.BoxGeometry(.1,1.42,1.72),mat(0x4a3220),sx,.7,0,g);
+ mk(new T3.BoxGeometry(2.42,.1,1.72),mat(0x4a3220),0,1.36,0,g);
+ mk(new T3.CylinderGeometry(1.05,1.05,2.7,3),mat(0x6b3a2a),0,1.93,0,g).rotation.set(-Math.PI/2,0,Math.PI/2);
+ mk(new T3.BoxGeometry(.25,.6,.25),mat(0x5c5f6a),.7,2.3,-.3,g);
+ for(const sx of[-.6,.6]){const w=mk(new T3.PlaneGeometry(.34,.38),basic(0xffc35c),sx,.85,.86,g);w.castShadow=false}
+ mk(new T3.BoxGeometry(.42,.8,.04),mat(0x3b2a1a),0,.4,.86,g);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffa040,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55,fog:false}));gl.position.set(0,.9,1.1);gl.scale.set(2.6,1.6,1);g.add(gl)}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
 
 /* ---------- props ---------- */
@@ -281,8 +368,9 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='H'){hedge(i,j);continue}
  if(WH[c]){wallTile(i,j,WH[c]);continue}
- if(c===','||c==='B'&&onGrass(i,j))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if(c==='E')BR.push([x,.03,z,1,.06,1,col(0x5a4a36,.9+rnd(i,j)*.2)]);else stones(i,j);
+ if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&c==='T')dirt(i,j);else if('YOA'.includes(c))floorDark(i,j);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
+ else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
  else if(c==='I')cageTile(i,j)}
 if(M.decor)M.decor();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -306,6 +394,25 @@ if(PAVE.length){const tx=new T3.TextureLoader().load('tex/pflaster.jpg');tx.wrap
  im.receiveShadow=true;scene.add(im)}
 if(FLO.length){const im=new T3.InstancedMesh(new T3.IcosahedronGeometry(.045,0),new T3.MeshBasicMaterial({color:0xffffff}),FLO.length),d=new T3.Object3D();
  FLO.forEach((f,k)=>{d.position.set(f[0],f[1],f[2]);d.scale.setScalar(1);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,new T3.Color(f[3]).multiplyScalar(.7))});scene.add(im)}
+/* Bäume: Zwischen Ryn und der Kamera werden Kronen und Stämme durchsichtig (ausgestanzt), damit man sie im Wald immer sieht.
+   Der Schatten bleibt. SEE = Ryns Position, wird jedes Bild nachgeführt. */
+const SEE={value:new T3.Vector3(0,-99,0)},SEED={value:DIR};
+function seeMat(){const m=new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true});
+ m.onBeforeCompile=sh=>{sh.uniforms.uSee=SEE;sh.uniforms.uSeeDir=SEED;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNkW;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 nkw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnkw=instanceMatrix*nkw;\n#endif\nvNkW=(modelMatrix*nkw).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNkW;uniform vec3 uSee;uniform vec3 uSeeDir;')
+   .replace('void main() {','void main() {\nvec3 nd=vNkW-uSee;float nt=dot(nd,uSeeDir);if(nt>0.&&vNkW.y>.3){float pd=length(nd-nt*uSeeDir);if(pd<.9||pd<1.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;}')};
+ return m}
+function inst(geo,list,place){if(!list.length)return;const im=new T3.InstancedMesh(geo,seeMat(),list.length),d=new T3.Object3D();
+ list.forEach((e,k)=>{d.rotation.set(0,0,0);d.scale.set(1,1,1);place(d,e,k);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,place.c?place.c(e,k):e[e.length-1])});
+ im.castShadow=im.receiveShadow=true;scene.add(im)}
+{const trunkCol=(e,k)=>col(0x4a3322,.8+rnd(k,5)*.4),pt=(d,e)=>{d.position.set(e[0],.45*e[2],e[1]);d.scale.set(e[2],.9*e[2],e[2])};pt.c=trunkCol;
+ inst(new T3.CylinderGeometry(.09,.13,1,6),TRK,pt);
+ inst(new T3.ConeGeometry(1,1,7),CON,(d,e,k)=>{d.position.set(e[0],e[1],e[2]);d.rotation.y=rnd(k,6)*3;d.scale.set(e[3],e[4],e[3])});
+ inst(new T3.IcosahedronGeometry(1,1),CRN,(d,e,k)=>{d.position.set(e[0],e[1],e[2]);d.rotation.set(rnd(k,7)*3,rnd(k,8)*3,0);d.scale.setScalar(e[3])})}
+/* Mondlichtungen: bläulicher Lichtschein am Boden (die Helligkeit für die Wachen steht in light()) */
+for(const[x,z,r]of MOONS){const p=mk(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:glowTex,color:0x7d9cff,transparent:true,opacity:.42,blending:T3.AdditiveBlending,depthWrite:false,fog:false}),x+.5,.11,z+.5);
+ p.rotation.x=-Math.PI/2;p.scale.set((r+1.4)*2,(r+1.4)*2,1);p.castShadow=p.receiveShadow=false}
 /* Ausgang leuchtet, sobald Bram frei ist (über allen E-Feldern); Käfigtür nur, wenn die Mission einen Käfig hat */
 const EX=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(tile(i,j)==='E')EX.push([i,j]);
 const exitGlow=mk(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({color:0xbfffd0,transparent:true,opacity:0,depthWrite:false,fog:false}),0,.09,0);exitGlow.rotation.x=-Math.PI/2;exitGlow.castShadow=exitGlow.receiveShadow=false;
@@ -387,7 +494,7 @@ function makeBram(){const R=rig({l1:.25,l2:.24,lr:.075,hw:.11,leg:0x4a3a2a,boot:
  return R.g}
 function addSil(g,color){const sm=new T3.MeshBasicMaterial({color,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false}),list=[];g.traverse(o=>{if(o.isMesh)list.push(o)});
  g.userData.sils=list.map(m=>{const s=new T3.Mesh(m.geometry,sm);s.position.copy(m.position);s.rotation.copy(m.rotation);s.scale.copy(m.scale);s.renderOrder=20;s.visible=false;m.parent.add(s);return s})}
-const occluded=(x,z)=>{const i=x|0,j=z|0;return[[1,0],[0,1],[1,1],[2,1],[1,2],[2,2]].some(([a,b])=>tH(i+a,j+b)>.9)};
+const occluded=(x,z)=>{const i=x|0,j=z|0;return[[1,0],[0,1],[1,1],[2,1],[1,2],[2,2]].some(([a,b])=>tH(i+a,j+b)>.9||'YA'.includes(tile(i+a,j+b)))};
 function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12),L=(ob,p,v)=>{ob[p]+=(v-ob[p])*k};
  const run=!e.down&&(e.running||e.state==='alert'),mv=!e.down&&e.moving;
  let th=[0,0],kn=[0,0],ua=[0,0],el=[-.2,-.2],lean=0,hy=o.hy,hd=0,by=0;
@@ -415,7 +522,7 @@ function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12)
 /* ---------- vision cones, rings ---------- */
 const NR=26;
 function coneMesh(){const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(new Float32Array((NR+2)*3),3));const idx=[];for(let k=1;k<=NR;k++)idx.push(0,k,k+1);geo.setIndex(idx);
- const m=new T3.Mesh(geo,new T3.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.2,depthWrite:false,fog:false,side:T3.DoubleSide}));m.frustumCulled=false;m.renderOrder=2;scene.add(m);return m}
+ const m=new T3.Mesh(geo,new T3.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.2,depthWrite:false,depthTest:!FOREST,fog:false,side:T3.DoubleSide}));m.frustumCulled=false;m.renderOrder=2;scene.add(m);return m}
 function ray(x,z,a,max){const dx=Math.sin(a)*.08,dz=Math.cos(a)*.08;let d=0;while(d<max){x+=dx;z+=dz;d+=.08;if(opaque(x|0,z|0))return d}return max}
 function drawCone(g){if(g.down){g.c1.visible=g.c2.visible=false;return}
  const col=g.state==='alert'?0xff4a3c:g.meter>.3||g.state==='look'||g.state==='investigate'?0xffa040:0xffe082,k=vk(),ds=[];
@@ -465,7 +572,7 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=e.g.userData;u.rig.b.visible=false;if(silM){u.sils=sils;u.mats=mats}u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
- m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='LeftHand')e.lHand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
  /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
  if(e.hand){let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hi=sk?sk.skeleton.bones.indexOf(e.hand):-1;
   if(hi>=0){const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),acc=new T3.Vector3();let n=0;
@@ -515,7 +622,17 @@ function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(n
  else{if(g.handOff)s.position.copy(g.handOff).applyMatrix4(g.hand.matrixWorld);else s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
-if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
+/* Laterne: Gehäuse mit warmem Licht, hängt an der linken Hand (Speer ist rechts) */
+for(const g of guards)if(g.def.lamp){const L=new T3.Group();scene.add(L);
+ sm(new T3.BoxGeometry(.13,.04,.13),mat(0x2e2a26,IRON),0,.09,0,L);sm(new T3.BoxGeometry(.13,.04,.13),mat(0x2e2a26,IRON),0,-.09,0,L);
+ sm(new T3.BoxGeometry(.1,.14,.1),basic(0xffd27a),0,0,0,L);sm(new T3.TorusGeometry(.05,.01,4,8),mat(0x2e2a26,IRON),0,.14,0,L);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffb050,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8,fog:false}));gl.scale.set(1.5,1.5,1);L.add(gl);
+ const pl=new T3.PointLight(0xffb860,1.9,7,1.3);L.add(pl);g.lamp=L}
+function lampUpd(g){const L=g.lamp;if(!L)return;
+ if(g.down)L.position.set(g.x+Math.cos(g.a)*.45,.16,g.z-Math.sin(g.a)*.45);
+ else if(g.lHand&&g.g.userData.model){L.position.setFromMatrixPosition(g.lHand.matrixWorld);L.position.y-=.16}
+ else L.position.set(g.x-Math.cos(g.a)*.3,.8,g.z+Math.sin(g.a)*.3)}
+if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,FOREST?0xffa888:0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
 function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
@@ -529,7 +646,12 @@ function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg'
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
 /* Helligkeit 0..1 an einer Stelle: voll bis 1,2 Felder um eine brennende Fackel, weich auslaufend bis 4 Felder */
-function light(x,z){let L=0;for(const t of torches)if(t.lit){const v=1-(Math.hypot(t.x-x,t.z-z)-1.2)/2.8;if(v>L)L=v}return Math.min(1,L)}
+/* Laternen der Suchtrupps: voll bis 2,5 Felder um die Wache, auslaufend bis 6 – so reicht ihr eigener Kegel weiter.
+   Mondlichtungen: mittelhell (0,55) im Kreis, 1,2 Felder weicher Rand. */
+function light(x,z){let L=0;for(const t of torches)if(t.lit){const v=1-(Math.hypot(t.x-x,t.z-z)-(t.r||1.2))/2.8;if(v>L)L=v}
+ for(const g of guards)if(g.def.lamp){const v=1-(Math.hypot(g.x-x,g.z-z)-2.5)/3.5;if(v>L)L=v}
+ for(const[mx,mz,r]of MOONS){const v=.55*clamp(1-(Math.hypot(mx+.5-x,mz+.5-z)-r)/1.2,0,1);if(v>L)L=v}
+ return Math.min(1,L)}
 /* Sicht der Wachen: innerer Kegel = sofort entdeckt; äußerer Kegel reicht im Dunkeln bis V_DARK,
    bei Licht bis V_DARK+V_LIT – dort dauert das Entdecken ca. 2 s (im Hellen ca. 1 s) */
 const V_IN=2.8,V_DARK=4.2,V_LIT=2.4;
@@ -621,7 +743,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
- for(const t of torches){if(!t.lit)continue;const[px,py]=scr(t.x,1.4,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
+ for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.4,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
@@ -677,14 +799,14 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  pose(ryn,rdt);pose(bram,rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
- for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
   t.light.intensity+=((on?2.6*f:0)-t.light.intensity)*Math.min(1,rdt*8);t.f1.visible=t.f2.visible=t.glow.visible=on;
   if(on){t.f1.scale.set(1,f,1);t.f2.scale.set(1,f*1.05,1);t.glow.material.opacity=.75+(f-1)*1.5}
   t.smoke.forEach((s,k)=>{const p=(AT*.5+k/3)%1;s.position.set(t.x+Math.sin(p*6+k)*.08,1.5+p*1.2,t.z);s.material.opacity=on?0:(1-p)*.35;s.scale.setScalar(.25+p*.5)});
-  for(let k=0;k<6;k++){const p=(AT*.7+k/6+t.f)%1,o=(ti*6+k)*3;if(on){sp[o]=t.x+Math.sin(p*9+k*2)*.15*p;sp[o+1]=1.65+p*1.1;sp[o+2]=t.z+Math.cos(p*7+k)*.15*p}else sp[o+1]=-5}});
+  for(let k=0;k<6;k++){const p=(AT*.7+k/6+t.f)%1,o=(ti*6+k)*3;if(on){sp[o]=t.x+Math.sin(p*9+k*2)*.15*p;sp[o+1]=(t.sy||1.65)+p*1.1;sp[o+2]=t.z+Math.cos(p*7+k)*.15*p}else sp[o+1]=-5}});
  spGeo.attributes.position.needsUpdate=true;
  const fp=ffGeo.attributes.position.array;FF.forEach((f,k)=>{fp[k*3]=f.x+Math.sin(AT*.4+f.p)*.5;fp[k*3+1]=f.y+Math.sin(AT*1.3+f.p*2)*.25;fp[k*3+2]=f.z+Math.cos(AT*.33+f.p)*.5});ffGeo.attributes.position.needsUpdate=true;
  gateG.rotation.y+=((gate.open?1.7:0)-gateG.rotation.y)*Math.min(1,rdt*3);
@@ -695,6 +817,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  aimRing.visible=aim;aimRing.position.set(ryn.x,.18,ryn.z);
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
  if(manual>0)manual-=rdt;else{const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
+ SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S}};
