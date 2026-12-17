@@ -93,7 +93,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - In `MISSIONS`: `img` = Bild oben auf der Startkarte, `outImg` = Vorschau auf die nächste Mission auf der Siegkarte (Burghof → Wald, Wald → besetztes Dorf).
 - Neue Tafeln: gleicher Weg, Prompt „Stylized low-poly 3D game art, cinematic night scene …“ mit beiden Konzeptbildern als Referenz, 16:9.
 
-## Mission 3 „Die Schmiede“ (17.12.2026, wartet auf Test des Besitzers)
+## Mission 3 „Die Schmiede“ (17.12.2026, vom Besitzer abgenommen)
 - Karte 26×20 aus `tools/dorfkarte.py` (prüft Erreichbarkeit). Ryn allein (`solo:true`, Bram unsichtbar, Ausgang zählt erst mit Schleuder). Start Südwest, Werkstatt mit Truhe im Osten, Sperre im Norden.
 - Neue Kartenzeichen: X Haus (jedes X-Rechteck wird ein Fachwerkhaus, wird zwischen Ryn und Kamera durchsichtig), U hohe Fackel (nur mit Wasserkugel löschbar), Q Truhe, N Amboss, V Wachturm. `floor:'village'` = wie Wald (Gras, Kegel über allem), `l` wird im Dorf zur Holzpalisade.
 - Schleuder: `sling:true`; mit Truhe in der Karte erscheinen die Knöpfe erst beim Öffnen (Ryn läuft dicht an die Truhe). Zwei Knöpfe: Stein (Q) = Geräusch 5,2 Felder; Wasser-Tonkugel (E) = rastet auf die nächste brennende Fackel ein und löscht sie. Je 3 Stück, Reichweite 7,5.
@@ -101,6 +101,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - Gelöst wird die Sperre so: beide hohen Fackeln mit Wasser löschen (Türme stehen ~5 Felder weg und sehen die Lücke dann nicht mehr), dazu evtl. die Straßenfackel bei (17,9) per Hand. Alternative: zwei Steine so werfen, dass beide Türme wegschauen, dann rennen.
 - Dorfwachen: Werkstattposten mit Rhythmus (West 5 s / Süd 3 s / Nord 3 s), Runde um den Brunnen, Dorfstraße bis vor die Türme, Runde um die Werkstatt (alle mit `back`).
 - Startbild ist `img/dorf.jpg`; Mission 4 „Der Turm“ steht als „kommt bald“ in der Liste.
+- **Erster Test des Besitzers (17.12.2026):** im 2. Versuch geschafft. Erster Eindruck: „das Dorf ist total hell“, aber Fackellöschen macht gut Dunkelheit. Hohe Fackeln mit der Schleuder gelöscht – „dann ist es easy“. Vorschlag Laternenwache an der Sperre wurde **abgelehnt – Mission 3 bleibt so (abgenommen 17.12.2026)**: Der Besitzer hat den 2. Versuch sehr vorsichtig gespielt und Laufwege lange beobachtet; er hält sie deshalb nicht für zu leicht. Idee Laternenwache für später aufheben (z. B. Mission 4/5).
 
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
