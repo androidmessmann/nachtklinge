@@ -73,7 +73,8 @@ Entscheidungen des Besitzers (17.12.2026):
 - Fortschritt in localStorage `nk-done` ({"1":true}), zuletzt gespielt `nk-last`. Mission n spielbar, wenn n−1 geschafft (mit `#test` alle).
 - Ohne `P` in der Karte startet Bram befreit neben Ryn (für Mission 2).
 
-## Mission 2 „Der Nachtwald“ (17.12.2026, gebaut, noch nicht vom Besitzer gespielt)
+## Mission 2 „Der Nachtwald“ (17.12.2026, vom Besitzer abgenommen)
+- **Abgenommen (17.12.2026):** Mit Torwache 3 Versuche (2× auf der Flucht einer anderen Wache in die Arme gelaufen) – „so kann es bleiben“. Diesen Stand als Maßstab für Mission 2 nehmen.
 - Karte 28×22 aus `tools/waldkarte.py` (Zufall mit festem Startwert, prüft Erreichbarkeit). Drei Routen: West (Mondlichtung), Mitte (am Lager vorbei), Ost (Mondlichtung), alle treffen sich vor dem Dorf im Südosten (Ausgang E).
 - Neue Kartenzeichen: Y Baum, p Pfad, O Fels, A Zelt, F Lagerfeuer (Licht, nicht löschbar). `floor:'forest'`, `grass` (Bodenfarbe), `moons` (Mondlichtungen, Helligkeit 0,55).
 - Wachen mit `lamp:true` tragen eine Laterne in der linken Hand: Licht voll bis 2,5 Felder, aus bei 6 → sie sehen ca. 5 statt 4,2 Felder weit. Lagerwache ohne Laterne mit Blickrhythmus (5 s Pfad / 3 s Norden / 3 s Westen).
