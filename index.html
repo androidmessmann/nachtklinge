@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
 .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,6,14,.5);padding:16px;z-index:5}
-.modal[hidden]{display:none}
+.modal[hidden],[hidden]{display:none!important}
 .card{background:var(--parch);color:var(--brown);max-width:440px;width:100%;border-radius:8px;padding:22px 22px 18px;box-shadow:0 24px 70px rgba(0,0,0,.65);max-height:100%;overflow:auto;border:1px solid #c9b78f}
 .card h1{font:700 34px/1.05 Cinzel,serif;margin:0 0 6px}
 .card .sub{font-size:14px;color:#7b3a26;margin:0 0 12px;font-weight:500}
@@ -48,14 +48,19 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card .diff button{flex:1;width:auto;margin-top:0;font-size:15px;background:transparent;color:var(--brown)}
 .card .diff button.on{background:var(--brown);color:var(--parch)}
 .diffd{margin:6px 0 0}
+.story{font-style:italic;border-left:3px solid #8a2a22;padding-left:10px}
+.card .mis{display:flex;justify-content:space-between;gap:10px;text-align:left;background:transparent;color:var(--brown);font-size:16px;padding:8px 12px}
+.card .mis.cur{background:var(--brown);color:var(--parch)}
+.card .mis:disabled{opacity:.45;cursor:default}
+.mis small{font-weight:500;opacity:.8}
 </style>
 </head>
 <body>
-<div id="load">Der Burghof wird aufgebaut …</div>
-<canvas id="c" aria-label="Spielfeld: nächtlicher Burghof in 3D"></canvas>
+<div id="load">Nachtklinge wird geladen …</div>
+<canvas id="c" aria-label="Spielfeld bei Nacht in 3D"></canvas>
 <div id="flash"></div>
 <div id="top" class="hud">
-  <div class="chip" id="obj"><b>Der Burghof</b><span id="objt">Befreie den Schmied Bram aus dem Käfig</span></div>
+  <div class="chip" id="obj"><b id="objn"></b><span id="objt"></span></div>
   <div class="row">
     <div class="chip"><div id="st">Unentdeckt</div></div>
     <button id="pause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
@@ -68,27 +73,32 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 <div class="modal" id="brief" hidden>
   <div class="card">
-    <h1>Der Burghof</h1>
-    <p class="sub">Nachtklinge · Mission 1</p>
-    <p>Der Schmied Bram sitzt in einem Käfig am Bergfried im Nordosten der Burg. Hol ihn raus und bring ihn durch das Südtor. Lass dir Zeit, beobachte die Wachen und finde deinen eigenen Weg.</p>
+    <h1 id="bh"></h1>
+    <p class="sub" id="bs"></p>
+    <p class="story" id="bstory"></p>
+    <p id="btext"></p>
     <dl class="ctl">
       <dt>Tippen</dt><dd>schleichen</dd>
       <dt>Doppeltipp</dt><dd>rennen (schnell, aber laut)</dd>
       <dt>Wache antippen</dt><dd>anschleichen und bewusstlos schlagen</dd>
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
-      <dt>Käfig antippen</dt><dd>hinlaufen und die Tür öffnen</dd>
+      <dt class="cage">Käfig antippen</dt><dd class="cage">hinlaufen und die Tür öffnen</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
     </dl>
     <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
     <div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p>
     <button id="go">Mission starten</button>
+    <button class="alt" data-menu>Alle Missionen</button>
   </div>
 </div>
+<div class="modal" id="menu" hidden>
+  <div class="card"><h1>Nachtklinge</h1><p class="sub">Die Missionen</p><div id="mlist"></div><button id="menuX" class="alt">Zurück</button></div>
+</div>
 <div class="modal" id="pausem" hidden>
-  <div class="card"><h1>Pause</h1><p class="sub">Der Burghof</p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
-  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><button id="again">Nochmal spielen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -100,8 +110,21 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen.'}
 else{
 const T3=THREE;
-/* ---------- map ---------- */
-const MAP=[
+/* ---------- Missionen ----------
+   Jede Mission: Karte (Zeichen siehe unten), Wachen, Texte, Bäume rund um die Karte, Glühwürmchen-Bereich und eigene Deko.
+   Kartenzeichen: # Mauer, K/D Bergfried, l niedrige Mauer, G Torhaus, E Ausgang, H Hecke, B Busch (Versteck), , Gras, . Pflaster,
+   T Fackel, C Kiste, R Fass, W Brunnen, I Gitter, J Käfigtür, P Bram im Käfig, S Start.
+   Ohne P startet Bram schon befreit an Ryns Seite. Beim Wechsel der Mission wird die Seite mit ?m=Nummer neu geladen. */
+const MISSIONS=[
+{name:'Der Burghof',
+ story:'Bram hat die Schlösser und Schlüssel dieser Burg geschmiedet. Weil er die Geheimnisse des Vogts kennt, sitzt er nun selbst hinter Gittern – und Ryn braucht genau dieses Wissen.',
+ text:'Der Schmied Bram sitzt in einem Käfig am Bergfried im Nordosten der Burg. Hol ihn raus und bring ihn durch das Südtor. Lass dir Zeit, beobachte die Wachen und finde deinen eigenen Weg.',
+ obj:['Befreie den Schmied Bram aus dem Käfig','Fliehe mit Bram durch das Südtor'],
+ freeMsg:'Bram: „Endlich! Ich folge dir – bring uns zum Südtor.“',
+ exitHint:'Nicht ohne Bram – sein Käfig steht am Bergfried im Nordosten.',
+ win:'Bram ist frei. Die Nacht gehört dir.',
+ outro:'Bram: „Mein Dorf liegt jenseits des Nachtwalds. Der Vogt wird seine Suchtrupps schicken – aber dort kenne ich jeden Pfad.“',
+ map:[
 "###########KKKKDKKKK##",
 "#S,,B,,H......T.T...Cl",
 "#,,,,B,H............Cl",
@@ -117,15 +140,46 @@ const MAP=[
 "#,,B,,,,.............l",
 "#,,,,,,H....T....B...l",
 "#B,,,,,H.............l",
-"#llllllllGEEGlllllllll"];
-const GUARDS=[
- {wp:[[9.5,2.5],[13.5,2.5],[13.5,6.5],[9.5,5.5]]},
- {wp:[[9.5,12.5],[19.5,12.5],[19.5,9.5],[12.5,9.5]]},
- {post:[16.5,6.5],a:0,amp:.3,seq:[[0,6],[-Math.PI/2,3],[Math.PI,3.5]]},
- {post:[10.5,14.5],a:Math.PI,amp:.8}];
+"#llllllllGEEGlllllllll"],
+ guards:[
+  {wp:[[9.5,2.5],[13.5,2.5],[13.5,6.5],[9.5,5.5]]},
+  {wp:[[9.5,12.5],[19.5,12.5],[19.5,9.5],[12.5,9.5]]},
+  {post:[16.5,6.5],a:0,amp:.3,seq:[[0,6],[-Math.PI/2,3],[Math.PI,3.5]]},
+  {post:[10.5,14.5],a:Math.PI,amp:.8}],
+ trees:[[-1.8,1.5,1],[-2.6,4.8,1.3],[-1.9,8.2,.9],[-3.2,11,1.2],[-2.2,14.5,1.1],[-4.2,2.8,1.1],[2.2,-1.8,1.2],[5.5,-2.6,1],[9,-2,1.3],[21,-2.4,1],[-2.8,-2.2,1.4],[24,3,1.1],[24.5,8.5,1.3],[23.6,13.5,1],[4,17.6,1.2],[7.2,18.4,1],[15.5,17.4,1.3],[19.5,18.5,1.1],[1.3,19,1]],
+ ff:[1,1,6,13.5],
+ /* Burghof-Deko: Weg vor dem Südtor, Extrakisten, Pfützen, Heu, Bergfried-Fassade mit Tür und Bannern, Torhaus-Fallgitter */
+ decor(){
+  for(let z=16;z<26;z++)BR.push([11,.02,z+.5,2.2,.04,1,col(0x4a3f30,.85+rnd(3,z)*.2)]);
+  crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
+  for(const[x,z]of[[12.5,11.4],[18.4,8.5],[9.6,13.5]]){const p=mk(new T3.CircleGeometry(.42,16),new T3.MeshStandardMaterial({color:0x3b5478,roughness:.08,metalness:.15,transparent:true,opacity:.75}),x,.125,z);p.rotation.x=-Math.PI/2;p.scale.set(1.3,1,1);p.castShadow=false}
+  for(const x of[18.5,19.5])mk(new T3.BoxGeometry(.9,.03,.8),mat(0x9c8a4a),x,.13,4.5).rotation.y=rnd(x|0,4)*.6;
+  for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
+  for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
+  mk(new T3.BoxGeometry(1.08,1.86,.12),mat(0x5c6479),15.5,.93,1.04);
+  mk(new T3.BoxGeometry(.8,1.42,.1),mat(0xa2672f),15.5,.81,1.1);
+  mk(new T3.CircleGeometry(.4,14,0,Math.PI),new T3.MeshStandardMaterial({color:0xa2672f,roughness:.85,flatShading:true,side:T3.DoubleSide}),15.5,1.52,1.155).castShadow=false;
+  for(const y of[.45,1.15])mk(new T3.BoxGeometry(.82,.06,.04),mat(0x3a3c44,IRON),15.5,y,1.17);
+  mk(new T3.TorusGeometry(.06,.015,6,12),mat(0x3a3c44,IRON),15.75,.85,1.18);
+  mk(new T3.BoxGeometry(1.3,.12,.35),mat(0x7a849c),15.5,.06,1.2);
+  mk(new T3.BoxGeometry(2.0,.5,.96),mat(0x6a7490),11,2.45,15.5);
+  for(let k=0;k<6;k++)mk(new T3.BoxGeometry(.05,.5,.05),mat(0x3d4048,IRON),10.15+k*.34,1.95,15.5);
+  mk(new T3.BoxGeometry(2,.05,.05),mat(0x3d4048,IRON),11,1.72,15.5)}},
+{name:'Der Nachtwald',soon:true,text:'Bring Bram durch den Wald nach Hause in sein Dorf – vorbei an den Suchtrupps des Vogts.'}
+];
+/* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
+let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
+const unlocked=n=>n===1||!!DONE[n-1],playable=n=>!!MISSIONS[n-1]&&!MISSIONS[n-1].soon&&(unlocked(n)||location.hash==='#test');
+let MI=+new URLSearchParams(location.search).get('m');if(!MI){try{MI=+localStorage.getItem('nk-last')}catch(_){}}if(!playable(MI))MI=1;
+try{localStorage.setItem('nk-last',MI)}catch(_){}
+function goMission(n){try{localStorage.setItem('nk-last',n)}catch(_){}location.href=location.pathname+'?m='+n+location.hash}
+const M=MISSIONS[MI-1],MAP=M.map,GUARDS=M.guards;
+
+/* ---------- map ---------- */
 const W=MAP[0].length,H=MAP.length,HA=.6,DEF='Tippen: schleichen · Doppeltipp: rennen';
-const T=[],gate={i:0,j:0,open:false};let START,PRIS;
+const T=[],gate={i:-1,j:-1,open:false};let START,PRIS;
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){let c=MAP[j][i];if(c==='S'){START={x:i+.5,z:j+.5};c=','}if(c==='P'){PRIS={x:i+.5,z:j+.5};c='.'}if(c==='J'){gate.i=i;gate.j=j}T[j*W+i]=c}
+const CAGE=!!PRIS&&gate.i>=0;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
 const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2};
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
@@ -141,14 +195,14 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
 const scene=new T3.Scene();scene.background=new T3.Color(0x0b1226);scene.fog=new T3.Fog(0x0b1226,46,95);
 const cam=new T3.OrthographicCamera(-1,1,1,-1,.1,300),DIR=new T3.Vector3(1,1.35,1).normalize();
-let zoom=1,manual=0,VS=14;const target=new T3.Vector3(START.x,0,START.z);
+let zoom=1,manual=0,VS=14;const target=new T3.Vector3(START.x,0,START.z),CX=W/2,CZ=H/2,SR=Math.max(17,Math.max(W,H)*.78);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);VS=(w<h?14:11)/zoom;const a=w/h;cam.left=-VS*a/2;cam.right=VS*a/2;cam.top=VS/2;cam.bottom=-VS/2;cam.updateProjectionMatrix()}
 resize();addEventListener('resize',resize);
 scene.add(new T3.HemisphereLight(0x5a70b8,0x141a2a,.42));
 const mobile=Math.min(innerWidth,innerHeight)<700;
-const moon=new T3.DirectionalLight(0x9fb4ff,.5);moon.position.set(-4,20,2);moon.target.position.set(11,0,8);scene.add(moon,moon.target);
+const moon=new T3.DirectionalLight(0x9fb4ff,.5);moon.position.set(CX-15,20,CZ-6);moon.target.position.set(CX,0,CZ);scene.add(moon,moon.target);
 moon.castShadow=true;moon.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
-Object.assign(moon.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:70});moon.shadow.bias=-.0006;
+Object.assign(moon.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:1,far:70});moon.shadow.bias=-.0006;
 
 /* ---------- helpers ---------- */
 const MC={};
@@ -165,9 +219,8 @@ const TEX={'!':labelTex('!','#ff5a50'),'?':labelTex('?','#ffd36b'),'z':labelTex(
 
 /* ---------- ground, walls, floor ---------- */
 const BR=[],FOL=[],TUF=[],FLO=[],STONE=0x717b96,MORTAR=new T3.Color(0x2e3344);
-const outside=mk(new T3.PlaneGeometry(160,160),mat(0x1a2820),11,0,8);outside.rotation.x=-Math.PI/2;outside.castShadow=false;
+const outside=mk(new T3.PlaneGeometry(160,160),mat(0x1a2820),CX,0,CZ);outside.rotation.x=-Math.PI/2;outside.castShadow=false;
 const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;
-for(let z=16;z<26;z++)BR.push([11,.02,z+.5,2.2,.04,1,col(0x4a3f30,.85+rnd(3,z)*.2)]);
 function wallTile(i,j,h){
  BR.push([i+.5,h/2,j+.5,.96,h,.96,MORTAR]);
  const n=Math.max(2,Math.round(h/.3)),ch=h/n;
@@ -219,7 +272,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c===','||c==='B')grass(i,j);else if(c==='E')BR.push([x,.03,z,1,.06,1,col(0x5a4a36,.9+rnd(i,j)*.2)]);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='I')bars(x,z,'IJ'.includes(tile(i-1,j))||'IJ'.includes(tile(i+1,j)))}
-crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
+if(M.decor)M.decor();
 {const im=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),BR.length),d=new T3.Object3D();
  BR.forEach((b,k)=>{d.position.set(b[0],b[1],b[2]);d.rotation.set(0,b[7]||0,0);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,b[6])});
  im.castShadow=im.receiveShadow=true;scene.add(im)}
@@ -231,28 +284,16 @@ crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
  im.receiveShadow=true;scene.add(im)}
 if(FLO.length){const im=new T3.InstancedMesh(new T3.IcosahedronGeometry(.045,0),new T3.MeshBasicMaterial({color:0xffffff}),FLO.length),d=new T3.Object3D();
  FLO.forEach((f,k)=>{d.position.set(f[0],f[1],f[2]);d.scale.setScalar(1);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,new T3.Color(f[3]).multiplyScalar(.7))});scene.add(im)}
-for(const[x,z]of[[12.5,11.4],[18.4,8.5],[9.6,13.5]]){const p=mk(new T3.CircleGeometry(.42,16),new T3.MeshStandardMaterial({color:0x3b5478,roughness:.08,metalness:.15,transparent:true,opacity:.75}),x,.125,z);p.rotation.x=-Math.PI/2;p.scale.set(1.3,1,1);p.castShadow=false}
-for(const x of[18.5,19.5])mk(new T3.BoxGeometry(.9,.03,.8),mat(0x9c8a4a),x,.13,4.5).rotation.y=rnd(x|0,4)*.6;
-
-/* keep facade, door, gatehouse, cage gate */
-for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
-for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
-mk(new T3.BoxGeometry(1.08,1.86,.12),mat(0x5c6479),15.5,.93,1.04);
-mk(new T3.BoxGeometry(.8,1.42,.1),mat(0xa2672f),15.5,.81,1.1);
-mk(new T3.CircleGeometry(.4,14,0,Math.PI),new T3.MeshStandardMaterial({color:0xa2672f,roughness:.85,flatShading:true,side:T3.DoubleSide}),15.5,1.52,1.155).castShadow=false;
-for(const y of[.45,1.15])mk(new T3.BoxGeometry(.82,.06,.04),mat(0x3a3c44,IRON),15.5,y,1.17);
-mk(new T3.TorusGeometry(.06,.015,6,12),mat(0x3a3c44,IRON),15.75,.85,1.18);
-mk(new T3.BoxGeometry(1.3,.12,.35),mat(0x7a849c),15.5,.06,1.2);
-mk(new T3.BoxGeometry(2.0,.5,.96),mat(0x6a7490),11,2.45,15.5);
-for(let k=0;k<6;k++)mk(new T3.BoxGeometry(.05,.5,.05),mat(0x3d4048,IRON),10.15+k*.34,1.95,15.5);
-mk(new T3.BoxGeometry(2,.05,.05),mat(0x3d4048,IRON),11,1.72,15.5);
-const exitGlow=mk(new T3.PlaneGeometry(2,1),new T3.MeshBasicMaterial({color:0xbfffd0,transparent:true,opacity:0,depthWrite:false,fog:false}),11,.09,15.5);exitGlow.rotation.x=-Math.PI/2;exitGlow.castShadow=exitGlow.receiveShadow=false;
-const gateG=new T3.Group();gateG.position.set(gate.i+.5,0,gate.j);scene.add(gateG);bars(0,.5,false,gateG);mk(new T3.BoxGeometry(.1,.16,.12),mat(0xc9a43a,IRON),0,.85,.92,gateG);
+/* Ausgang leuchtet, sobald Bram frei ist (über allen E-Feldern); Käfigtür nur, wenn die Mission einen Käfig hat */
+const EX=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(tile(i,j)==='E')EX.push([i,j]);
+const exitGlow=mk(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({color:0xbfffd0,transparent:true,opacity:0,depthWrite:false,fog:false}),0,.09,0);exitGlow.rotation.x=-Math.PI/2;exitGlow.castShadow=exitGlow.receiveShadow=false;
+if(EX.length){const xs=EX.map(e=>e[0]),zs=EX.map(e=>e[1]),x0=Math.min(...xs),x1=Math.max(...xs)+1,z0=Math.min(...zs),z1=Math.max(...zs)+1;exitGlow.position.set((x0+x1)/2,.09,(z0+z1)/2);exitGlow.scale.set(x1-x0,z1-z0,1)}else exitGlow.visible=false;
+const gateG=new T3.Group();if(CAGE){gateG.position.set(gate.i+.5,0,gate.j);scene.add(gateG);bars(0,.5,false,gateG);mk(new T3.BoxGeometry(.1,.16,.12),mat(0xc9a43a,IRON),0,.85,.92,gateG)}
 
 /* trees and fireflies */
-for(const[x,z,s]of[[-1.8,1.5,1],[-2.6,4.8,1.3],[-1.9,8.2,.9],[-3.2,11,1.2],[-2.2,14.5,1.1],[-4.2,2.8,1.1],[2.2,-1.8,1.2],[5.5,-2.6,1],[9,-2,1.3],[21,-2.4,1],[-2.8,-2.2,1.4],[24,3,1.1],[24.5,8.5,1.3],[23.6,13.5,1],[4,17.6,1.2],[7.2,18.4,1],[15.5,17.4,1.3],[19.5,18.5,1.1],[1.3,19,1]]){
+for(const[x,z,s]of M.trees||[]){
  mk(new T3.CylinderGeometry(.1*s,.14*s,.6*s,6),mat(0x4a3322),x,.3*s,z);mk(new T3.ConeGeometry(.9*s,1.5*s,7),mat(0x24503a),x,1.2*s,z);mk(new T3.ConeGeometry(.65*s,1.2*s,7),mat(0x2d6146),x,1.95*s,z)}
-const FF=Array.from({length:36},(_,k)=>({x:1+rnd(k,50)*6,z:1+rnd(k,51)*13.5,y:.4+rnd(k,52)*1.1,p:rnd(k,53)*9}));
+const FFA=M.ff||[1,1,W-2,H-2],FF=Array.from({length:36},(_,k)=>({x:FFA[0]+rnd(k,50)*FFA[2],z:FFA[1]+rnd(k,51)*FFA[3],y:.4+rnd(k,52)*1.1,p:rnd(k,53)*9}));
 const ffGeo=new T3.BufferGeometry();ffGeo.setAttribute('position',new T3.BufferAttribute(new Float32Array(FF.length*3),3));
 scene.add(new T3.Points(ffGeo,new T3.PointsMaterial({map:glowTex,color:0xd8ff7a,size:9*renderer.getPixelRatio(),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false})));
 const SP=torches.length*6,spGeo=new T3.BufferGeometry();spGeo.setAttribute('position',new T3.BufferAttribute(new Float32Array(SP*3),3));
@@ -450,12 +491,12 @@ if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',1.5,0,[[
 function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
- Object.assign(bram,{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,path:[],ph:0,moving:false,freed:false,sit:true,ti:0,hid:false,running:false});
+ Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
  guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false})});
  for(const s of S.proj||[])scene.remove(s.m);
- S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,proj:[],slow:0,over:false,trail:[],nt:0,exitHint:false,koHint:false,mark:null};
+ S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  aim=false;$('stone').classList.remove('on');setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=bram.freed?'Fliehe mit Bram durch das Südtor':'Befreie den Schmied Bram aus dem Käfig'}
+function setObj(){$('objt').textContent=M.obj[CAGE&&bram.freed?1:0]}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
@@ -503,12 +544,12 @@ function upRyn(dt){const R=ryn,it=R.intent;
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null}
- if(!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast('Bram: „Endlich! Ich folge dir – bring uns zum Südtor.“');if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
+ if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid=tile(R.x|0,R.z|0)==='B';
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;noise(R.x,R.z,2.6)}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!bram.freed&&!S.exitHint){S.exitHint=true;toast('Nicht ohne Bram – sein Käfig steht am Bergfried im Nordosten.')}}}
+ if(tile(R.x|0,R.z|0)==='E'){if(bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
@@ -518,7 +559,11 @@ function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s
 
 /* ---------- end ---------- */
 function finish(win,reason){if(S.over)return;S.over=true;
- setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?'Bram ist frei. Die Nacht gehört dir.':reason;
+ if(win){DONE[MI]=true;try{localStorage.setItem('nk-done',JSON.stringify(DONE))}catch(_){}}
+ setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?M.win:reason;
+  /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
+  const nx=MISSIONS[MI];$('eout').hidden=!(win&&M.outro);$('eout').textContent=M.outro||'';
+  $('next').hidden=!(win&&nx);if(nx){$('next').disabled=!!nx.soon;$('next').textContent='Weiter: '+nx.name+(nx.soon?' (kommt bald)':'')}
   const st=!win?['','Jeder Versuch zeigt dir mehr von den Laufwegen. Nimm dir Zeit und beobachte.']
    :S.spotted===0&&S.kos===0?['Dein Weg: Geist','Niemand hat dich gesehen, niemand wurde angerührt. Als wärst du nie da gewesen.']
    :S.spotted===0?['Dein Weg: Schattenjägerin','Ungesehen, aber nicht ohne Spuren – wer im Weg stand, schläft jetzt.']
@@ -546,7 +591,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5){toast('Zu weit – höchstens 7 Felder.');return}if(h.x<0||h.z<0||h.x>=W||h.z>=H)return;
   S.stones--;const m=mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z);S.proj.push({ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,t:0,m});mark(h.x,h.z);return}
  for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
- if(!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
+ if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  for(const t of torches){if(!t.lit)continue;const[px,py]=scr(t.x,1.4,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z)}
@@ -560,8 +605,8 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
 const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.x,p.y)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
-/* Mission 1 ohne Schleuder: Knopf versteckt; die Schleuder wird in einer späteren Mission gefunden */
-const SLING=false;
+/* Schleuder erst ab der Mission, die sie freischaltet (M.sling); sonst ist der Knopf versteckt */
+const SLING=!!M.sling;$('stone').style.display=SLING?'':'none';
 function stoneBtn(){if(!SLING||paused||S.over)return;if(S.stones<=0){toast('Keine Steine mehr.');return}aim=!aim;$('stone').classList.toggle('on',aim);if(aim)toast('Tippe auf ein Ziel im roten Kreis.')}
 $('stone').addEventListener('click',stoneBtn);
 function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus()}
@@ -570,6 +615,23 @@ $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false})
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
 $('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
+/* Texte der aktuellen Mission */
+document.title='Nachtklinge – '+M.name;cv.setAttribute('aria-label','Spielfeld: '+M.name+' bei Nacht in 3D');
+$('objn').textContent=$('bh').textContent=M.name;$('bs').textContent='Nachtklinge · Mission '+MI;$('ps').textContent=M.name;
+$('bstory').textContent=M.story||'';$('bstory').hidden=!M.story;$('btext').textContent=M.text;
+document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
+/* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
+let menuFrom=null;
+function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
+ $('mlist').innerHTML='';MISSIONS.forEach((m,k)=>{const n=k+1,b=document.createElement('button');b.className='mis'+(n===MI?' cur':'');
+  const st=m.soon?'kommt bald':!unlocked(n)?'gesperrt':DONE[n]?'geschafft ✓':n===MI?'gerade gewählt':'bereit';
+  b.innerHTML='<span></span><small></small>';b.firstChild.textContent=n+' · '+m.name;b.lastChild.textContent=st;b.disabled=!playable(n);
+  b.addEventListener('click',()=>{if(n===MI){closeMenu()}else goMission(n)});$('mlist').appendChild(b)});
+ $('menu').hidden=false}
+function closeMenu(){$('menu').hidden=true;if(menuFrom)$(menuFrom).hidden=false}
+document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
+$('menuX').addEventListener('click',closeMenu);
+$('next').addEventListener('click',()=>goMission(MI+1));
 /* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
 function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')}catch(_){}
  document.querySelectorAll('.diff button').forEach(b=>b.classList.toggle('on',(b.dataset.d==='easy')===e));
@@ -607,7 +669,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(manual>0)manual-=rdt;else{const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,get S(){return S}};
+if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
 }
 }
