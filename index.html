@@ -208,7 +208,9 @@ const MISSIONS=[
   /* Dorfrand: Laterne, vor dem Ausgang */
   {lamp:true,back:9,wp:[[13.5,18.5],[21.5,19.5],[23.5,16.5],[21.5,19.5]]},
   /* Begleiter der Westwache: folgt ihr und schaut auf sie */
-  {follow:0,wp:[[3.5,6.5]]}],
+  {follow:0,wp:[[3.5,6.5]]},
+  /* Torwache vor dem Dorf, zwischen den Fackeln: Straße nach Westen 4 s, schräg in den Wald 3 s, Norden 3 s – Osten bleibt frei */
+  {post:[25.5,19.5],a:-Math.PI/2,amp:.3,seq:[[-Math.PI/2,4],[-3*Math.PI/4,3],[Math.PI,3]]}],
  moons:[[20,7,2],[5,13,1.7]],
  /* Waldrand rund um die Karte, Weg und Häuser von Brams Dorf hinter dem Ausgang */
  decor(){

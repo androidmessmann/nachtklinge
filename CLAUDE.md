@@ -82,7 +82,8 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Erster Test des Besitzers (17.12.2026): fast zu einfach** – nach 2× Erwischtwerden durch. Man konnte die Laternenwachen einfach von hinten verfolgen und niederschlagen. Daraufhin:
   - Westwache ist ein **Zweier-Suchtrupp**: Begleiter (`follow:0`) folgt mit ~1,3 Feldern Abstand und schaut auf den Anführer → wer den Anführer niederschlägt, wird sofort gesehen. Lösung für Könner: erst den Begleiter, bevor der Anführer sich umdreht.
   - Laternenwachen **drehen sich im Takt um** (`back`: West 8 s, Ost 7 s, Dorf 9 s Gehen, dann 2,2 s nach hinten leuchten).
-  - Ziel: etwas mehr Versuche als Mission 1 (dort 3). Noch nicht erneut gespielt.
+  - Ziel: etwas mehr Versuche als Mission 1 (dort 3).
+- **Zweiter Test (17.12.2026):** West-Route 2× nicht geschafft, dann Ost-Route: Lagerwache ausgeschaltet und einfach durchgelaufen. Auf Wunsch des Besitzers **Torwache am Dorfausgang** (25.5,19.5) zwischen den Fackeln: Blickrhythmus Straße West 4 s / schräg Wald 3 s / Norden 3 s; jede Anlaufrichtung ist in genau einer Phase bewacht.
 - Testhilfe: mit `#test` gibt es `NK.step(n)` = n×0,05 s Spielzeit im Zeitraffer (Vorschau-Tab läuft sonst sehr langsam).
 - Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
 
