@@ -25,10 +25,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #hint.msg{border-color:rgba(210,59,63,.75)}
 button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px;border:1px solid rgba(239,230,210,.22);background:rgba(9,12,24,.84);display:inline-grid;place-items:center}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#stone{width:68px;height:68px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
-#stone.on{background:var(--crim);border-color:#fff}
-#stone span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
-#stone small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
+#ammo{display:flex;gap:12px;flex:none}
+#stone,#water{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
+#stone.on,#water.on{background:var(--crim);border-color:#fff}
+#stone span,#water span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
+#stone small,#water small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
 .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,6,14,.5);padding:16px;z-index:5}
@@ -70,7 +71,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
-  <button id="stone" aria-label="Stein werfen" style="display:none"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
+  <div id="ammo" hidden>
+  <button id="stone" aria-label="Stein schleudern"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
+  <button id="water" aria-label="Wasser-Tonkugel schleudern"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#b5653a" stroke="#4a2a18" stroke-width="2"/><path d="M15 9c3 4 4.5 6 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8z" fill="#7fc4ff"/></svg><span id="wc">3</span><small>Wasser</small></button>
+  </div>
 </div>
 
 <div class="modal" id="brief" hidden>
@@ -86,6 +90,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Wache antippen</dt><dd>anschleichen und bewusstlos schlagen</dd>
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
       <dt class="cage">Käfig antippen</dt><dd class="cage">hinlaufen und die Tür öffnen</dd>
+      <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
+      <dt class="sling">Wasserkugel (E)</dt><dd class="sling">auf eine Fackel schießen – sie geht aus, auch hoch oben</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
     </dl>
     <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
@@ -224,7 +230,55 @@ const MISSIONS=[
   for(const[x,z,ry]of[[20.3,25.2,.15],[32.2,22.6,-.25],[20.8,31,.05],[27.2,32.4,0]])house(x,z,ry);
   for(let x=17.2;x<23.6;x+=.75)mk(new T3.BoxGeometry(.08,.55,.08),mat(0x5a3d22),x,.3,22.4);
   for(const y of[.25,.45])mk(new T3.BoxGeometry(6.4,.05,.05),mat(0x6b4a2a),20.4,y,22.4)}},
-{name:'Die Schmiede',soon:true,text:'Brams Dorf ist von Soldaten besetzt. In seiner alten Werkstatt wartet etwas auf Ryn.'}
+{name:'Die Schmiede',img:'img/dorf.jpg',
+ story:'Brams Dorf ist von Soldaten des Vogts besetzt. Bram wartet am Waldrand. In seiner alten Werkstatt steht eine Truhe – darin liegt das Geschenk, das er für Ryn geschmiedet hat.',
+ text:'Schleich dich allein in Brams Werkstatt im Osten und hol die Schleuder aus der Truhe. Dann musst du durch die Sperre im Norden: Die Wachen auf den beiden Türmen erreichst du nicht, und wenn sie dich sehen, schlagen sie Alarm. Die Lücke erhellen hohe Fackeln – an die kommst du nur mit der Schleuder heran.',
+ obj:['Hol die Schleuder aus Brams Werkstatt im Osten','Entkomme durch die Sperre im Norden'],
+ slingMsg:'Die Schleuder! Dazu 3 Steine und 3 Wasser-Tonkugeln – wähle unten rechts.',
+ exitHint:'Hol zuerst die Schleuder aus Brams Werkstatt.',
+ win:'Ryn ist durch die Sperre. Am Waldrand wartet Bram.',
+ outro:'Bram: „Die Schleuder liegt dir, als wäre sie immer deine gewesen. Und jetzt sag mir endlich, warum du die Pläne des Vogts willst.“',
+ floor:'village',grass:0x34603a,sling:true,solo:true,
+ /* Karte aus tools/dorfkarte.py: Start im Südwesten, Werkstatt mit Truhe (Q) im Osten, Sperre mit hohen Fackeln (U) und zwei Wachtürmen (V) im Norden */
+ map:[
+"YYYYYYYYYYYYYYYYYYEEYYYYYY",
+"YYYYYYYYYYYYYYYYY,pp,YYYYY",
+"YYYYYYYYYYYYYYYY,,pp,,YYYY",
+"YYYYYYYYYYYYYYYllUppUllYYY",
+"YYYYYYYYYY,,,,,,,,pp,,,YYY",
+"YY,XXXX,,,XXX,,,,,pp,,,,,Y",
+"YY,XXXX,,,XXX,,,ppp,,,,,,Y",
+"YY,XXXXC,,XXXV,p,,p,,,,,VY",
+"YYB,,,,,T,R,B,p,,,p,,XXX,Y",
+"YY,,,,,,,,,,,XXX,Tp,BXXX,Y",
+"YY,XXX,,,W,ppXXX,,p,,,,,,Y",
+"YY,XXX,B,,pp,C,,,,plllll,Y",
+"YY,XXX,,,p,,ppppp,p,N,ClBY",
+"YY,,,C,,p,,,T,,,,pp,,,Ql,Y",
+"YY,,,,,p,,,,,,,,R,,,,R,l,Y",
+"YYB,,,pXXX,,,,XXXT,lllll,Y",
+"YY,,,pTXXX,,,,XXX,,,C,,,,Y",
+"YY,,p,,XXX,B,,XXX,,B,,,,,Y",
+"YY,S,,,,,,,,,,,,,,,,,,,,,Y",
+"YYYYYYYYYYYYYYYYYYYYYYYYYY"],
+ guards:[
+  /* Türme an der Sperre: schauen auf die Lücke, nicht erreichbar. Im Fackellicht sehen sie die Lücke, im Dunkeln nicht (≈5 Felder weg) */
+  {tower:true,post:[13.5,7.5],a:Math.atan2(5.5,-3.7),amp:.22},
+  {tower:true,post:[24.5,7.5],a:Math.atan2(-5.5,-3.7),amp:.22},
+  /* Werkstatt: Posten vor dem Eingang – Straße im Westen 5 s, Süden 3 s, Norden 3 s */
+  {post:[18.5,13.5],a:-Math.PI/2,amp:.3,seq:[[-Math.PI/2,5],[0,3],[Math.PI,3]]},
+  /* Brunnenplatz: Runde um den Brunnen, dreht sich alle 8 s um */
+  {back:8,wp:[[4.5,8.5],[11.5,9.5],[8.5,13.5]]},
+  /* Dorfstraße: vom Süden bis vor die Türme und zurück */
+  {back:9,wp:[[11.5,16.5],[12.5,11.5],[16.5,7.5],[12.5,11.5]]},
+  /* Runde um die Werkstatt */
+  {back:7,wp:[[20.5,10.5],[24.5,10.5],[24.5,16.5],[18.5,16.5]]}],
+ /* Wald rund ums Dorf, Straße nach Norden hinter der Sperre */
+ decor(){
+  for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>17&&x<21&&z<0)continue;
+   const a=Math.round(x*4),b=Math.round(z*4);if(rnd(a,b,80)<.2)continue;tree(x+(rnd(a,b,81)-.5)*.6,z+(rnd(a,b,82)-.5)*.6,.75+rnd(a,b,83)*.4)}
+  for(let z=-8;z<0;z++)BR.push([19,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(19,z)*.2)])}},
+{name:'Der Turm',soon:true,text:'Die Pläne des Vogts liegen oben im Wachturm. An der Turmwand brennen Fackeln.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -239,12 +293,15 @@ const W=MAP[0].length,H=MAP.length,HA=.6,DEF='Tippen: schleichen · Doppeltipp: 
 const T=[],gate={i:-1,j:-1,open:false};let START,PRIS;
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){let c=MAP[j][i];if(c==='S'){START={x:i+.5,z:j+.5};c=','}if(c==='P'){PRIS={x:i+.5,z:j+.5};c='.'}if(c==='J'){gate.i=i;gate.j=j}T[j*W+i]=c}
 const CAGE=!!PRIS&&gate.i>=0;
+/* Schleuder (M.sling) und Solo-Mission ohne Bram (M.solo) */
+const SLING=!!M.sling,SOLO=!!M.solo;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
 const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2};
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTIYOFA'.includes(c)};
-const opaque=(i,j)=>'#KDGHCRWYOA'.includes(tile(i,j));
-const FOREST=M.floor==='forest',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
+const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTIYOFAXUQNV'.includes(c)};
+const opaque=(i,j)=>'#KDGHCRWYOAX'.includes(tile(i,j));
+/* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
+const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -290,6 +347,11 @@ function wallTile(i,j,h){
     if(fx)BR.push([i+out,y,j+m,.07,ch*.84,w,c]);else BR.push([i+m,y,j+out,w,ch*.84,.07,c])}}}
  BR.push([i+.5,h+.04,j+.5,1.02,.08,1.02,col(STONE,1.05)]);
  if((i+j)%2===0)BR.push([i+.5,h+.27,j+.5,.5,.38,.5,col(STONE,.92)])}
+/* Im Dorf sind niedrige Mauern (l) Palisaden aus angespitzten Holzpfählen, in Richtung der Nachbarfelder ausgerichtet */
+function palisade(i,j){const ax=/[lUV]/.test(tile(i-1,j)+tile(i+1,j))||!/[lUV]/.test(tile(i,j-1)+tile(i,j+1));
+ for(let k=0;k<4;k++){const o=-.375+k*.25,h=.85+rnd(i,j,k+40)*.22,x=i+.5+(ax?o:0),z=j+.5+(ax?0:o),c=col(0x6b4a2a,.75+rnd(i,j,k+44)*.35);
+  BR.push([x,h/2,z,.2,h,.2,c]);BR.push([x,h+.06,z,.12,.12,.12,c])}
+ BR.push(ax?[i+.5,.62,j+.5+.12,1,.07,.05,col(0x4a3220,1)]:[i+.5+.12,.62,j+.5,.05,.07,1,col(0x4a3220,1)])}
 const nearWall=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tH(i+a,j+b)>0);
 function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.88+rnd(i,j)*.12)]);
  for(let k=0;k<4;k++)TUF.push([i+.15+rnd(i,j,k)*.7,j+.15+rnd(i,j,k+4)*.7,.12+rnd(i,j,k+8)*.12,col(0x4f8a46,.8+rnd(i,j,k+2)*.4)]);
@@ -338,6 +400,26 @@ function house(x,z,ry){const g=new T3.Group();g.position.set(x,0,z);g.rotation.y
  for(const sx of[-.6,.6]){const w=mk(new T3.PlaneGeometry(.34,.38),basic(0xffc35c),sx,.85,.86,g);w.castShadow=false}
  mk(new T3.BoxGeometry(.42,.8,.04),mat(0x3b2a1a),0,.4,.86,g);
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffa040,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55,fog:false}));gl.position.set(0,.9,1.1);gl.scale.set(2.6,1.6,1);g.add(gl)}
+/* Truhe mit der Schleuder: golden schimmernd, bis Ryn sie geöffnet hat */
+let CHEST=null;
+function chest(i,j){const g=new T3.Group();g.position.set(i+.5,.1,j+.5);g.rotation.y=-.25;scene.add(g);
+ mk(new T3.BoxGeometry(.72,.42,.48),mat(0x7a4a26),0,.21,0,g);
+ const lid=new T3.Group();lid.position.set(0,.42,-.24);g.add(lid);mk(new T3.BoxGeometry(.74,.12,.5),mat(0x8c5a2e),0,.06,.24,lid);
+ for(const x of[-.26,.26])mk(new T3.BoxGeometry(.05,.44,.5),mat(0x3d3f46,IRON),x,.22,0,g);
+ mk(new T3.BoxGeometry(.1,.12,.03),mat(0xc9a43a,IRON),0,.36,.26,g);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));gl.position.set(0,.6,0);gl.scale.set(1.6,1.6,1);g.add(gl);
+ CHEST={x:i+.5,z:j+.5,lid,glow:gl}}
+/* Wachturm (V): Holzgerüst mit Plattform in 1,25 Höhe – die Wache oben ist für Ryn nicht erreichbar */
+const TOWER_H=1.25;
+function tower(i,j){const x=i+.5,z=j+.5,w=mat(0x5a3d22),d=mat(0x6b4a2a);
+ for(const a of[-.42,.42])for(const b of[-.42,.42])mk(new T3.BoxGeometry(.12,TOWER_H+.75,.12),w,x+a,(TOWER_H+.75)/2,z+b);
+ mk(new T3.BoxGeometry(1.06,.12,1.06),d,x,TOWER_H-.06,z);
+ for(const[a,b,sx,sz]of[[0,-.45,1,0],[0,.45,1,0],[-.45,0,0,1],[.45,0,0,1]])mk(new T3.BoxGeometry(sx?.96:.06,.06,sz?.96:.06),d,x+a,TOWER_H+.55,z+b);
+ for(const y of[.35,.8])for(const[a,b]of[[-.42,0],[.42,0]])mk(new T3.BoxGeometry(.05,.05,.84),w,x+a,y,z+b).rotation.x=.75;
+ for(let y=.2;y<TOWER_H;y+=.26)mk(new T3.BoxGeometry(.4,.04,.05),d,x,y,z+.5)}
+function anvil(i,j){const x=i+.5,z=j+.5;mk(new T3.CylinderGeometry(.2,.26,.5,8),mat(0x5a3d22),x,.35,z);
+ const a=mk(new T3.BoxGeometry(.62,.2,.26),mat(0x3a3c44,IRON),x,.7,z);a.rotation.y=.4;
+ const h=mk(new T3.ConeGeometry(.12,.3,6),mat(0x3a3c44,IRON),x+Math.cos(.4)*.42,.72,z-Math.sin(.4)*.42);h.rotation.z=-Math.PI/2;h.rotation.y=.4}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
 
 /* ---------- props ---------- */
@@ -354,13 +436,15 @@ function well(x,z){const g=new T3.Group();g.position.set(x,0,z);scene.add(g);WEL
  mk(new T3.CylinderGeometry(.04,.04,.98,6),mat(0x6b4524),0,1.55,0,g).rotation.z=Math.PI/2;
  mk(new T3.ConeGeometry(.88,.62,4),mat(0xc8423a),0,2.0,0,g).rotation.y=Math.PI/4;
  mk(new T3.CylinderGeometry(.09,.07,.17,8),mat(0x7a5030),.06,1.12,0,g)}
-function torch(i,j){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,f:Math.random()*9};
- mk(new T3.CylinderGeometry(.05,.08,1.3,6),mat(0x4a3220),x,.65,z);
- mk(new T3.CylinderGeometry(.15,.08,.14,8),mat(0x3d3f46,IRON),x,1.33,z);
- t.f1=mk(new T3.ConeGeometry(.12,.4,6),basic(0xff7a1f),x,1.58,z);t.f1.castShadow=false;
- t.f2=mk(new T3.ConeGeometry(.065,.25,6),basic(0xffe08a),x,1.53,z);t.f2.castShadow=false;
- t.glow=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xff9a3c,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));t.glow.position.set(x,1.58,z);t.glow.scale.set(2.6,2.6,1);scene.add(t.glow);
- t.light=new T3.PointLight(0xffa24e,2.6,7.5,1.3);t.light.position.set(x,1.75,z);scene.add(t.light);
+/* Fackel; high = hohe Fackel auf einem Mast (U): mit der Hand nicht zu erreichen, nur mit einer Wasser-Tonkugel zu löschen */
+function torch(i,j,high){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,high:!!high,f:Math.random()*9},h=high?1.15:0;if(high){t.sy=2.8;t.r=1.5}
+ mk(new T3.CylinderGeometry(.05,.08,1.3+h,6),mat(0x4a3220),x,(1.3+h)/2,z);
+ if(high)for(const a of[0,2.1,4.2])mk(new T3.BoxGeometry(.06,.5,.06),mat(0x4a3220),x+Math.cos(a)*.18,.22,z+Math.sin(a)*.18).rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);
+ mk(new T3.CylinderGeometry(.15,.08,.14,8),mat(0x3d3f46,IRON),x,1.33+h,z);
+ t.f1=mk(new T3.ConeGeometry(.12,.4,6),basic(0xff7a1f),x,1.58+h,z);t.f1.castShadow=false;
+ t.f2=mk(new T3.ConeGeometry(.065,.25,6),basic(0xffe08a),x,1.53+h,z);t.f2.castShadow=false;
+ t.glow=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xff9a3c,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));t.glow.position.set(x,1.58+h,z);t.glow.scale.set(2.6,2.6,1);scene.add(t.glow);
+ t.light=new T3.PointLight(0xffa24e,2.6,7.5+h*2,1.3);t.light.position.set(x,1.75+h,z);scene.add(t.light);
  t.smoke=[0,1,2].map(()=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xa0a6b4,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.35,.35,1);scene.add(s);return s});
  torches.push(t)}
 /* Käfiggitter: jedes Gitterfeld zieht halbe Gitterstücke von seiner Mitte zu jedem Nachbarn, der auch Gitter oder Tür ist –
@@ -375,10 +459,12 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
 
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='H'){hedge(i,j);continue}
+ if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(WH[c]){wallTile(i,j,WH[c]);continue}
- if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&c==='T')dirt(i,j);else if('YOA'.includes(c))floorDark(i,j);else stones(i,j);
+ if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNV'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
+ else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='V')tower(i,j);
  else if(c==='I')cageTile(i,j)}
 if(M.decor)M.decor();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -405,7 +491,7 @@ if(FLO.length){const im=new T3.InstancedMesh(new T3.IcosahedronGeometry(.045,0),
 /* Bäume: Zwischen Ryn und der Kamera werden Kronen und Stämme durchsichtig (ausgestanzt), damit man sie im Wald immer sieht.
    Der Schatten bleibt. SEE = Ryns Position, wird jedes Bild nachgeführt. */
 const SEE={value:new T3.Vector3(0,-99,0)},SEED={value:DIR};
-function seeMat(){const m=new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true});
+function seeMat(c,em){const m=new T3.MeshStandardMaterial({color:c===undefined?0xffffff:c,roughness:.9,flatShading:true});if(em)m.emissive=new T3.Color(em);
  m.onBeforeCompile=sh=>{sh.uniforms.uSee=SEE;sh.uniforms.uSeeDir=SEED;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNkW;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 nkw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnkw=instanceMatrix*nkw;\n#endif\nvNkW=(modelMatrix*nkw).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNkW;uniform vec3 uSee;uniform vec3 uSeeDir;')
@@ -418,6 +504,22 @@ function inst(geo,list,place){if(!list.length)return;const im=new T3.InstancedMe
  inst(new T3.CylinderGeometry(.09,.13,1,6),TRK,pt);
  inst(new T3.ConeGeometry(1,1,7),CON,(d,e,k)=>{d.position.set(e[0],e[1],e[2]);d.rotation.y=rnd(k,6)*3;d.scale.set(e[3],e[4],e[3])});
  inst(new T3.IcosahedronGeometry(1,1),CRN,(d,e,k)=>{d.position.set(e[0],e[1],e[2]);d.rotation.set(rnd(k,7)*3,rnd(k,8)*3,0);d.scale.setScalar(e[3])})}
+/* Häuser aus X-Blöcken: jedes Rechteck aus X wird ein Fachwerkhaus (2,5 hoch), Satteldach über der langen Seite.
+   Wände und Dach werden wie die Bäume zwischen Ryn und Kamera durchsichtig. */
+{const HM={wall:seeMat(0xb9a27a,0x3a2e1c),wood:seeMat(0x4a3220),roof:seeMat(0x6b3a2a,0x24120c),stone:seeMat(0x6d7280)},seen=new Set();
+ const hk=(g,geo,m,x,y,z)=>{const o=new T3.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){if(tile(i,j)!=='X'||seen.has(i+','+j))continue;let w=0,d=0;while(tile(i+w,j)==='X')w++;while(tile(i,j+d)==='X')d++;
+  for(let b=0;b<d;b++)for(let a=0;a<w;a++)seen.add((i+a)+','+(j+b));
+  const g=new T3.Group(),cx=i+w/2,cz=j+d/2,ww=w-.12,dd=d-.12,wh=2.5;g.position.set(cx,0,cz);scene.add(g);
+  hk(g,new T3.BoxGeometry(ww,.35,dd),HM.stone,0,.175,0);hk(g,new T3.BoxGeometry(ww-.04,wh-.35,dd-.04),HM.wall,0,.35+(wh-.35)/2,0);
+  for(const sx of[-1,1])for(const sz of[-1,1])hk(g,new T3.BoxGeometry(.14,wh,.14),HM.wood,sx*ww/2,wh/2,sz*dd/2);
+  hk(g,new T3.BoxGeometry(ww+.04,.14,dd+.04),HM.wood,0,wh-.05,0);hk(g,new T3.BoxGeometry(ww+.02,.1,dd+.02),HM.wood,0,1.3,0);
+  const alongX=w>=d,span=(alongX?dd:ww)+.35,R=span/Math.sqrt(3),r=hk(g,new T3.CylinderGeometry(R,R,(alongX?ww:dd)+.35,3),HM.roof,0,wh+R/2,0);
+  r.rotation.set(-Math.PI/2,0,alongX?Math.PI/2:0);
+  hk(g,new T3.BoxGeometry(.32,.9,.32),HM.stone,ww*.25,wh+R*1.1,alongX?-dd*.15:dd*.15);
+  /* Fenster und Tür auf den beiden Seiten, die zur Kamera zeigen (+x und +z) */
+  for(let a=0;a<w;a++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),basic(a===((w/2)|0)?0x2b1d12:0xffc35c),-ww/2+a+.5,a===((w/2)|0)?.7:1.55,dd/2+.03);wn.castShadow=false;if(a===((w/2)|0))wn.scale.set(1.5,3,1)}
+  for(let b=0;b<d;b++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),basic(0xffc35c),ww/2+.03,1.55,-dd/2+b+.5);wn.rotation.y=Math.PI/2;wn.castShadow=false}}}
 /* Mondlichtungen: bläulicher Lichtschein am Boden (die Helligkeit für die Wachen steht in light()) */
 for(const[x,z,r]of MOONS){const p=mk(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:glowTex,color:0x7d9cff,transparent:true,opacity:.42,blending:T3.AdditiveBlending,depthWrite:false,fog:false}),x+.5,.11,z+.5);
  p.rotation.x=-Math.PI/2;p.scale.set((r+1.4)*2,(r+1.4)*2,1);p.castShadow=p.receiveShadow=false}
@@ -502,7 +604,7 @@ function makeBram(){const R=rig({l1:.25,l2:.24,lr:.075,hw:.11,leg:0x4a3a2a,boot:
  return R.g}
 function addSil(g,color){const sm=new T3.MeshBasicMaterial({color,transparent:true,opacity:.5,depthTest:false,depthWrite:false,fog:false}),list=[];g.traverse(o=>{if(o.isMesh)list.push(o)});
  g.userData.sils=list.map(m=>{const s=new T3.Mesh(m.geometry,sm);s.position.copy(m.position);s.rotation.copy(m.rotation);s.scale.copy(m.scale);s.renderOrder=20;s.visible=false;m.parent.add(s);return s})}
-const occluded=(x,z)=>{const i=x|0,j=z|0;return[[1,0],[0,1],[1,1],[2,1],[1,2],[2,2]].some(([a,b])=>tH(i+a,j+b)>.9||'YA'.includes(tile(i+a,j+b)))};
+const occluded=(x,z)=>{const i=x|0,j=z|0;return[[1,0],[0,1],[1,1],[2,1],[1,2],[2,2]].some(([a,b])=>tH(i+a,j+b)>.9||'YAX'.includes(tile(i+a,j+b)))};
 function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12),L=(ob,p,v)=>{ob[p]+=(v-ob[p])*k};
  const run=!e.down&&(e.running||e.state==='alert'),mv=!e.down&&e.moving;
  let th=[0,0],kn=[0,0],ua=[0,0],el=[-.2,-.2],lean=0,hy=o.hy,hd=0,by=0;
@@ -522,7 +624,7 @@ function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12)
  if(R.spear)R.spear.rotation.x=-(R.torso.rotation.x+R.arms[1].a.rotation.x+R.arms[1].k.rotation.x)+(e.state==='alert'?1.35:0);
  if(R.cape)R.cape.rotation.x=.1+(mv?.2:0)+(run?.4:0)+Math.sin(AT*3)*.04-R.torso.rotation.x*.7;
  if(R.tail)R.tail.rotation.x=.35+Math.sin(AT*7)*.12+(mv?.35:0);
- e.g.position.set(e.x,.1+(u.model?0:by),e.z);e.g.rotation.y=e.a;
+ e.g.position.set(e.x,.1+(u.model?0:by)+(e.y0||0),e.z);e.g.rotation.y=e.a;
  if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}
  /* im Busch versteckt: Modell wird dunkler */
  if(u.mats)for(const m of u.mats){const c=m.color.r+((e.hid?.5:1)-m.color.r)*Math.min(1,dt*6);m.color.setScalar(c);m.emissiveIntensity=.18*c}}
@@ -545,7 +647,7 @@ function ringMesh(color){const m=new T3.Mesh(ringGeo,new T3.MeshBasicMaterial({c
 const rings=[];
 function ringFx(x,z,r,dur,color){const m=ringMesh(color);m.position.set(x,.17,z);rings.push({m,r,dur,t:0})}
 const aimRing=ringMesh(0xff4a4a);aimRing.geometry=new T3.RingGeometry(.985,1,64);aimRing.scale.setScalar(7.5);aimRing.material.opacity=.7;
-const stoneGeo=new T3.IcosahedronGeometry(.07,0);
+const stoneGeo=new T3.IcosahedronGeometry(.07,0),waterGeo=new T3.IcosahedronGeometry(.09,1);
 
 /* ---------- pathfinding ---------- */
 const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -561,7 +663,7 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
 /* ---------- state ---------- */
 let S={},aim=false,paused=true,AT=0,toastT=0,EASY=false;
 try{EASY=localStorage.getItem('nk-diff')==='easy'}catch(_){}
-const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
+const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);if(SOLO)bram.g.visible=false;
 /* echte 3D-Modelle (Higgsfield/Meshy); bis sie geladen sind, bleiben die Baukasten-Figuren */
 const SNEAK=2.3,RUN=4.2;/* Ryns Tempo in Feldern pro Sekunde */
 const GL={},SPD=new WeakMap();
@@ -629,7 +731,7 @@ function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(n
  if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
  else{if(g.handOff)s.position.copy(g.handOff).applyMatrix4(g.hand.matrixWorld);else s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
-const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh()}));
+const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh(),y0:d.tower?TOWER_H:0}));
 /* Laterne: Gehäuse mit warmem Licht, hängt an der linken Hand (Speer ist rechts) */
 for(const g of guards)if(g.def.lamp){const L=new T3.Group();scene.add(L);
  sm(new T3.BoxGeometry(.13,.04,.13),mat(0x2e2a26,IRON),0,.09,0,L);sm(new T3.BoxGeometry(.13,.04,.13),mat(0x2e2a26,IRON),0,-.09,0,L);
@@ -647,9 +749,11 @@ function reset(){
  Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
  guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false,bt:0,backT:0})});
  for(const s of S.proj||[])scene.remove(s.m);
- S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
- aim=false;$('stone').classList.remove('on');setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=M.obj[CAGE&&bram.freed?1:0]}
+ S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
+ if(SOLO)Object.assign(bram,{x:-30,z:-30,freed:false,sit:false});
+ if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
+ setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||CHEST&&S.sling)?1:0]}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
@@ -674,7 +778,8 @@ function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.
 function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
  if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;return r}
-function investigate(g,x,z){if(g.down||g.state==='alert')return;g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
+/* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
+function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
@@ -683,8 +788,8 @@ function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0)
 function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
- if(g.meter>=1&&g.state!=='alert')alertG(g);
- for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;toast('Eine Wache hat einen Bewusstlosen gefunden – die Burg ist in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
+ if(g.meter>=1&&g.state!=='alert'){if(D.tower){S.spotted++;finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}alertG(g)}
+ for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
   for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<.7){finish(false,o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
@@ -713,17 +818,24 @@ function upRyn(dt){const R=ryn,it=R.intent;
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
+ /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
+ if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
  stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid=tile(R.x|0,R.z|0)==='B';
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;noise(R.x,R.z,2.6)}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
+ if(tile(R.x|0,R.z|0)==='E'){if(SOLO?S.sling:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
   if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}
  if(p.moving)turn(p,p.ta,12,dt);p.hid=tile(p.x|0,p.z|0)==='B';p.running=R.running}
-function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,.4+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);if(s.t>=1){s.done=true;scene.remove(s.m);noise(s.bx,s.bz,5.2)}}S.proj=S.proj.filter(s=>!s.done)}
+/* Geschosse der Schleuder: Stein = Geräusch am Aufschlag (Wachen im Umkreis von 5 Feldern gehen nach oder schauen hin);
+   Wasser-Tonkugel = zerplatzt an der Fackel und löscht sie (auch hohe Fackeln), daneben nur ein Platscher */
+function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,.4+(s.ey-.4)*t+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);
+  if(s.t>=1){s.done=true;scene.remove(s.m);if(s.k==='stone')noise(s.bx,s.bz,5.2);
+   else{ringFx(s.bx,s.bz,.9,.7,0x7fc4ff);if(s.tt&&s.tt.lit){s.tt.lit=false;S.doused++;toast('Treffer – die Fackel ist aus.')}else toast('Daneben – die Kugel ist am Boden zerplatzt.')}}}
+ S.proj=S.proj.filter(s=>!s.done)}
 
 /* ---------- end ---------- */
 function finish(win,reason){if(S.over)return;S.over=true;
@@ -737,14 +849,14 @@ function finish(win,reason){if(S.over)return;S.over=true;
    :S.spotted===0?['Dein Weg: Schattenjägerin','Ungesehen, aber nicht ohne Spuren – wer im Weg stand, schläft jetzt.']
    :['Dein Weg: Sturmwind','Entdeckt, gejagt und trotzdem entkommen. Auch ein Weg.'];
   $('style').textContent=st[0];$('style').hidden=!win;$('sdesc').textContent=st[1];
-  $('estat').textContent=`Entdeckt ${S.spotted}× · ausgeschaltet ${S.kos} · Fackeln gelöscht ${S.doused}`+(SLING?` · Steine geworfen ${3-S.stones}`:'');
+  $('estat').textContent=`Entdeckt ${S.spotted}× · ausgeschaltet ${S.kos} · Fackeln gelöscht ${S.doused}`+(SLING?` · Steine ${3-S.stones} · Wasserkugeln ${3-S.water}`:'');
   $('again').textContent=win?'Nochmal spielen':'Nochmal versuchen';$('endm').hidden=false;$('again').focus()},win?600:1000)}
 
 /* ---------- hud ---------- */
 let hudCache={};
 function hud(){const al=guards.some(g=>g.state==='alert'),st=al?'Entdeckt!':ryn.hid?'Versteckt':S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al?'bad':ryn.hid?'good':'';
  if(hudCache.st!==st){hudCache.st=st;$('st').textContent=st}if(hudCache.cl!==cl){hudCache.cl=cl;$('st').className=cl}
- const sc=String(S.stones);if(hudCache.sc!==sc){hudCache.sc=sc;$('sc').textContent=sc}}
+ const sc=S.stones+'/'+S.water;if(hudCache.sc!==sc){hudCache.sc=sc;$('sc').textContent=S.stones;$('wc').textContent=S.water;$('stone').style.opacity=S.stones?1:.45;$('water').style.opacity=S.water?1:.45}}
 
 /* ---------- input ---------- */
 const rc=new T3.Raycaster(),gp=new T3.Plane(new T3.Vector3(0,1,0),-.1),v2=new T3.Vector2(),v3=new T3.Vector3();
@@ -755,13 +867,17 @@ let lastTap={t:0,x:0,y:0};
 function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;return true}return false}
 function mark(x,z){ringFx(x,z,.45,.6,0xcbb8ff)}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
- if(aim){aim=false;$('stone').classList.remove('on');const h=ground(sx,sy);if(!h)return;
+ if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
+  /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
+  if(k==='water'){let bd=1e9;for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.5+(t.high?1.15:0),t.z),d=Math.min(Math.hypot(px-sx,py-sy)/u,Math.hypot(t.x-h.x,t.z-h.z));if(d<.9&&d<bd){bd=d;tt=t}}if(tt)h={x:tt.x,z:tt.z}}
   if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5){toast('Zu weit – höchstens 7 Felder.');return}if(h.x<0||h.z<0||h.x>=W||h.z>=H)return;
-  S.stones--;const m=mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z);S.proj.push({ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,t:0,m});mark(h.x,h.z);return}
- for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
+  if(k==='stone')S.stones--;else S.water--;
+  const m=k==='stone'?mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z):mk(waterGeo,mat(0xb5653a),ryn.x,.5,ryn.z);
+  ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,ey:tt?1.5+(tt.high?1.15:0):.4,t:0,m});mark(h.x,h.z);return}
+ for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){if(g.def.tower){toast('Die Turmwache ist zu hoch oben – an sie kommst du nicht heran.');return}ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
- for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.4,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
+ for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.4+(t.high?1.15:0),t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
@@ -774,9 +890,12 @@ const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);i
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
 /* Schleuder erst ab der Mission, die sie freischaltet (M.sling); sonst ist der Knopf versteckt */
-const SLING=!!M.sling;$('stone').style.display=SLING?'':'none';
-function stoneBtn(){if(!SLING||paused||S.over)return;if(S.stones<=0){toast('Keine Steine mehr.');return}aim=!aim;$('stone').classList.toggle('on',aim);if(aim)toast('Tippe auf ein Ziel im roten Kreis.')}
-$('stone').addEventListener('click',stoneBtn);
+/* Zwei Munitionsknöpfe; in Missionen mit Truhe erscheinen sie erst, wenn Ryn die Schleuder gefunden hat */
+function setAim(k){aim=k;$('stone').classList.toggle('on',k==='stone');$('water').classList.toggle('on',k==='water')}
+function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
+function ammoBtn(k){if(!SLING||!S.sling||paused||S.over)return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
+ if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
+$('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
 function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus()}
 $('pause').addEventListener('click',openPause);
 $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
@@ -791,6 +910,7 @@ $('bstory').textContent=M.story||'';$('bstory').hidden=!M.story;$('btext').textC
 if(M.img){$('bimg').src=M.img;$('bimg').alt=M.name;$('bimg').hidden=false}
 if(M.outImg)$('eimg').src=M.outImg;
 document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
+document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
 /* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
 let menuFrom=null;
 function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
@@ -809,7 +929,7 @@ function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')
  document.querySelectorAll('.diffd').forEach(p=>p.textContent=e?'Wachen brauchen länger, um dich zu entdecken, und geben schneller auf. Gut für Kinder und zum Kennenlernen.':'Vorne im Sichtkegel bist du sofort entdeckt.')}
 document.querySelectorAll('.diff button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.d==='easy')));
 setDiff(EASY);
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(e.key==='q'||e.key==='Q')stoneBtn()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(e.key==='q'||e.key==='Q')ammoBtn('stone');else if(e.key==='e'||e.key==='E')ammoBtn('water')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()});
 
 /* ---------- loop ---------- */
@@ -826,12 +946,12 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
   t.light.intensity+=((on?2.6*f:0)-t.light.intensity)*Math.min(1,rdt*8);t.f1.visible=t.f2.visible=t.glow.visible=on;
   if(on){t.f1.scale.set(1,f,1);t.f2.scale.set(1,f*1.05,1);t.glow.material.opacity=.75+(f-1)*1.5}
-  t.smoke.forEach((s,k)=>{const p=(AT*.5+k/3)%1;s.position.set(t.x+Math.sin(p*6+k)*.08,1.5+p*1.2,t.z);s.material.opacity=on?0:(1-p)*.35;s.scale.setScalar(.25+p*.5)});
+  t.smoke.forEach((s,k)=>{const p=(AT*.5+k/3)%1;s.position.set(t.x+Math.sin(p*6+k)*.08,(t.sy?t.sy-.15:1.5)+p*1.2,t.z);s.material.opacity=on?0:(1-p)*.35;s.scale.setScalar(.25+p*.5)});
   for(let k=0;k<6;k++){const p=(AT*.7+k/6+t.f)%1,o=(ti*6+k)*3;if(on){sp[o]=t.x+Math.sin(p*9+k*2)*.15*p;sp[o+1]=(t.sy||1.65)+p*1.1;sp[o+2]=t.z+Math.cos(p*7+k)*.15*p}else sp[o+1]=-5}});
  spGeo.attributes.position.needsUpdate=true;
  const fp=ffGeo.attributes.position.array;FF.forEach((f,k)=>{fp[k*3]=f.x+Math.sin(AT*.4+f.p)*.5;fp[k*3+1]=f.y+Math.sin(AT*1.3+f.p*2)*.25;fp[k*3+2]=f.z+Math.cos(AT*.33+f.p)*.5});ffGeo.attributes.position.needsUpdate=true;
  gateG.rotation.y+=((gate.open?1.7:0)-gateG.rotation.y)*Math.min(1,rdt*3);
- exitGlow.material.opacity=bram.freed?.16+.1*Math.sin(AT*4):0;
+ exitGlow.material.opacity=(SOLO?S.sling:bram.freed)?.16+.1*Math.sin(AT*4):0;
  for(const r of rings){r.t+=rdt;const k=r.t/r.dur;r.m.visible=k<1;r.m.scale.setScalar(Math.max(.01,r.r*k));r.m.material.opacity=(1-k)*.6;if(k>=1)scene.remove(r.m)}
  for(let k=rings.length-1;k>=0;k--)if(rings[k].t>=rings[k].dur)rings.splice(k,1);
  ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
@@ -841,7 +961,8 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},
+if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+ get aim(){return aim},
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
