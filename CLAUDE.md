@@ -53,6 +53,9 @@ Licht als echte Spielmechanik – vom Besitzer gewünscht (Vorbild Thief, eigene
 
 Sicht umgebaut (17.12.2026, Rückmeldung von Testspielern: „im Kegel stehen ohne entdeckt zu werden“): `light(x,z)` 0..1 mit weichem Abfall um Fackeln; innerer Kegel `V_IN` = sofort entdeckt (~0,3 s), äußerer reicht `V_DARK` + `V_LIT`·Helligkeit, dort ~2 s (hell ~1 s, Rennen schneller). Kegel werden je Strahl so lang gezeichnet, wie die Wache dort wirklich sieht. Schwierigkeit von Mission 1 danach neu prüfen.
 
+Schwierigkeit wählbar (17.12.2026, Tochter des Besitzers brauchte schon vorher ~45 min für Mission 1): „Entspannt“/„Normal“ auf Start-, Pause- und Endkarte, gespeichert in localStorage `nk-diff`. Entspannt: innen 1 s statt 0,3 s, außen halb so schnell, Reichweite −15 % (`vk()`), Verfolger langsamer (2,4 statt 2,9) und geben schneller auf.
+Stein in Mission 1 entfernt (17.12.2026): Knopf versteckt, `SLING=false`; Steinwurf-Code bleibt für die Schleuder-Mission erhalten.
+
 Entscheidungen des Besitzers (17.12.2026):
 - **Stein aus Mission 1 entfernen.** Danach prüfen, ob Mission 1 ohne Ablenkung noch in ca. 3 Versuchen schaffbar ist.
 - **Schleuder wird erst in Mission 2 oder 3 gefunden** (in einer Kiste). Diese Mission ist nur mit der Schleuder lösbar.
