@@ -62,6 +62,11 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Munition wahlweise:** 3 Steine (Ablenkung durch Geräusch) oder 3 Wasser-Tonkugeln (dünnwandige Tonkugeln mit Wasser, zerplatzen beim Aufprall → Fackel aus). Ersetzt die frühere Idee „Wasserbeutel“.
 - Voraussetzung für Mission 2: Missionssystem (mehrere Karten, Missionsauswahl, Fortschritt im Browser speichern).
 
+## Optik (17.12.2026)
+- Pflaster: eine durchgehende Fläche mit `tex/pflaster.jpg` (Higgsfield-Bild 213e71b9, nahtlos, 1024 px), 2,5 Felder je Wiederholung, Helligkeit je Ecke leicht variiert, Moosschimmer an Mauern. Ersetzt die alten Stein-Klötzchen.
+- Brunnen: `models/brunnen.glb` (Bild 960f116b → image_to_3d mit Textur, ohne Skelett, 30 Credits, Job 9466a014; mit shrink.py auf 1,4 MB), 1,9 hoch, 45° zur Kamera gedreht. Bis zum Laden steht die alte Ersatzform.
+- Gleiches Verfahren für weitere Objekte möglich (Kisten, Fässer, Fackeln): Bild auf hellgrauem Grund → image_to_3d (30 Credits) → shrink.py.
+
 ## Missionssystem (17.12.2026)
 - Alle Missionen stehen in `MISSIONS` oben im Skript: `name`, `story` (kursive Einleitung), `text`, `obj` (Ziele vor/nach Befreiung), `freeMsg`, `exitHint`, `win`, `outro` (Satz zur nächsten Mission), `map`, `guards`, `trees`, `ff` (Glühwürmchen-Bereich), `decor()` (eigene Deko), `sling`. `soon:true` = in der Übersicht als „kommt bald“.
 - Eine Mission pro Seitenaufruf: Wechsel über `goMission(n)` → `?m=n` (Szene muss nicht abgebaut werden; Modelle kommen aus dem Browser-Cache).
