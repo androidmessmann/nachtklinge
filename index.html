@@ -268,6 +268,12 @@ function torch(i,j){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,f:Math.random()*9};
  t.light=new T3.PointLight(0xffa24e,2.6,7.5,1.3);t.light.position.set(x,1.75,z);scene.add(t.light);
  t.smoke=[0,1,2].map(()=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xa0a6b4,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.35,.35,1);scene.add(s);return s});
  torches.push(t)}
+/* Käfiggitter: jedes Gitterfeld zieht halbe Gitterstücke von seiner Mitte zu jedem Nachbarn, der auch Gitter oder Tür ist –
+   so schließen Wände, Ecken und Tür lückenlos aneinander (Stababstand überall 0,25) */
+function cageTile(i,j){const x=i+.5,z=j+.5,iron=mat(0x3d4048,IRON),nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>'IJ'.includes(tile(i+a,j+b)));
+ for(const[a,b]of nb){for(const t of[.125,.375])mk(new T3.CylinderGeometry(.035,.035,1.5,5),iron,x+a*t,.85,z+b*t);
+  for(const y of[.2,1.55])mk(new T3.BoxGeometry(a?.52:.08,.07,b?.52:.08),iron,x+a*.25,y,z+b*.25)}
+ if(nb.some(n=>n[0])&&nb.some(n=>n[1]))mk(new T3.BoxGeometry(.09,1.62,.09),iron,x,.85,z)}
 function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||scene).add(g);
  for(let k=0;k<4;k++){const t=(k+.5)/4-.5;mk(new T3.CylinderGeometry(.035,.035,1.5,5),mat(0x3d4048,IRON),alongX?t:0,.85,alongX?0:t,g)}
  for(const y of[.2,1.55])mk(new T3.BoxGeometry(alongX?1.02:.08,.07,alongX?.08:1.02),mat(0x3d4048,IRON),0,y,0,g);return g}
@@ -277,7 +283,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(WH[c]){wallTile(i,j,WH[c]);continue}
  if(c===','||c==='B'&&onGrass(i,j))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if(c==='E')BR.push([x,.03,z,1,.06,1,col(0x5a4a36,.9+rnd(i,j)*.2)]);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
- else if(c==='I')bars(x,z,'IJ'.includes(tile(i-1,j))||'IJ'.includes(tile(i+1,j)))}
+ else if(c==='I')cageTile(i,j)}
 if(M.decor)M.decor();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
    (weiche Übergänge statt Kachelmuster), an Mauern ein grünlicher Moosschimmer */
