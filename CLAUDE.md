@@ -51,6 +51,12 @@ Licht als echte Spielmechanik – vom Besitzer gewünscht (Vorbild Thief, eigene
 - Danach Wasserbeutel für die Schleuder (Fackeln aus der Ferne löschen) und Bodengeräusche.
 - Am Handy getestet (16.12.2026): 3D-Modelle laufen und sehen gut aus.
 
+Entscheidungen des Besitzers (17.12.2026):
+- **Stein aus Mission 1 entfernen.** Danach prüfen, ob Mission 1 ohne Ablenkung noch in ca. 3 Versuchen schaffbar ist.
+- **Schleuder wird erst in Mission 2 oder 3 gefunden** (in einer Kiste). Diese Mission ist nur mit der Schleuder lösbar.
+- **Munition wahlweise:** 3 Steine (Ablenkung durch Geräusch) oder 3 Wasser-Tonkugeln (dünnwandige Tonkugeln mit Wasser, zerplatzen beim Aufprall → Fackel aus). Ersetzt die frühere Idee „Wasserbeutel“.
+- Voraussetzung für Mission 2: Missionssystem (mehrere Karten, Missionsauswahl, Fortschritt im Browser speichern).
+
 ## Missionsideen des Besitzers
 - **Turm erklettern (16.12.2026):** Ryn klettert an einem Seil/Enterhaken eine Turmwand hoch, um oben z. B. eine Karte zu holen. Beim Klettern kann sie sich weder verstecken noch fliehen → erst alle Fackeln an der Turmwand mit Wasserbeuteln (Schleuder) löschen, dann im Dunkeln hoch. Evtl. Wache auf dem Wehrgang mit erkennbarem Blickrhythmus über die Brüstung. Kletter-Animationen gibt es bei Meshy (Kategorie Climbing). Setzt Lichtmechanik + Wasserbeutel voraus.
 
