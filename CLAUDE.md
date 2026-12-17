@@ -62,6 +62,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Munition wahlweise:** 3 Steine (Ablenkung durch Geräusch) oder 3 Wasser-Tonkugeln (dünnwandige Tonkugeln mit Wasser, zerplatzen beim Aufprall → Fackel aus). Ersetzt die frühere Idee „Wasserbeutel“.
 - Voraussetzung für Mission 2: Missionssystem (mehrere Karten, Missionsauswahl, Fortschritt im Browser speichern).
 
+## Missionssystem (17.12.2026)
+- Alle Missionen stehen in `MISSIONS` oben im Skript: `name`, `story` (kursive Einleitung), `text`, `obj` (Ziele vor/nach Befreiung), `freeMsg`, `exitHint`, `win`, `outro` (Satz zur nächsten Mission), `map`, `guards`, `trees`, `ff` (Glühwürmchen-Bereich), `decor()` (eigene Deko), `sling`. `soon:true` = in der Übersicht als „kommt bald“.
+- Eine Mission pro Seitenaufruf: Wechsel über `goMission(n)` → `?m=n` (Szene muss nicht abgebaut werden; Modelle kommen aus dem Browser-Cache).
+- Fortschritt in localStorage `nk-done` ({"1":true}), zuletzt gespielt `nk-last`. Mission n spielbar, wenn n−1 geschafft (mit `#test` alle).
+- Ohne `P` in der Karte startet Bram befreit neben Ryn (für Mission 2).
+
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
 1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.
