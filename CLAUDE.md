@@ -111,6 +111,7 @@ Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg ge
 4. **Der Turm:** Pläne des Vogts oben im Wachturm; Fackeln an der Turmwand löschen, im Dunkeln am Seil hochklettern (siehe Missionsideen).
 5. **Zurück in die Burg:** Finale mit allem Gelernten.
 - Kaufmodell-Vorschlag: Mission 1–2 gratis, Kampagne ab Mission 3 (Schleuder als Anreiz).
+- **Umfang (Entscheidung des Besitzers, 17.12.2026): mindestens 10 Missionen** für die Kaufversion – zwei Akte à 5. Akt 1 „Flucht“ = Missionen 1–5 oben; Akt 2 „Das Geheimnis des Vogts“ (Ryns eigentlicher Grund) noch zu planen. Ziel ca. 3,99 €, 2–4 Stunden Spielzeit. Weg: Akt 1 + Feinschliff (Ton, Musik, Hauptmenü, Kauf-Freischaltung) erst im Browser testen lassen, dann Akt 2, dann Stores. Mehr Wiederspielwert über Stilwertung, Nebenziele/Abzeichen und Schwierigkeitsstufen.
 - Zwischen den Missionen kurze Texttafeln mit je einem Bild (Higgsfield, Stil der Konzeptbilder).
 - Eigene Namen und Geschichte; nichts aus Thief o. Ä. übernehmen.
 
