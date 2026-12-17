@@ -152,7 +152,6 @@ const MISSIONS=[
  decor(){
   for(let z=16;z<26;z++)BR.push([11,.02,z+.5,2.2,.04,1,col(0x4a3f30,.85+rnd(3,z)*.2)]);
   crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
-  for(const[x,z]of[[12.5,11.4],[18.4,8.5],[9.6,13.5]]){const p=mk(new T3.CircleGeometry(.42,16),new T3.MeshStandardMaterial({color:0x3b5478,roughness:.08,metalness:.15,transparent:true,opacity:.75}),x,.125,z);p.rotation.x=-Math.PI/2;p.scale.set(1.3,1,1);p.castShadow=false}
   for(const x of[18.5,19.5])mk(new T3.BoxGeometry(.9,.03,.8),mat(0x9c8a4a),x,.13,4.5).rotation.y=rnd(x|0,4)*.6;
   for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
   for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
@@ -231,12 +230,18 @@ function wallTile(i,j,h){
  BR.push([i+.5,h+.04,j+.5,1.02,.08,1.02,col(STONE,1.05)]);
  if((i+j)%2===0)BR.push([i+.5,h+.27,j+.5,.5,.38,.5,col(STONE,.92)])}
 const nearWall=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tH(i+a,j+b)>0);
-function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x3a6a38,.78+rnd(i,j)*.3)]);
+function grass(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x3a6a38,.88+rnd(i,j)*.12)]);
  for(let k=0;k<4;k++)TUF.push([i+.15+rnd(i,j,k)*.7,j+.15+rnd(i,j,k+4)*.7,.12+rnd(i,j,k+8)*.12,col(0x4f8a46,.8+rnd(i,j,k+2)*.4)]);
  if(rnd(i,j,20)>.7)for(let k=0;k<3;k++)FLO.push([i+.2+rnd(i,j,k+30)*.6,.1,j+.2+rnd(i,j,k+33)*.6,[0xf0d7ff,0xffe680,0xff9fc0][(i+j+k)%3]])}
 /* Pflaster: Felder sammeln, danach eine durchgehende Fläche mit Steintextur (nach der Deko) */
 const PAVE=[];function stones(i,j){PAVE.push([i,j])}
-function hedge(i,j){BR.push([i+.5,.4,j+.5,.86,.8,.86,col(0x1f4a29,1)]);
+/* Busch mitten im Pflaster: kein quadratisches Grasstück, sondern ein runder Erdfleck mit ein paar Halmen */
+const onGrass=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>',BH'.includes(tile(i+a,j+b))).length>=2;
+function patch(i,j){const p=mk(new T3.CircleGeometry(.46,14),mat(0x2c4a2a),i+.5,.095,j+.5);p.rotation.x=-Math.PI/2;p.castShadow=false;
+ for(let k=0;k<5;k++){const a=rnd(i,j,k+40)*6.3,r=.3+rnd(i,j,k+45)*.15;TUF.push([i+.5+Math.cos(a)*r,j+.5+Math.sin(a)*r,.12+rnd(i,j,k+50)*.1,col(0x4f8a46,.8+rnd(i,j,k+55)*.3)])}}
+/* Hecke: nur runde Blattballen (unten und oben), kein eckiger Sockel */
+function hedge(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x2c4a2a,.95)]);
+ for(let k=0;k<4;k++)FOL.push([i+.25+.5*(k%2)+(rnd(i,j,k+20)-.5)*.12,.32+rnd(i,j,k+24)*.08,j+.25+.5*(k>>1)+(rnd(i,j,k+28)-.5)*.12,.36+rnd(i,j,k+32)*.06,k%2?0x245a2e:0x2a6634]);
  for(let k=0;k<4;k++)FOL.push([i+.25+.5*(k%2)+(rnd(i,j,k)-.5)*.15,.72+rnd(i,j,k+4)*.45,j+.25+.5*(k>>1)+(rnd(i,j,k+8)-.5)*.15,.34+rnd(i,j,k+12)*.12,k%2?0x2c6535:0x377a3f])}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
 
@@ -270,7 +275,7 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
 for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='H'){hedge(i,j);continue}
  if(WH[c]){wallTile(i,j,WH[c]);continue}
- if(c===','||c==='B')grass(i,j);else if(c==='E')BR.push([x,.03,z,1,.06,1,col(0x5a4a36,.9+rnd(i,j)*.2)]);else stones(i,j);
+ if(c===','||c==='B'&&onGrass(i,j))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if(c==='E')BR.push([x,.03,z,1,.06,1,col(0x5a4a36,.9+rnd(i,j)*.2)]);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='I')bars(x,z,'IJ'.includes(tile(i-1,j))||'IJ'.includes(tile(i+1,j)))}
 if(M.decor)M.decor();
