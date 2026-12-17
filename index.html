@@ -90,6 +90,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Wache antippen</dt><dd>anschleichen und bewusstlos schlagen</dd>
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
       <dt class="cage">Käfig antippen</dt><dd class="cage">hinlaufen und die Tür öffnen</dd>
+      <dt class="climb">Kletterstelle antippen</dt><dd class="climb">Haken werfen und hochklettern – am Seil bist du schutzlos</dd>
       <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
       <dt class="sling">Wasserkugel (E)</dt><dd class="sling">auf eine Fackel schießen – sie geht aus, auch hoch oben</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
@@ -230,7 +231,7 @@ const MISSIONS=[
   for(const[x,z,ry]of[[20.3,25.2,.15],[32.2,22.6,-.25],[20.8,31,.05],[27.2,32.4,0]])house(x,z,ry);
   for(let x=17.2;x<23.6;x+=.75)mk(new T3.BoxGeometry(.08,.55,.08),mat(0x5a3d22),x,.3,22.4);
   for(const y of[.25,.45])mk(new T3.BoxGeometry(6.4,.05,.05),mat(0x6b4a2a),20.4,y,22.4)}},
-{name:'Die Schmiede',img:'img/dorf.jpg',
+{name:'Die Schmiede',img:'img/dorf.jpg',outImg:'img/turm.jpg',
  story:'Brams Dorf ist von Soldaten des Vogts besetzt. Bram wartet am Waldrand. In seiner alten Werkstatt steht eine Truhe – darin liegt das Geschenk, das er für Ryn geschmiedet hat.',
  text:'Schleich dich allein in Brams Werkstatt im Osten und hol die Schleuder aus der Truhe. Dann musst du durch die Sperre im Norden: Die Wachen auf den beiden Türmen erreichst du nicht, und wenn sie dich sehen, schlagen sie Alarm. Die Lücke erhellen hohe Fackeln – an die kommst du nur mit der Schleuder heran.',
  obj:['Hol die Schleuder aus Brams Werkstatt im Osten','Entkomme durch die Sperre im Norden'],
@@ -278,7 +279,51 @@ const MISSIONS=[
   for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>17&&x<21&&z<0)continue;
    const a=Math.round(x*4),b=Math.round(z*4);if(rnd(a,b,80)<.2)continue;tree(x+(rnd(a,b,81)-.5)*.6,z+(rnd(a,b,82)-.5)*.6,.75+rnd(a,b,83)*.4)}
   for(let z=-8;z<0;z++)BR.push([19,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(19,z)*.2)])}},
-{name:'Der Turm',soon:true,text:'Die Pläne des Vogts liegen oben im Wachturm. An der Turmwand brennen Fackeln.'}
+{name:'Der Turm',img:'img/turm.jpg',
+ story:'Endlich sagt Ryn die Wahrheit: Sie will das Sternendiadem aus der Schatzkammer des Vogts – hinter Brams eigenem Meisterschloss. Wo die Schatzkammer liegt, zeigt nur der Grundriss der Burg. Und der liegt oben auf dem Wachturm.',
+ text:'Schlüpf durch das Mauerloch in den Vorhof, klettere an der Turmwand hoch und hol den Grundriss. Am Seil kannst du dich weder verstecken noch fliehen: Lösch vorher die Wandfackeln mit der Schleuder und achte auf die Wache auf dem Gerüst. Dann zurück zum Mauerloch.',
+ obj:['Hol den Grundriss oben vom Wachturm','Zurück zum Mauerloch im Südwesten'],
+ gotMsg:'Der Grundriss! Tippe irgendwo hin, um wieder hinunterzuklettern – von hier oben geht auch die Schleuder.',
+ exitHint:'Erst den Grundriss vom Turm holen.',
+ win:'Ryn hat den Grundriss. Die Schatzkammer liegt tief im Inneren der Burg.',
+ outro:'Bram beugt sich über den Plan: „Die Schatzkammer … und gleich davor die Schreibstube des Vogts. Wenn irgendwo steht, wie man an mein Meisterschloss kommt, dann dort.“',
+ sling:true,solo:true,
+ /* Karte aus tools/turmkarte.py: Mauerloch (E) im Südwesten, Wachturm (Z) im Norden mit Kletterstelle (L), Wachgerüst (V) davor */
+ map:[
+"########################",
+"#..............ZZZZ....#",
+"#.XXXXX........ZZZZ....#",
+"#.XXXXX........ZZZZ....#",
+"#.XXXXX........ZZZZ....#",
+"#...........C...L......#",
+"#...B...,,,...B....C.R.#",
+"#.....B.,,,..V.........#",
+"#.........T.........T..#",
+"#......C...........B...#",
+"#.B...........C........#",
+"#........R.......R..XXX#",
+"#.,,,T......B.......XXX#",
+"#.,,,..........T....XXX#",
+"#.,,,.......R.......XXX#",
+"#.......XXXX....B......#",
+"#..C....XXXX.,,,,....C.#",
+"E.......XXXX.,,,,.T....#",
+"ES...........,,,,......#",
+"########################"],
+ guards:[
+  /* Wachgerüst vor dem Turm: Turmwand 4 s, Hof im Süden 4 s, Kaserne im Westen 3 s – geklettert wird, wenn er wegschaut */
+  {tower:true,post:[13.5,7.5],a:Math.atan2(3,-2.36),amp:.25,seq:[[Math.atan2(3,-2.36),4],[.3,4],[-1.4,3]]},
+  /* Hof unter dem Turm: hin und her, dreht sich alle 8 s um */
+  {back:8,wp:[[5.5,8.5],[21.5,8.5]]},
+  /* Süden beim Mauerloch */
+  {back:9,wp:[[3.5,15.5],[13.5,13.5],[17.5,15.5],[13.5,13.5]]},
+  /* Osten mit Laterne, bis an den Turm */
+  {lamp:true,back:7,wp:[[21.5,4.5],[21.5,10.5],[15.5,11.5],[21.5,10.5]]},
+  /* Posten in der Hofmitte: Osten 4 s, Norden 3 s, Westen 3 s */
+  {post:[9.5,12.5],a:Math.PI/2,amp:.3,seq:[[Math.PI/2,4],[Math.PI,3],[-Math.PI/2,3]]}],
+ /* Wandfackeln an der Turmwand über der Kletterstelle */
+ decor(){wallTorch(15.45,5,2.4,[0,1]);wallTorch(17.55,5,3.8,[0,1])}},
+{name:'Zurück in die Burg',soon:true,text:'Einbruch in die Schreibstube des Vogts. Ein Ritter bewacht den Gang.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -296,10 +341,10 @@ const CAGE=!!PRIS&&gate.i>=0;
 /* Schleuder (M.sling) und Solo-Mission ohne Bram (M.solo) */
 const SLING=!!M.sling,SOLO=!!M.solo;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
-const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2};
+const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:6};
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTIYOFAXUQNV'.includes(c)};
-const opaque=(i,j)=>'#KDGHCRWYOAX'.includes(tile(i,j));
+const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:!'#KDlGHCRWTIYOFAXUQNVZ'.includes(c)};
+const opaque=(i,j)=>'#KDGHCRWYOAXZ'.includes(tile(i,j));
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -417,6 +462,31 @@ function tower(i,j){const x=i+.5,z=j+.5,w=mat(0x5a3d22),d=mat(0x6b4a2a);
  for(const[a,b,sx,sz]of[[0,-.45,1,0],[0,.45,1,0],[-.45,0,0,1],[.45,0,0,1]])mk(new T3.BoxGeometry(sx?.96:.06,.06,sz?.96:.06),d,x+a,TOWER_H+.55,z+b);
  for(const y of[.35,.8])for(const[a,b]of[[-.42,0],[.42,0]])mk(new T3.BoxGeometry(.05,.05,.84),w,x+a,y,z+b).rotation.x=.75;
  for(let y=.2;y<TOWER_H;y+=.26)mk(new T3.BoxGeometry(.4,.04,.05),d,x,y,z+.5)}
+/* Wandfackel an einer hohen Mauer: Halter + Flamme in Höhe y, nur mit Wasser-Tonkugel zu löschen.
+   (x,z) = Mauerfläche, out = Richtung nach außen [dx,dz] */
+function wallTorch(x,z,y,out){const ox=x+out[0]*.18,oz=z+out[1]*.18,t={i:x|0,j:z|0,x:ox+out[0]*.2,z:oz+out[1]*.2,lit:true,high:true,f:Math.random()*9,sy:y+.2,fy:y+.15,r:1.4};
+ mk(new T3.BoxGeometry(.12,.3,.12),mat(0x3d3f46,IRON),x+out[0]*.05,y-.25,z+out[1]*.05);
+ const arm=mk(new T3.BoxGeometry(.05,.05,.36),mat(0x3d3f46,IRON),ox,y-.12,oz);arm.rotation.y=Math.atan2(out[0],out[1]);
+ mk(new T3.CylinderGeometry(.13,.07,.14,8),mat(0x3d3f46,IRON),ox,y-.05,oz);
+ t.f1=mk(new T3.ConeGeometry(.12,.4,6),basic(0xff7a1f),ox,y+.17,oz);t.f1.castShadow=false;
+ t.f2=mk(new T3.ConeGeometry(.065,.25,6),basic(0xffe08a),ox,y+.12,oz);t.f2.castShadow=false;
+ t.glow=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xff9a3c,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));t.glow.position.set(ox,y+.17,oz);t.glow.scale.set(2.6,2.6,1);scene.add(t.glow);
+ t.light=new T3.PointLight(0xffa24e,2.6,8.5,1.3);t.light.position.set(ox+out[0]*.3,y+.3,oz+out[1]*.3);scene.add(t.light);
+ t.smoke=[0,1,2].map(()=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xa0a6b4,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.35,.35,1);scene.add(s);return s});
+ torches.push(t);return t}
+/* Kletterstelle (L) am Fuß einer hohen Mauer (Z): Ryn wirft den Haken und klettert am Seil hoch.
+   Oben liegt der Köcher mit dem Grundriss. Seil und Haken erscheinen erst beim ersten Klettern. */
+let CLIMB=null;
+function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b])=>tile(i+a,j+b)==='Z')||[0,-1],h=WH.Z,
+  fx=i+.5+d[0]*.36,fz=j+.5+d[1]*.36,rope=new T3.Group();scene.add(rope);rope.visible=false;
+ mk(new T3.CylinderGeometry(.025,.025,h,5),mat(0xc9b48a),fx+d[0]*.1,h/2,fz+d[1]*.1,rope);
+ const hook=mk(new T3.TorusGeometry(.1,.025,4,8,Math.PI),mat(0x3d3f46,IRON),fx+d[0]*.15,h+.1,fz+d[1]*.15,rope);hook.rotation.y=Math.atan2(d[0],d[1]);
+ const top={x:i+.5+d[0]*1.1,z:j+.5+d[1]*1.1},q=new T3.Group();q.position.set(top.x+d[0]*.35,h+.1,top.z+d[1]*.35);q.rotation.y=.6;scene.add(q);
+ const tube=mk(new T3.CylinderGeometry(.09,.09,.62,8),mat(0x6b3f22),0,.09,0,q);tube.rotation.z=Math.PI/2;
+ for(const s of[-.31,.31])mk(new T3.CylinderGeometry(.1,.1,.04,8),mat(0xc9a43a,IRON),s,.09,0,q).rotation.z=Math.PI/2;
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75,fog:false}));gl.position.set(0,.3,0);gl.scale.set(1.7,1.7,1);q.add(gl);
+ const mark=new T3.Mesh(new T3.RingGeometry(.3,.4,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthWrite:false,fog:false}));mark.rotation.x=-Math.PI/2;mark.renderOrder=3;mark.position.set(i+.5,.17,j+.5);scene.add(mark);
+ CLIMB={i,j,x:i+.5,z:j+.5,fx,fz,h,top,d,rope,item:q,mark}}
 function anvil(i,j){const x=i+.5,z=j+.5;mk(new T3.CylinderGeometry(.2,.26,.5,8),mat(0x5a3d22),x,.35,z);
  const a=mk(new T3.BoxGeometry(.62,.2,.26),mat(0x3a3c44,IRON),x,.7,z);a.rotation.y=.4;
  const h=mk(new T3.ConeGeometry(.12,.3,6),mat(0x3a3c44,IRON),x+Math.cos(.4)*.42,.72,z-Math.sin(.4)*.42);h.rotation.z=-Math.PI/2;h.rotation.y=.4}
@@ -437,7 +507,7 @@ function well(x,z){const g=new T3.Group();g.position.set(x,0,z);scene.add(g);WEL
  mk(new T3.ConeGeometry(.88,.62,4),mat(0xc8423a),0,2.0,0,g).rotation.y=Math.PI/4;
  mk(new T3.CylinderGeometry(.09,.07,.17,8),mat(0x7a5030),.06,1.12,0,g)}
 /* Fackel; high = hohe Fackel auf einem Mast (U): mit der Hand nicht zu erreichen, nur mit einer Wasser-Tonkugel zu löschen */
-function torch(i,j,high){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,high:!!high,f:Math.random()*9},h=high?1.15:0;if(high){t.sy=2.8;t.r=1.5}
+function torch(i,j,high){const x=i+.5,z=j+.5,t={i,j,x,z,lit:true,high:!!high,f:Math.random()*9},h=high?1.15:0;t.fy=1.55+h;if(high){t.sy=2.8;t.r=1.5}
  mk(new T3.CylinderGeometry(.05,.08,1.3+h,6),mat(0x4a3220),x,(1.3+h)/2,z);
  if(high)for(const a of[0,2.1,4.2])mk(new T3.BoxGeometry(.06,.5,.06),mat(0x4a3220),x+Math.cos(a)*.18,.22,z+Math.sin(a)*.18).rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);
  mk(new T3.CylinderGeometry(.15,.08,.14,8),mat(0x3d3f46,IRON),x,1.33+h,z);
@@ -464,7 +534,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNV'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
- else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='V')tower(i,j);
+ else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
  else if(c==='I')cageTile(i,j)}
 if(M.decor)M.decor();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -625,7 +695,7 @@ function pose(e,dt){const u=e.g.userData,R=u.rig,o=R.o,b=R.b,k=Math.min(1,dt*12)
  if(R.cape)R.cape.rotation.x=.1+(mv?.2:0)+(run?.4:0)+Math.sin(AT*3)*.04-R.torso.rotation.x*.7;
  if(R.tail)R.tail.rotation.x=.35+Math.sin(AT*7)*.12+(mv?.35:0);
  e.g.position.set(e.x,.1+(u.model?0:by)+(e.y0||0),e.z);e.g.rotation.y=e.a;
- if(u.sils){const v=occluded(e.x,e.z)||e.hid;u.sils.forEach(s=>s.visible=v)}
+ if(u.sils){const v=(occluded(e.x,e.z)||e.hid)&&!(e.y0>0);u.sils.forEach(s=>s.visible=v)}
  /* im Busch versteckt: Modell wird dunkler */
  if(u.mats)for(const m of u.mats){const c=m.color.r+((e.hid?.5:1)-m.color.r)*Math.min(1,dt*6);m.color.setScalar(c);m.emissiveIntensity=.18*c}}
 
@@ -749,11 +819,12 @@ function reset(){
  Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
  guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false,bt:0,backT:0})});
  for(const s of S.proj||[])scene.remove(s.m);
- S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
+ S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,got:false,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  if(SOLO)Object.assign(bram,{x:-30,z:-30,freed:false,sit:false});
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
+ ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
  setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||CHEST&&S.sling)?1:0]}
+function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||S.got)?1:0]}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
@@ -777,7 +848,7 @@ function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.leng
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
- if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;return r}
+ if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
 function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
@@ -787,6 +858,7 @@ function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;no
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
+ if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert'){if(D.tower){S.spotted++;finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}alertG(g)}
  for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
@@ -811,20 +883,32 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(D.back){if(g.backT>0){g.backT-=dt;g.moving=false;turn(g,g.backA,4,dt);if(g.backT<=0)g.bt=0;return}
   g.bt+=dt;if(g.bt>=D.back){g.backT=2.2;g.backA=g.a+Math.PI;g.moving=false;return}}
  if(stepPath(g,sp,dt)){g.wait=1.6;g.base=g.a}else turn(g,g.ta,6,dt)}
-function upRyn(dt){const R=ryn,it=R.intent;
+/* Klettern am Seil: hoch 1,3 Felder/s, runter 2 Felder/s. Am Seil ist Ryn nicht versteckt und kann nicht fliehen;
+   oben auf dem Turm ist sie in Deckung, nimmt den Gegenstand und kann von dort sogar die Schleuder benutzen. */
+const CL_UP=1.3,CL_DN=2;
+function startClimb(down){const C=CLIMB;ryn.cl={ph:down?'down':'up',t:0};ryn.x=C.fx;ryn.z=C.fz;ryn.y0=down?C.h:0;ryn.path=[];ryn.intent=null;ryn.run=false;
+ ryn.a=ryn.ta=Math.atan2(C.d[0],C.d[1]);C.rope.visible=true;C.mark.visible=false;setAim(false);if(!down&&!S.climbHint){S.climbHint=true;toast('Am Seil bist du schutzlos – niemand darf jetzt herschauen.')}}
+function upClimb(dt){const R=ryn,C=CLIMB,c=R.cl;R.path=[];R.intent=null;R.running=false;c.t+=dt;
+ if(c.ph==='up'){R.y0=Math.min(C.h,c.t*CL_UP);R.hid=false;R.moving=true;
+  if(R.y0>=C.h){c.ph='top';R.x=C.top.x;R.z=C.top.z;R.y0=C.h+.08;R.moving=false;R.a=R.ta=Math.atan2(-C.d[0],-C.d[1]);
+   if(!S.got){S.got=true;C.item.visible=false;setObj();toast(M.gotMsg)}}}
+ if(c.ph==='top'){R.hid=true;R.moving=false}
+ if(c.ph==='down'){R.y0=Math.max(0,C.h-c.t*CL_DN);R.hid=false;R.moving=true;if(R.y0<=0){R.cl=null;R.y0=0;R.x=C.x;R.z=C.z;R.moving=false}}}
+function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
  if(it){
   if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
-  else if(it.k==='free'&&!R.path.length)R.intent=null}
+  else if(it.k==='free'&&!R.path.length)R.intent=null
+  else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
- if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
+ if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
  stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid=tile(R.x|0,R.z|0)==='B';
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;noise(R.x,R.z,2.6)}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(SOLO?S.sling:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
+ if(tile(R.x|0,R.z|0)==='E'){if(SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
@@ -832,7 +916,7 @@ function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  if(p.moving)turn(p,p.ta,12,dt);p.hid=tile(p.x|0,p.z|0)==='B';p.running=R.running}
 /* Geschosse der Schleuder: Stein = Geräusch am Aufschlag (Wachen im Umkreis von 5 Feldern gehen nach oder schauen hin);
    Wasser-Tonkugel = zerplatzt an der Fackel und löscht sie (auch hohe Fackeln), daneben nur ein Platscher */
-function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,.4+(s.ey-.4)*t+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);
+function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,s.y0+(s.ey-s.y0)*t+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);
   if(s.t>=1){s.done=true;scene.remove(s.m);if(s.k==='stone')noise(s.bx,s.bz,5.2);
    else{ringFx(s.bx,s.bz,.9,.7,0x7fc4ff);if(s.tt&&s.tt.lit){s.tt.lit=false;S.doused++;toast('Treffer – die Fackel ist aus.')}else toast('Daneben – die Kugel ist am Boden zerplatzt.')}}}
  S.proj=S.proj.filter(s=>!s.done)}
@@ -869,15 +953,18 @@ function mark(x,z){ringFx(x,z,.45,.6,0xcbb8ff)}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
  if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
   /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
-  if(k==='water'){let bd=1e9;for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.5+(t.high?1.15:0),t.z),d=Math.min(Math.hypot(px-sx,py-sy)/u,Math.hypot(t.x-h.x,t.z-h.z));if(d<.9&&d<bd){bd=d;tt=t}}if(tt)h={x:tt.x,z:tt.z}}
+  if(k==='water'){let bd=1e9;for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,t.fy||1.55,t.z),d=Math.min(Math.hypot(px-sx,py-sy)/u,Math.hypot(t.x-h.x,t.z-h.z));if(d<.9&&d<bd){bd=d;tt=t}}if(tt)h={x:tt.x,z:tt.z}}
   if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5){toast('Zu weit – höchstens 7 Felder.');return}if(h.x<0||h.z<0||h.x>=W||h.z>=H)return;
   if(k==='stone')S.stones--;else S.water--;
   const m=k==='stone'?mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z):mk(waterGeo,mat(0xb5653a),ryn.x,.5,ryn.z);
-  ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,ey:tt?1.5+(tt.high?1.15:0):.4,t:0,m});mark(h.x,h.z);return}
+  ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
+ if(ryn.cl){if(ryn.cl.ph==='top')startClimb(true);return}
+ if(CLIMB&&!S.got){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
+  if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
  for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){if(g.def.tower){toast('Die Turmwache ist zu hoch oben – an sie kommst du nicht heran.');return}ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
- for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,1.4+(t.high?1.15:0),t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
+ for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
@@ -893,7 +980,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.d
 /* Zwei Munitionsknöpfe; in Missionen mit Truhe erscheinen sie erst, wenn Ryn die Schleuder gefunden hat */
 function setAim(k){aim=k;$('stone').classList.toggle('on',k==='stone');$('water').classList.toggle('on',k==='water')}
 function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
-function ammoBtn(k){if(!SLING||!S.sling||paused||S.over)return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
+function ammoBtn(k){if(!SLING||!S.sling||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
  if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
 $('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
 function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus()}
@@ -911,6 +998,7 @@ if(M.img){$('bimg').src=M.img;$('bimg').alt=M.name;$('bimg').hidden=false}
 if(M.outImg)$('eimg').src=M.outImg;
 document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
 document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
+document.querySelectorAll('.climb').forEach(e=>e.hidden=!CLIMB);
 /* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
 let menuFrom=null;
 function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
@@ -951,18 +1039,20 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  spGeo.attributes.position.needsUpdate=true;
  const fp=ffGeo.attributes.position.array;FF.forEach((f,k)=>{fp[k*3]=f.x+Math.sin(AT*.4+f.p)*.5;fp[k*3+1]=f.y+Math.sin(AT*1.3+f.p*2)*.25;fp[k*3+2]=f.z+Math.cos(AT*.33+f.p)*.5});ffGeo.attributes.position.needsUpdate=true;
  gateG.rotation.y+=((gate.open?1.7:0)-gateG.rotation.y)*Math.min(1,rdt*3);
- exitGlow.material.opacity=(SOLO?S.sling:bram.freed)?.16+.1*Math.sin(AT*4):0;
+ exitGlow.material.opacity=(SOLO?S.got:bram.freed)?.16+.1*Math.sin(AT*4):0;
  for(const r of rings){r.t+=rdt;const k=r.t/r.dur;r.m.visible=k<1;r.m.scale.setScalar(Math.max(.01,r.r*k));r.m.material.opacity=(1-k)*.6;if(k>=1)scene.remove(r.m)}
  for(let k=rings.length-1;k>=0;k--)if(rings[k].t>=rings[k].dur)rings.splice(k,1);
  ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
  aimRing.visible=aim;aimRing.position.set(ryn.x,.18,ryn.z);
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
  if(manual>0)manual-=rdt;else{const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
+ target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=!ryn.cl||ryn.cl.ph==='top';
+ if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
- get aim(){return aim},
+ get aim(){return aim},CLIMB,
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);

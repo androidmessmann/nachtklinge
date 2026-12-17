@@ -103,13 +103,25 @@ Entscheidungen des Besitzers (17.12.2026):
 - Startbild ist `img/dorf.jpg`; Mission 4 „Der Turm“ steht als „kommt bald“ in der Liste.
 - **Erster Test des Besitzers (17.12.2026):** im 2. Versuch geschafft. Erster Eindruck: „das Dorf ist total hell“, aber Fackellöschen macht gut Dunkelheit. Hohe Fackeln mit der Schleuder gelöscht – „dann ist es easy“. Vorschlag Laternenwache an der Sperre wurde **abgelehnt – Mission 3 bleibt so (abgenommen 17.12.2026)**: Der Besitzer hat den 2. Versuch sehr vorsichtig gespielt und Laufwege lange beobachtet; er hält sie deshalb nicht für zu leicht. Idee Laternenwache für später aufheben (z. B. Mission 4/5).
 
+## Mission 4 „Der Turm“ (17.12.2026, wartet auf Test des Besitzers)
+- Karte 24×20 aus `tools/turmkarte.py`. Ryn allein (`solo`), Schleuder ab Start (`sling`, keine Truhe). Ein- und Ausgang: Mauerloch (E) im Südwesten. Ziel: Grundriss der Burg oben auf dem Wachturm (`S.got`, danach zurück zum Mauerloch).
+- Neue Kartenzeichen: Z hoher Turm (Höhe 6, `WH.Z`), L Kletterstelle am Turmfuß. `wallTorch(x,z,y,out)` = Wandfackel in beliebiger Höhe (nur mit Wasserkugel löschbar); Fackeln haben jetzt `fy` = Flammenhöhe (Zielpunkt der Wasserkugel).
+- Klettern (`startClimb`/`upClimb`): Kletterstelle antippen → Haken + Seil, hoch 1,3 Felder/s, runter 2 Felder/s. Am Seil nicht versteckt, kein Fliehen: Sobald eine Wache sie am Seil voll entdeckt → verloren. Vor heller Wand (Licht > 0,4) wird sie 1,6× schneller entdeckt. Oben ist sie in Deckung, nimmt den Grundriss automatisch und kann die Schleuder benutzen; Tippen = wieder runter. Kamera hebt sich mit (target.y).
+- Wachen: Gerüstwache (`tower`, 3,8 Felder von der Wand) mit Rhythmus Turmwand 4 s / Süden 4 s / Westen 3 s – geklettert wird, wenn sie wegschaut (sieht die Wand auch im Dunkeln, nur langsamer). Hofpatrouille unter dem Turm, Südpatrouille, Laternenwache im Osten, Posten in der Hofmitte.
+- Messung (Zufallsstart des Kletterns, 2 min Spielzeit): hell 36 % / dunkel 59 % der Startzeitpunkte gehen gut; mit Beobachten des Rhythmus deutlich mehr.
+- Bildtafel `img/turm.jpg` (Higgsfield-Job 39601fbc…), auch Vorschau nach Mission 3. Klettern nutzt vorerst die Schleich-Animation; eine echte Kletter-Animation (Meshy, Kategorie Climbing, 8 Credits) wäre ein möglicher nächster Schritt.
+
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
 1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.
 2. **Der Nachtwald:** Bram durch den Wald nach Hause in sein Dorf bringen; Suchtrupps des Vogts. Neu: **Wachen mit Laternen** (wanderndes Licht verlängert ihren eigenen Kegel), Mondlichtungen, dunkles Unterholz, hohes Gras. Nur leicht schwerer.
 3. **Die Schmiede:** Dorf von Soldaten besetzt. Ryn bekommt die **Schleuder** von Bram (zum Dank geschmiedet bzw. in einer Kiste in seiner alten Werkstatt). Ab hier 3 Steine / 3 Wasser-Tonkugeln; Mission nur mit Schleuder lösbar.
-4. **Der Turm:** Pläne des Vogts oben im Wachturm; Fackeln an der Turmwand löschen, im Dunkeln am Seil hochklettern (siehe Missionsideen).
-5. **Zurück in die Burg:** Finale mit allem Gelernten.
+4. **Der Turm:** Grundriss der Burg oben im Wachturm (Schatzkammer und alter Kanal eingezeichnet); Fackeln an der Turmwand löschen, im Dunkeln am Seil hochklettern.
+5. **Zurück in die Burg:** Einbruch ins Innere, Schreibstube des Vogts; Dietrich + Schloss-Minispiel, Ritter. Wendung: Die Schatzkammer hat ein zweites Schloss – der Schlüssel des Vogts.
+
+**Kampagnenbogen „Der Coup“ (vom Besitzer abgenommen, 17.12.2026):** Ziel ist das **Sternendiadem** in der Schatzkammer der Burg, hinter Brams Meisterschloss (evtl. gehörte es einst Ryns Mutter – nach und nach enthüllen). Jede Mission bringt ein Teil für den großen Einbruch, wie im Einbruchsfilm. Der Besitzer liebt Einbruchsfilme.
+- Akt 1 „Die Flucht“: Missionen 1–5 wie oben.
+- Akt 2 „Der Coup“ (Reihenfolge/Inhalt noch änderbar): 6 Das Burgfest – Wachsabdruck vom Schlüssel des Vogts unter den Gästen (Bram schmiedet die Kopie); 7 Die Kaserne – Dienstplan der Wachen; 8 Die Kanäle – Weg unter die Burg öffnen; 9 Ablenkung vorbereiten (Glockenturm oder Stallungen); 10 **Die Schatzkammer** – großer Coup mit allem.
 - Kaufmodell-Vorschlag: Mission 1–2 gratis, Kampagne ab Mission 3 (Schleuder als Anreiz).
 - **Umfang (Entscheidung des Besitzers, 17.12.2026): mindestens 10 Missionen** für die Kaufversion – zwei Akte à 5. Akt 1 „Flucht“ = Missionen 1–5 oben; Akt 2 „Das Geheimnis des Vogts“ (Ryns eigentlicher Grund) noch zu planen. Ziel ca. 3,99 €, 2–4 Stunden Spielzeit. Weg: Akt 1 + Feinschliff (Ton, Musik, Hauptmenü, Kauf-Freischaltung) erst im Browser testen lassen, dann Akt 2, dann Stores. Mehr Wiederspielwert über Stilwertung, Nebenziele/Abzeichen und Schwierigkeitsstufen.
 - Zwischen den Missionen kurze Texttafeln mit je einem Bild (Higgsfield, Stil der Konzeptbilder).
