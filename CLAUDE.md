@@ -118,6 +118,12 @@ Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg ge
 ## Missionsideen des Besitzers
 - **Turm erklettern (16.12.2026):** Ryn klettert an einem Seil/Enterhaken eine Turmwand hoch, um oben z. B. eine Karte zu holen. Beim Klettern kann sie sich weder verstecken noch fliehen → erst alle Fackeln an der Turmwand mit Wasserbeuteln (Schleuder) löschen, dann im Dunkeln hoch. Evtl. Wache auf dem Wehrgang mit erkennbarem Blickrhythmus über die Brüstung. Kletter-Animationen gibt es bei Meshy (Kategorie Climbing). Setzt Lichtmechanik + Wasserbeutel voraus.
 
+- **Dietrich und Ritter (17.12.2026):** Ryn bekommt später einen Dietrich; bestimmte Türen aufzubekommen dauert eine Weile (Fortschrittsring an der Tür, Ryn kniet und ist dabei nicht versteckt). Daran vorbei patrouilliert ein **Ritter in Rüstung, der nicht bewusstlos zu schlagen ist** – wer es versucht, wird immer erwischt. Ergänzungen von Claude (noch nicht abgestimmt):
+  - Dietrich passt zur Geschichte: Bram hat die Schlösser der Burg geschmiedet → sein Wissen/Werkzeug ist genau das, was Ryn braucht. Naheliegend für Mission 5 „Zurück in die Burg“.
+  - Fortschritt am Schloss bleibt beim Unterbrechen erhalten (kein Zeitdruck, nur Rhythmus: Knacken in den Lücken der Ritter-Runde).
+  - Ritter fair machen: Rüstung klirrt (Geräuschring, man hört ihn kommen), geht langsamer, Visier = schmalerer Sichtkegel; vor dem ersten Versuch ein Hinweis, dass Knüppeln bei ihm nicht geht (z. B. Schild-Symbol über dem Kopf).
+  - Ablenkung per Stein funktioniert beim Ritter weiter.
+
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
 2. Ausschalten verteuern: Bewusstlose wachen auf oder müssen versteckt werden; Bewusstlose tragen.
