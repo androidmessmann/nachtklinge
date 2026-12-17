@@ -264,8 +264,8 @@ const MISSIONS=[
 "YYYYYYYYYYYYYYYYYYYYYYYYYY"],
  guards:[
   /* Türme an der Sperre: schauen auf die Lücke, nicht erreichbar. Im Fackellicht sehen sie die Lücke, im Dunkeln nicht (≈5 Felder weg) */
-  {tower:true,post:[13.5,7.5],a:Math.atan2(5.5,-3.7),amp:.22},
-  {tower:true,post:[24.5,7.5],a:Math.atan2(-5.5,-3.7),amp:.22},
+  {tower:true,horn:true,post:[13.5,7.5],a:Math.atan2(5.5,-3.7),amp:.22},
+  {tower:true,horn:true,post:[24.5,7.5],a:Math.atan2(-5.5,-3.7),amp:.22},
   /* Werkstatt: Posten vor dem Eingang – Straße im Westen 5 s, Süden 3 s, Norden 3 s */
   {post:[18.5,13.5],a:-Math.PI/2,amp:.3,seq:[[-Math.PI/2,5],[0,3],[Math.PI,3]]},
   /* Brunnenplatz: Runde um den Brunnen, dreht sich alle 8 s um */
@@ -294,12 +294,12 @@ const MISSIONS=[
 "#..............ZZZZ....#",
 "#.XXXXX........ZZZZ....#",
 "#.XXXXX........ZZZZ....#",
-"#.XXXXX........ZZZZ....#",
-"#...........C...L......#",
+"#.XXXXX......B.ZZZZ....#",
+"#.........B.C...L......#",
 "#...B...,,,...B....C.R.#",
 "#.....B.,,,..V.........#",
 "#.........T.........T..#",
-"#......C...........B...#",
+"#......CB..........B...#",
 "#.B...........C........#",
 "#........R.......R..XXX#",
 "#.,,,T......B.......XXX#",
@@ -311,16 +311,14 @@ const MISSIONS=[
 "ES...........,,,,......#",
 "########################"],
  guards:[
-  /* Wachgerüst vor dem Turm: Turmwand 4 s, Hof im Süden 4 s, Kaserne im Westen 3 s – geklettert wird, wenn er wegschaut */
+  /* Wachgerüst vor dem Turm (ruft bei Entdeckung die anderen, aber kein Horn): Turmwand 4 s, Hof im Süden 4 s, Kaserne im Westen 3 s – geklettert wird, wenn er wegschaut */
   {tower:true,post:[13.5,7.5],a:Math.atan2(3,-2.36),amp:.25,seq:[[Math.atan2(3,-2.36),4],[.3,4],[-1.4,3]]},
   /* Hof unter dem Turm: hin und her, dreht sich alle 8 s um */
   {back:8,wp:[[5.5,8.5],[21.5,8.5]]},
-  /* Süden beim Mauerloch */
-  {back:9,wp:[[3.5,15.5],[13.5,13.5],[17.5,15.5],[13.5,13.5]]},
+  /* Süden, mit Abstand zum Mauerloch (der Start soll sicher sein) */
+  {back:9,wp:[[7.5,13.5],[13.5,13.5],[17.5,15.5],[13.5,13.5]],a:Math.PI/2},
   /* Osten mit Laterne, bis an den Turm */
-  {lamp:true,back:7,wp:[[21.5,4.5],[21.5,10.5],[15.5,11.5],[21.5,10.5]]},
-  /* Posten in der Hofmitte: Osten 4 s, Norden 3 s, Westen 3 s */
-  {post:[9.5,12.5],a:Math.PI/2,amp:.3,seq:[[Math.PI/2,4],[Math.PI,3],[-Math.PI/2,3]]}],
+  {lamp:true,back:7,wp:[[21.5,4.5],[21.5,10.5],[15.5,11.5],[21.5,10.5]]}],
  /* Wandfackeln an der Turmwand über der Kletterstelle */
  decor(){wallTorch(15.45,5,2.4,[0,1]);wallTorch(17.55,5,3.8,[0,1])}},
 {name:'Zurück in die Burg',soon:true,text:'Einbruch in die Schreibstube des Vogts. Ein Ritter bewacht den Gang.'}
@@ -854,13 +852,17 @@ function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
+/* Wache auf einem Gerüst ohne Horn (horn:false): kann nicht herunter, ruft aber die anderen herbei und schaut 3 s zu Ryn */
+function towerCall(g){S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
+ toast('Die Wache auf dem Gerüst ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');
+ for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
 function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
- if(g.meter>=1&&g.state!=='alert'){if(D.tower){S.spotted++;finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}alertG(g)}
+ if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
  for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
@@ -896,7 +898,7 @@ function upClimb(dt){const R=ryn,C=CLIMB,c=R.cl;R.path=[];R.intent=null;R.runnin
  if(c.ph==='down'){R.y0=Math.max(0,C.h-c.t*CL_DN);R.hid=false;R.moving=true;if(R.y0<=0){R.cl=null;R.y0=0;R.x=C.x;R.z=C.z;R.moving=false}}}
 function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
  if(it){
-  if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
+  if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else if(Math.hypot(g.x-R.x,g.z-R.z)>6){R.intent=null;R.path=[];toast('Die Wache ist dir davongelaufen.')}else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null
@@ -949,29 +951,37 @@ function scr(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x+1)/2*innerWidth,(1-v
 const pxu=()=>innerHeight/VS;
 let lastTap={t:0,x:0,y:0};
 function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;return true}return false}
-function mark(x,z){ringFx(x,z,.45,.6,0xcbb8ff)}
+/* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
+function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
  if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
   /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
   if(k==='water'){let bd=1e9;for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,t.fy||1.55,t.z),d=Math.min(Math.hypot(px-sx,py-sy)/u,Math.hypot(t.x-h.x,t.z-h.z));if(d<.9&&d<bd){bd=d;tt=t}}if(tt)h={x:tt.x,z:tt.z}}
-  if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5){toast('Zu weit – höchstens 7 Felder.');return}if(h.x<0||h.z<0||h.x>=W||h.z>=H)return;
+  /* außerhalb des roten Kreises: Zielen abbrechen und ganz normal dorthin gehen */
+  if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5||h.x<0||h.z<0||h.x>=W||h.z>=H){toast('Zielen abgebrochen.');ryn.intent=null;const g2=ground(sx,sy);if(g2&&go(g2.x,g2.z,false))mark(g2.x,g2.z);return}
   if(k==='stone')S.stones--;else S.water--;
   const m=k==='stone'?mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z):mk(waterGeo,mat(0xb5653a),ryn.x,.5,ryn.z);
   ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
  if(ryn.cl){if(ryn.cl.ph==='top')startClimb(true);return}
  if(CLIMB&&!S.got){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
   if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
- for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.55*u){if(g.def.tower){toast('Die Turmwache ist zu hoch oben – an sie kommst du nicht heran.');return}ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z);return}}
+ /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
+    (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
+ for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
+  if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
+  if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;
+  ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z,0xff5a4a);return}}
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
- const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z)}
+ const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom};for(const p of ptr.values())p.moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptr.size>=2&&pinch){const[a,b]=[...ptr.values()];zoom=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,.5,2.5);resize();manual=2.5;return}
- if(!p.moved&&Math.hypot(p.x-p.sx,p.y-p.sy)>9)p.moved=true;
+ /* erst ab 14 Pixeln Bewegung gilt ein Tipp als Verschieben der Karte (Daumen wackeln am Handy) */
+ if(!p.moved&&Math.hypot(p.x-p.sx,p.y-p.sy)>14)p.moved=true;
  if(p.moved){const a=ground(ox,oy),b=ground(p.x,p.y);if(a&&b){target.x=clamp(target.x+a.x-b.x,-2,W+2);target.z=clamp(target.z+a.z-b.z,-2,H+2);manual=2.5}}});
 const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.x,p.y)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -1052,7 +1062,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
- get aim(){return aim},CLIMB,
+ get aim(){return aim},CLIMB,scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
