@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Nachtklinge – Der Burghof</title>
-<meta name="claude:search" content="Isometrisches 3D-Fantasy-Schleichspiel im stilisierten Low-Poly-Stil für Handy und Browser. Die Diebin Ryn schleicht nachts durch einen Burghof mit Mond- und Fackellicht, weicht den Sichtkegeln der Wachen aus, löscht Fackeln, wirft Steine zur Ablenkung und befreit den Schmied Bram aus einem Käfig. Echtzeit-Stealth in der Art von Commandos oder Shadow Tactics, ohne Zeitdruck.">
+<meta name="claude:search" content="Isometrisches 3D-Fantasy-Schleichspiel im stilisierten Low-Poly-Stil für Handy und Browser. Die Diebin Ryn schleicht nachts durch einen Burghof mit Mond- und Fackellicht, weicht den Sichtkegeln der Wachen aus, löscht Fackeln und befreit den Schmied Bram aus einem Käfig. Echtzeit-Stealth in der Art von Commandos oder Shadow Tactics, ohne Zeitdruck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card button.alt{background:transparent;color:var(--brown)}
 .style{font:700 26px/1.1 Cinzel,serif;color:#8a2a22;margin:2px 0 6px}
 .small{font-size:13px;opacity:.75;margin-top:8px}
+.diff{display:flex;gap:6px;margin-top:10px}
+.card .diff button{flex:1;width:auto;margin-top:0;font-size:15px;background:transparent;color:var(--brown)}
+.card .diff button.on{background:var(--brown);color:var(--parch)}
+.diffd{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -59,7 +63,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
-  <button id="stone" aria-label="Stein werfen"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
+  <button id="stone" aria-label="Stein werfen" style="display:none"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
 </div>
 
 <div class="modal" id="brief" hidden>
@@ -73,18 +77,18 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Wache antippen</dt><dd>anschleichen und bewusstlos schlagen</dd>
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
       <dt>Käfig antippen</dt><dd>hinlaufen und die Tür öffnen</dd>
-      <dt>Stein</dt><dd>Knopf, dann Ziel antippen: lenkt Wachen ab</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
     </dl>
-    <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Ein geworfener Stein lockt Wachen von ihrem Platz weg. Bewusstlose Wachen werden von anderen gefunden.</p>
+    <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
+    <div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p>
     <button id="go">Mission starten</button>
   </div>
 </div>
 <div class="modal" id="pausem" hidden>
-  <div class="card"><h1>Pause</h1><p class="sub">Der Burghof</p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button></div>
+  <div class="card"><h1>Pause</h1><p class="sub">Der Burghof</p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
-  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><button id="again">Nochmal spielen</button></div>
+  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><button id="again">Nochmal spielen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -351,7 +355,7 @@ function coneMesh(){const geo=new T3.BufferGeometry();geo.setAttribute('position
  const m=new T3.Mesh(geo,new T3.MeshBasicMaterial({color:0xffe082,transparent:true,opacity:.2,depthWrite:false,fog:false,side:T3.DoubleSide}));m.frustumCulled=false;m.renderOrder=2;scene.add(m);return m}
 function ray(x,z,a,max){const dx=Math.sin(a)*.08,dz=Math.cos(a)*.08;let d=0;while(d<max){x+=dx;z+=dz;d+=.08;if(opaque(x|0,z|0))return d}return max}
 function drawCone(g){if(g.down){g.c1.visible=g.c2.visible=false;return}
- const col=g.state==='alert'?0xff4a3c:g.meter>.3||g.state==='look'||g.state==='investigate'?0xffa040:0xffe082,k=S.alarm?1.15:1,ds=[];
+ const col=g.state==='alert'?0xff4a3c:g.meter>.3||g.state==='look'||g.state==='investigate'?0xffa040:0xffe082,k=vk(),ds=[];
  /* je Strahl: bis zur Wand, und außen nur so weit, wie die Wache dort wirklich sieht (Fackeln verlängern) */
  for(let n=0;n<=NR;n++){const a=g.a-HA+2*HA*n/NR,s=Math.sin(a),c=Math.cos(a),wd=ray(g.x,g.z,a,(V_DARK+V_LIT)*k);let o=Math.min(wd,V_DARK*k);
   for(let d=V_DARK*k;d<=wd;d+=.2)if(d<=visR(g.x+s*d,g.z+c*d)*k)o=d;ds.push([a,o])}
@@ -377,7 +381,8 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
  c.sort((p,q)=>Math.hypot(p[0]+.5-ax,p[1]+.5-az)-Math.hypot(q[0]+.5-ax,q[1]+.5-az));for(const[a,b]of c){const p=path(ax,az,a+.5,b+.5);if(p)return p}return null}
 
 /* ---------- state ---------- */
-let S={},aim=false,paused=true,AT=0,toastT=0;
+let S={},aim=false,paused=true,AT=0,toastT=0,EASY=false;
+try{EASY=localStorage.getItem('nk-diff')==='easy'}catch(_){}
 const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);
 /* echte 3D-Modelle (Higgsfield/Meshy); bis sie geladen sind, bleiben die Baukasten-Figuren */
 const SNEAK=2.3,RUN=4.2;/* Ryns Tempo in Feldern pro Sekunde */
@@ -460,21 +465,23 @@ function light(x,z){let L=0;for(const t of torches)if(t.lit){const v=1-(Math.hyp
    bei Licht bis V_DARK+V_LIT – dort dauert das Entdecken ca. 2 s (im Hellen ca. 1 s) */
 const V_IN=2.8,V_DARK=4.2,V_LIT=2.4;
 const visR=(x,z)=>V_DARK+V_LIT*light(x,z);
+/* Reichweitenfaktor: Alarm +15 %, „Entspannt“ −15 % */
+const vk=()=>(S.alarm?1.15:1)*(EASY?.85:1);
 
 /* ---------- simulation ---------- */
 function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.length){const p=o.path[0],dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<1e-4){o.path.shift();continue}o.ta=Math.atan2(dx,dz);
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
- const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const k=S.alarm?1.15:1,L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
- if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return 3.5;let r=.5+.5*L;if(o.running)r*=1.5;return r}
+ const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
+ if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;return r}
 function investigate(g,x,z){if(g.down||g.state==='alert')return;g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
-function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?2.9:g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
+function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert')alertG(g);
@@ -482,7 +489,7 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
   for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<.7){finish(false,o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
-  if(done&&!seen&&g.lost>.6){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
+  if(done&&!seen&&g.lost>(EASY?.2:.6)||EASY&&!seen&&g.lost>2.5){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
  if(g.meter>.3){g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
  if(g.state==='investigate'){if(stepPath(g,sp,dt)){g.state='look';g.timer=3;g.base=g.a}else turn(g,g.ta,7,dt);return}
@@ -517,7 +524,7 @@ function finish(win,reason){if(S.over)return;S.over=true;
    :S.spotted===0?['Dein Weg: Schattenjägerin','Ungesehen, aber nicht ohne Spuren – wer im Weg stand, schläft jetzt.']
    :['Dein Weg: Sturmwind','Entdeckt, gejagt und trotzdem entkommen. Auch ein Weg.'];
   $('style').textContent=st[0];$('style').hidden=!win;$('sdesc').textContent=st[1];
-  $('estat').textContent=`Entdeckt ${S.spotted}× · ausgeschaltet ${S.kos} · Fackeln gelöscht ${S.doused} · Steine geworfen ${3-S.stones}`;
+  $('estat').textContent=`Entdeckt ${S.spotted}× · ausgeschaltet ${S.kos} · Fackeln gelöscht ${S.doused}`+(SLING?` · Steine geworfen ${3-S.stones}`:'');
   $('again').textContent=win?'Nochmal spielen':'Nochmal versuchen';$('endm').hidden=false;$('again').focus()},win?600:1000)}
 
 /* ---------- hud ---------- */
@@ -553,7 +560,9 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
 const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.x,p.y)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
-function stoneBtn(){if(paused||S.over)return;if(S.stones<=0){toast('Keine Steine mehr.');return}aim=!aim;$('stone').classList.toggle('on',aim);if(aim)toast('Tippe auf ein Ziel im roten Kreis.')}
+/* Mission 1 ohne Schleuder: Knopf versteckt; die Schleuder wird in einer späteren Mission gefunden */
+const SLING=false;
+function stoneBtn(){if(!SLING||paused||S.over)return;if(S.stones<=0){toast('Keine Steine mehr.');return}aim=!aim;$('stone').classList.toggle('on',aim);if(aim)toast('Tippe auf ein Ziel im roten Kreis.')}
 $('stone').addEventListener('click',stoneBtn);
 function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus()}
 $('pause').addEventListener('click',openPause);
@@ -561,6 +570,12 @@ $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false})
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
 $('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
+/* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
+function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')}catch(_){}
+ document.querySelectorAll('.diff button').forEach(b=>b.classList.toggle('on',(b.dataset.d==='easy')===e));
+ document.querySelectorAll('.diffd').forEach(p=>p.textContent=e?'Wachen brauchen länger, um dich zu entdecken, und geben schneller auf. Gut für Kinder und zum Kennenlernen.':'Vorne im Sichtkegel bist du sofort entdeckt.')}
+document.querySelectorAll('.diff button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.d==='easy')));
+setDiff(EASY);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(e.key==='q'||e.key==='Q')stoneBtn()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()});
 
