@@ -51,6 +51,8 @@ Licht als echte Spielmechanik – vom Besitzer gewünscht (Vorbild Thief, eigene
 - Danach Wasserbeutel für die Schleuder (Fackeln aus der Ferne löschen) und Bodengeräusche.
 - Am Handy getestet (16.12.2026): 3D-Modelle laufen und sehen gut aus.
 
+Sicht umgebaut (17.12.2026, Rückmeldung von Testspielern: „im Kegel stehen ohne entdeckt zu werden“): `light(x,z)` 0..1 mit weichem Abfall um Fackeln; innerer Kegel `V_IN` = sofort entdeckt (~0,3 s), äußerer reicht `V_DARK` + `V_LIT`·Helligkeit, dort ~2 s (hell ~1 s, Rennen schneller). Kegel werden je Strahl so lang gezeichnet, wie die Wache dort wirklich sieht. Schwierigkeit von Mission 1 danach neu prüfen.
+
 Entscheidungen des Besitzers (17.12.2026):
 - **Stein aus Mission 1 entfernen.** Danach prüfen, ob Mission 1 ohne Ablenkung noch in ca. 3 Versuchen schaffbar ist.
 - **Schleuder wird erst in Mission 2 oder 3 gefunden** (in einer Kiste). Diese Mission ist nur mit der Schleuder lösbar.
