@@ -199,14 +199,16 @@ const MISSIONS=[
 "YYYYYYYYYY,,YY,,YY,,,,,,ppYY",
 "YYYYYYYYYYYYYYYYYYYYYYYYEEYY"],
  guards:[
-  /* Westen: Laterne, pendelt den Westpfad entlang */
-  {lamp:true,wp:[[3.5,7.5],[5.5,13.5],[9.5,17.5],[5.5,13.5]]},
+  /* Westen: Suchtrupp aus zwei Mann (Begleiter unten), Laterne, dreht sich alle 8 s Gehen um */
+  {lamp:true,back:8,wp:[[3.5,7.5],[5.5,13.5],[9.5,17.5],[5.5,13.5]]},
   /* Lager: sitzt am Feuer, fester Blickrhythmus – Pfad im Südosten, Norden, Westen */
   {post:[12.5,10.5],a:Math.PI/4,amp:.3,seq:[[Math.PI/4,5],[Math.PI,3],[-Math.PI/2,3]]},
   /* Osten: Laterne, über die Mondlichtung */
-  {lamp:true,wp:[[15.5,4.5],[20.5,7.5],[24.5,11.5],[20.5,7.5]]},
+  {lamp:true,back:7,wp:[[15.5,4.5],[20.5,7.5],[24.5,11.5],[20.5,7.5]]},
   /* Dorfrand: Laterne, vor dem Ausgang */
-  {lamp:true,wp:[[13.5,18.5],[21.5,19.5],[23.5,16.5],[21.5,19.5]]}],
+  {lamp:true,back:9,wp:[[13.5,18.5],[21.5,19.5],[23.5,16.5],[21.5,19.5]]},
+  /* Begleiter der Westwache: folgt ihr und schaut auf sie */
+  {follow:0,wp:[[3.5,6.5]]}],
  moons:[[20,7,2],[5,13,1.7]],
  /* Waldrand rund um die Karte, Weg und Häuser von Brams Dorf hinter dem Ausgang */
  decor(){
@@ -638,7 +640,7 @@ function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
  Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
- guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false})});
+ guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false,bt:0,backT:0})});
  for(const s of S.proj||[])scene.remove(s.m);
  S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  aim=false;$('stone').classList.remove('on');setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
@@ -686,8 +688,18 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
  if(g.state==='investigate'){if(stepPath(g,sp,dt)){g.state='look';g.timer=3;g.base=g.a}else turn(g,g.ta,7,dt);return}
  if(g.state==='look'){g.timer-=dt;g.moving=false;turn(g,g.base+Math.sin((4-g.timer)*2.2)*1.1,4,dt);if(g.timer<=0){g.state='patrol';g.wait=0;const w=D.post||D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
+ /* Begleiter eines Suchtrupps: folgt dem Anführer mit gut einem Feld Abstand und schaut dabei auf ihn –
+    wer den Anführer niederschlägt, steht dem Begleiter direkt vor Augen */
+ if(D.follow!==undefined){const L=guards[D.follow],dd=Math.hypot(L.x-g.x,L.z-g.z);
+  if(L.down){g.moving=false;turn(g,g.base+Math.sin(S.t*1.5+g.seed)*.9,3,dt);return}
+  if(dd>1.4){g.rp-=dt;if(g.rp<=0||!g.path.length){g.rp=.5;const p=pathNear(g.x,g.z,L.x,L.z)||[];p.pop();if(!p.length)p.push({x:L.x,z:L.z});g.path=p}
+   stepPath(g,dd>3?1.8:sp,dt);turn(g,g.ta,6,dt);g.base=g.a}
+  else{g.moving=false;g.path=[];turn(g,Math.atan2(L.x-g.x,L.z-g.z)+Math.sin(S.t*1.1+g.seed)*.4,3,dt);g.base=g.a}return}
  if(D.post){if(!g.path.length&&Math.hypot(g.x-D.post[0],g.z-D.post[1])<.2){g.moving=false;turn(g,postDir(D)+Math.sin(S.t*.7+g.seed)*D.amp,2.5,dt)}else{if(!g.path.length)g.path=path(g.x,g.z,D.post[0],D.post[1])||[];stepPath(g,sp,dt);turn(g,g.ta,6,dt)}return}
  if(g.wait>0){g.wait-=dt;g.moving=false;turn(g,g.base+Math.sin(S.t*2+g.seed)*.6,3,dt);if(g.wait<=0){g.wi=(g.wi+1)%D.wp.length;const w=D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
+ /* back: alle so viele Sekunden Gehen bleibt die Wache stehen und leuchtet 2,2 s nach hinten – gegen das bequeme Hinterherschleichen */
+ if(D.back){if(g.backT>0){g.backT-=dt;g.moving=false;turn(g,g.backA,4,dt);if(g.backT<=0)g.bt=0;return}
+  g.bt+=dt;if(g.bt>=D.back){g.backT=2.2;g.backA=g.a+Math.PI;g.moving=false;return}}
  if(stepPath(g,sp,dt)){g.wait=1.6;g.base=g.a}else turn(g,g.ta,6,dt)}
 function upRyn(dt){const R=ryn,it=R.intent;
  if(it){
@@ -821,7 +833,9 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S}};
+if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},
+ /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
+ step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
 }
 }

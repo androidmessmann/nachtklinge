@@ -79,6 +79,11 @@ Entscheidungen des Besitzers (17.12.2026):
 - Wachen mit `lamp:true` tragen eine Laterne in der linken Hand: Licht voll bis 2,5 Felder, aus bei 6 → sie sehen ca. 5 statt 4,2 Felder weit. Lagerwache ohne Laterne mit Blickrhythmus (5 s Pfad / 3 s Norden / 3 s Westen).
 - Bäume als Sammelobjekte; zwischen Ryn und Kamera werden sie ausgestanzt (Shader in `seeMat`), Schatten bleibt. Im Wald liegen Sichtkegel über allem (kein Tiefentest), Wachen bekommen einen Umriss hinter Bäumen.
 - Bram startet befreit. Mission 3 „Die Schmiede“ steht als „kommt bald“ in der Liste.
+- **Erster Test des Besitzers (17.12.2026): fast zu einfach** – nach 2× Erwischtwerden durch. Man konnte die Laternenwachen einfach von hinten verfolgen und niederschlagen. Daraufhin:
+  - Westwache ist ein **Zweier-Suchtrupp**: Begleiter (`follow:0`) folgt mit ~1,3 Feldern Abstand und schaut auf den Anführer → wer den Anführer niederschlägt, wird sofort gesehen. Lösung für Könner: erst den Begleiter, bevor der Anführer sich umdreht.
+  - Laternenwachen **drehen sich im Takt um** (`back`: West 8 s, Ost 7 s, Dorf 9 s Gehen, dann 2,2 s nach hinten leuchten).
+  - Ziel: etwas mehr Versuche als Mission 1 (dort 3). Noch nicht erneut gespielt.
+- Testhilfe: mit `#test` gibt es `NK.step(n)` = n×0,05 s Spielzeit im Zeitraffer (Vorschau-Tab läuft sonst sehr langsam).
 - Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
 
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
