@@ -123,6 +123,12 @@ Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg ge
   - Fortschritt am Schloss bleibt beim Unterbrechen erhalten (kein Zeitdruck, nur Rhythmus: Knacken in den Lücken der Ritter-Runde).
   - Ritter fair machen: Rüstung klirrt (Geräuschring, man hört ihn kommen), geht langsamer, Visier = schmalerer Sichtkegel; vor dem ersten Versuch ein Hinweis, dass Knüppeln bei ihm nicht geht (z. B. Schild-Symbol über dem Kopf).
   - Ablenkung per Stein funktioniert beim Ritter weiter.
+- **Mission 5 = Einbruch ins Innere der Burg (vom Besitzer gewünscht, 17.12.2026, „Ich liebe Einbruchsfilme“):** Gänge, Säle, Kammern, Wandfackeln, Teppich (leise) vs. Stein (laut), verschlossene Türen (Schreibstube/Archiv des Vogts), Ritter auf Runde. Innenwände zwischen Ryn und Kamera durchsichtig (wie Bäume/Häuser).
+- **Schloss-Minispiel (Idee des Besitzers, 17.12.2026):** Beim Knacken öffnet sich ein Minispiel über dem Bildschirm – man sieht die Umgebung nicht, während der Ritter näher kommt. Vorbild war ein bekanntes Zauberer-Spiel; **nicht dessen Minispiel nachbauen**, eigene Umsetzung. Vorschlag Claude (noch nicht abgestimmt):
+  - Brams Schloss mit 3–5 Stiften; jeder Stift wippt auf und ab, Tippen genau dann, wenn er an der goldenen Linie steht → Stift rastet ein. Daneben getippt: Stift fällt zurück und es klackt leise (kleines Geräusch). Schwerere Schlösser = mehr Stifte, schnelleres Wippen.
+  - Fortschritt (eingerastete Stifte) bleibt beim Abbrechen erhalten; Abbrechen jederzeit („Zurückziehen“). Kein Countdown – die Spannung kommt nur vom Ritter-Rhythmus, den man vorher beobachtet.
+  - Warnung ohne Sicht: Klirren der Rüstung wird lauter, **und** sichtbar (Bildschirmrand pulsiert, Schritt-Symbol), weil viele am Handy ohne Ton spielen.
+  - Setzt Ton voraus → Ton/Geräusche vor Mission 5 einbauen.
 
 ## Nächste Schritte (Vorschlag)
 1. Auf dem Handy testen (Leistung, Steuerung, Lesbarkeit).
