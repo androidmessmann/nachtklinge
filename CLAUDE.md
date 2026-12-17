@@ -4,7 +4,7 @@ Antworte auf Deutsch, per du, gut verständlich: Der Besitzer ist kein Profi-Ent
 
 ## Idee
 Isometrisches Fantasy-Schleichspiel fürs Handy (später iOS/Android, zuerst im Browser über GitHub Pages).
-Die Diebin **Ryn** (violetter Umhang, roter Schal) schleicht allein durch nächtliche Burgen. Die Wachen haben Sichtkegel. Spielerisch angelehnt an Commandos und die Einzelmissionen von C&C, aber ohne Namen, Figuren oder Optik daraus zu übernehmen.
+Die Diebin **Ryn** (violetter Umhang, violettes Mundtuch – **kein roter Schal mehr**, der gehörte zur alten 2D-Fassung) schleicht allein durch nächtliche Burgen. Die Wachen haben Sichtkegel. Spielerisch angelehnt an Commandos und die Einzelmissionen von C&C, aber ohne Namen, Figuren oder Optik daraus zu übernehmen.
 Geldmodell: erste Missionen gratis, Kampagne als Einmalkauf (ca. 3,99 €).
 
 ## Feste Entscheidungen
@@ -92,6 +92,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - `img/burghof.jpg`, `img/wald.jpg`, `img/dorf.jpg` (Higgsfield Seedream, je ~1,5 Credits, Ryn-Konzept d8be8433-6257-44ff-ba56-2f3e4b387cce und Bram-Konzept 8c0ff86b-7f1e-4a5a-93f5-2870652c8f27 als Vorlage; Jobs 726064d6 / b4c94e6e / 5f7bf794; auf 960 px JPEG verkleinert).
 - In `MISSIONS`: `img` = Bild oben auf der Startkarte, `outImg` = Vorschau auf die nächste Mission auf der Siegkarte (Burghof → Wald, Wald → besetztes Dorf).
 - Neue Tafeln: gleicher Weg, Prompt „Stylized low-poly 3D game art, cinematic night scene …“ mit beiden Konzeptbildern als Referenz, 16:9.
+- Ryn im Prompt **ohne roten Schal** beschreiben (nur violetter Umhang mit Kapuze, violettes Mundtuch). `img/turm.jpg` zeigt noch einen roten Schal – vom Besitzer trotzdem abgenommen („sieht gut aus“).
 
 ## Mission 3 „Die Schmiede“ (17.12.2026, vom Besitzer abgenommen)
 - Karte 26×20 aus `tools/dorfkarte.py` (prüft Erreichbarkeit). Ryn allein (`solo:true`, Bram unsichtbar, Ausgang zählt erst mit Schleuder). Start Südwest, Werkstatt mit Truhe im Osten, Sperre im Norden.
