@@ -76,7 +76,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Stein</dt><dd>Knopf, dann Ziel antippen: lenkt Wachen ab</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
     </dl>
-    <p class="tip">Im Dunkeln sehen Wachen nur den kräftigen inneren Teil ihres Sichtkegels. In Büschen bist du unsichtbar. Ein geworfener Stein lockt Wachen von ihrem Platz weg. Bewusstlose Wachen werden von anderen gefunden.</p>
+    <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Ein geworfener Stein lockt Wachen von ihrem Platz weg. Bewusstlose Wachen werden von anderen gefunden.</p>
     <button id="go">Mission starten</button>
   </div>
 </div>
@@ -352,8 +352,10 @@ function coneMesh(){const geo=new T3.BufferGeometry();geo.setAttribute('position
 function ray(x,z,a,max){const dx=Math.sin(a)*.08,dz=Math.cos(a)*.08;let d=0;while(d<max){x+=dx;z+=dz;d+=.08;if(opaque(x|0,z|0))return d}return max}
 function drawCone(g){if(g.down){g.c1.visible=g.c2.visible=false;return}
  const col=g.state==='alert'?0xff4a3c:g.meter>.3||g.state==='look'||g.state==='investigate'?0xffa040:0xffe082,k=S.alarm?1.15:1,ds=[];
- for(let n=0;n<=NR;n++){const a=g.a-HA+2*HA*n/NR;ds.push([a,ray(g.x,g.z,a,6*k)])}
- for(const[m,lim,op]of[[g.c1,6*k,.2],[g.c2,3.4*k,.26]]){const p=m.geometry.attributes.position.array;p[0]=g.x;p[1]=.16;p[2]=g.z;
+ /* je Strahl: bis zur Wand, und außen nur so weit, wie die Wache dort wirklich sieht (Fackeln verlängern) */
+ for(let n=0;n<=NR;n++){const a=g.a-HA+2*HA*n/NR,s=Math.sin(a),c=Math.cos(a),wd=ray(g.x,g.z,a,(V_DARK+V_LIT)*k);let o=Math.min(wd,V_DARK*k);
+  for(let d=V_DARK*k;d<=wd;d+=.2)if(d<=visR(g.x+s*d,g.z+c*d)*k)o=d;ds.push([a,o])}
+ for(const[m,lim,op]of[[g.c1,99,.2],[g.c2,V_IN*k,.28]]){const p=m.geometry.attributes.position.array;p[0]=g.x;p[1]=.16;p[2]=g.z;
   ds.forEach(([a,d],n)=>{const r=Math.min(d,lim);p[(n+1)*3]=g.x+Math.sin(a)*r;p[(n+1)*3+1]=.16;p[(n+1)*3+2]=g.z+Math.cos(a)*r});
   m.geometry.attributes.position.needsUpdate=true;m.material.color.setHex(col);m.material.opacity=op;m.visible=true}}
 const ringGeo=new T3.RingGeometry(.92,1,48);
@@ -452,15 +454,20 @@ function setObj(){$('objt').textContent=bram.freed?'Fliehe mit Bram durch das S�
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
-const lit=(x,z)=>torches.some(t=>t.lit&&Math.hypot(t.x-x,t.z-z)<3.3);
+/* Helligkeit 0..1 an einer Stelle: voll bis 1,2 Felder um eine brennende Fackel, weich auslaufend bis 4 Felder */
+function light(x,z){let L=0;for(const t of torches)if(t.lit){const v=1-(Math.hypot(t.x-x,t.z-z)-1.2)/2.8;if(v>L)L=v}return Math.min(1,L)}
+/* Sicht der Wachen: innerer Kegel = sofort entdeckt; äußerer Kegel reicht im Dunkeln bis V_DARK,
+   bei Licht bis V_DARK+V_LIT – dort dauert das Entdecken ca. 2 s (im Hellen ca. 1 s) */
+const V_IN=2.8,V_DARK=4.2,V_LIT=2.4;
+const visR=(x,z)=>V_DARK+V_LIT*light(x,z);
 
 /* ---------- simulation ---------- */
 function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.length){const p=o.path[0],dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<1e-4){o.path.shift();continue}o.ta=Math.atan2(dx,dz);
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
-function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>7)return 0;if(!body&&o.hid&&d>1.5)return 0;
- const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const L=lit(o.x,o.z);if(d>(L?6:3.4)*(S.alarm?1.15:1))return 0;
- if(ray(g.x,g.z,an,d)<d-.05)return 0;let r=d<1.8?2.2:(L?1.1:.7);if(o.running)r*=1.4;return r}
+function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
+ const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>HA)return 0;const k=S.alarm?1.15:1,L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
+ if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return 3.5;let r=.5+.5*L;if(o.running)r*=1.5;return r}
 function investigate(g,x,z){if(g.down||g.state==='alert')return;g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
