@@ -88,6 +88,11 @@ Entscheidungen des Besitzers (17.12.2026):
 - Testhilfe: mit `#test` gibt es `NK.step(n)` = n×0,05 s Spielzeit im Zeitraffer (Vorschau-Tab läuft sonst sehr langsam).
 - Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
 
+## Bildtafeln (17.12.2026)
+- `img/burghof.jpg`, `img/wald.jpg`, `img/dorf.jpg` (Higgsfield Seedream, je ~1,5 Credits, Ryn-Konzept d8be8433-6257-44ff-ba56-2f3e4b387cce und Bram-Konzept 8c0ff86b-7f1e-4a5a-93f5-2870652c8f27 als Vorlage; Jobs 726064d6 / b4c94e6e / 5f7bf794; auf 960 px JPEG verkleinert).
+- In `MISSIONS`: `img` = Bild oben auf der Startkarte, `outImg` = Vorschau auf die nächste Mission auf der Siegkarte (Burghof → Wald, Wald → besetztes Dorf).
+- Neue Tafeln: gleicher Weg, Prompt „Stylized low-poly 3D game art, cinematic night scene …“ mit beiden Konzeptbildern als Referenz, 16:9.
+
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
 1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.

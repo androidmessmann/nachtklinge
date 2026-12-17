@@ -49,6 +49,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card .diff button.on{background:var(--brown);color:var(--parch)}
 .diffd{margin:6px 0 0}
 .story{font-style:italic;border-left:3px solid #8a2a22;padding-left:10px}
+.tafel{display:block;width:calc(100% + 44px);max-width:none;margin:-22px -22px 14px;border-radius:8px 8px 0 0;aspect-ratio:16/9;object-fit:cover;background:#1a2030}
+.tafel.mid{width:100%;margin:2px 0 10px;border-radius:6px}
 .card .mis{display:flex;justify-content:space-between;gap:10px;text-align:left;background:transparent;color:var(--brown);font-size:16px;padding:8px 12px}
 .card .mis.cur{background:var(--brown);color:var(--parch)}
 .card button:disabled{opacity:.45;cursor:default}
@@ -73,6 +75,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 <div class="modal" id="brief" hidden>
   <div class="card">
+    <img id="bimg" class="tafel" alt="" hidden>
     <h1 id="bh"></h1>
     <p class="sub" id="bs"></p>
     <p class="story" id="bstory"></p>
@@ -98,7 +101,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
-  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><img id="eimg" class="tafel mid" alt="" hidden><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -118,7 +121,7 @@ const T3=THREE;
    moons = Mondlichtungen [x,z,Radius], Wachen mit lamp:true tragen eine Laterne (wanderndes Licht).
    Ohne P startet Bram schon befreit an Ryns Seite. Beim Wechsel der Mission wird die Seite mit ?m=Nummer neu geladen. */
 const MISSIONS=[
-{name:'Der Burghof',
+{name:'Der Burghof',img:'img/burghof.jpg',outImg:'img/wald.jpg',
  story:'Bram hat die Schlösser und Schlüssel dieser Burg geschmiedet. Weil er die Geheimnisse des Vogts kennt, sitzt er nun selbst hinter Gittern – und Ryn braucht genau dieses Wissen.',
  text:'Der Schmied Bram sitzt in einem Käfig am Bergfried im Nordosten der Burg. Hol ihn raus und bring ihn durch das Südtor. Lass dir Zeit, beobachte die Wachen und finde deinen eigenen Weg.',
  obj:['Befreie den Schmied Bram aus dem Käfig','Fliehe mit Bram durch das Südtor'],
@@ -166,7 +169,7 @@ const MISSIONS=[
   mk(new T3.BoxGeometry(2.0,.5,.96),mat(0x6a7490),11,2.45,15.5);
   for(let k=0;k<6;k++)mk(new T3.BoxGeometry(.05,.5,.05),mat(0x3d4048,IRON),10.15+k*.34,1.95,15.5);
   mk(new T3.BoxGeometry(2,.05,.05),mat(0x3d4048,IRON),11,1.72,15.5)}},
-{name:'Der Nachtwald',
+{name:'Der Nachtwald',img:'img/wald.jpg',outImg:'img/dorf.jpg',
  story:'Bram ist frei, doch der Vogt schickt Suchtrupps mit Laternen in den Nachtwald. Bram kennt den Weg zu seinem Dorf – Ryn muss ihn ungesehen hindurchbringen.',
  text:'Führe Bram durch den Wald zu seinem Dorf im Südosten. Die Suchtrupps tragen Laternen: In ihrem Licht sehen sie weiter. Auch Mondlichtungen und das Lagerfeuer sind hell – Unterholz und dunkle Baumreihen sind deine Freunde.',
  obj:['Bring Bram durch den Wald zu seinem Dorf im Südosten'],
@@ -727,7 +730,7 @@ function finish(win,reason){if(S.over)return;S.over=true;
  if(win){DONE[MI]=true;try{localStorage.setItem('nk-done',JSON.stringify(DONE))}catch(_){}}
  setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?M.win:reason;
   /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
-  const nx=MISSIONS[MI];$('eout').hidden=!(win&&M.outro);$('eout').textContent=M.outro||'';
+  const nx=MISSIONS[MI];$('eout').hidden=!(win&&M.outro);$('eout').textContent=M.outro||'';$('eimg').hidden=!(win&&M.outImg);
   $('next').hidden=!(win&&nx);if(nx){$('next').disabled=!!nx.soon;$('next').textContent='Weiter: '+nx.name+(nx.soon?' (kommt bald)':'')}
   const st=!win?['','Jeder Versuch zeigt dir mehr von den Laufwegen. Nimm dir Zeit und beobachte.']
    :S.spotted===0&&S.kos===0?['Dein Weg: Geist','Niemand hat dich gesehen, niemand wurde angerührt. Als wärst du nie da gewesen.']
@@ -784,6 +787,9 @@ $('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
 document.title='Nachtklinge – '+M.name;cv.setAttribute('aria-label','Spielfeld: '+M.name+' bei Nacht in 3D');
 $('objn').textContent=$('bh').textContent=M.name;$('bs').textContent='Nachtklinge · Mission '+MI;$('ps').textContent=M.name;
 $('bstory').textContent=M.story||'';$('bstory').hidden=!M.story;$('btext').textContent=M.text;
+/* Bildtafeln: Missionsbild oben auf der Startkarte, Vorschaubild der nächsten Mission nach dem Sieg (schon jetzt laden) */
+if(M.img){$('bimg').src=M.img;$('bimg').alt=M.name;$('bimg').hidden=false}
+if(M.outImg)$('eimg').src=M.outImg;
 document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
 /* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
 let menuFrom=null;
