@@ -134,6 +134,9 @@ Entscheidungen des Besitzers (17.12.2026):
   - **Schloss schwerer:** Stifte wippen schneller (0,5–0,98/s), Toleranz 0,08 (Entspannt 0,12); daneben getippt → ein eingerasteter Stift fällt zurück (nicht bei Entspannt). Warnrand reagiert auf stehende Wachen nur, wenn sie in Ryns Richtung schauen („Jemand schaut in deine Richtung!“).
   - Tafelwache läuft dicht an der Küchentür vorbei und dreht sich alle 5 s um; Fackel neben der Küchentür.
 
+## Kamera (18.12.2026)
+- Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
+
 ## Ton (18.12.2026)
 - Alle Geräusche werden im Browser erzeugt (Web Audio, keine Dateien, kostet nichts): Abschnitt „Ton“ in `index.html` (`SFX`, `sfx(name,x,z,lautstärke)`). Mit Ort: leiser mit Abstand zu Ryn, links/rechts verteilt. Ton startet erst nach dem ersten Tippen (Browserregel).
 - Geräusche: Ryns Schritte (Gras leise, Pflaster lauter, Rennen laut), Schritte der Wachen mit Klirren (man hört sie kommen), „Hm?“ bei Verdacht, Alarm, Horn, Fackel zischt aus, Schleuder-Wusch, Stein klackert, Tonkugel platscht, dumpfer Schlag beim Ausschalten, Truhe/Käfigtür knarren, Glöckchen beim Fund, Enterhaken, Seil, Sieg/Niederlage. Fackelknistern in der Nähe, im Wald/Dorf leise Grillen und manchmal eine Eule. **Kein Wind-Rauschen** (Besitzer, 18.12.2026: „klingt wie ein Mikro im Wind. Schlimm“ – entfernt, `ambStart` wird nicht mehr aufgerufen). Grillen seltener und leiser gemacht.

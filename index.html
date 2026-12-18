@@ -1215,10 +1215,10 @@ const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom};for(const p of ptr.values())p.moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;
- if(ptr.size>=2&&pinch){const[a,b]=[...ptr.values()];zoom=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,.5,2.5);resize();manual=2.5;return}
+ if(ptr.size>=2&&pinch){const[a,b]=[...ptr.values()];zoom=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,.5,2.5);resize();if(!manual)manual={x:ryn.x,z:ryn.z};return}
  /* erst ab 14 Pixeln Bewegung gilt ein Tipp als Verschieben der Karte (Daumen wackeln am Handy) */
  if(!p.moved&&Math.hypot(p.x-p.sx,p.y-p.sy)>14)p.moved=true;
- if(p.moved){const a=ground(ox,oy),b=ground(p.x,p.y);if(a&&b){target.x=clamp(target.x+a.x-b.x,-2,W+2);target.z=clamp(target.z+a.z-b.z,-2,H+2);manual=2.5}}});
+ if(p.moved){const a=ground(ox,oy),b=ground(p.x,p.y);if(a&&b){target.x=clamp(target.x+a.x-b.x,-2,W+2);target.z=clamp(target.z+a.z-b.z,-2,H+2);if(!manual)manual={x:ryn.x,z:ryn.z}}}});
 const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.sx,p.sy)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
@@ -1306,7 +1306,9 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
  aimRing.visible=aim;aimRing.position.set(ryn.x,.18,ryn.z);
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
- if(manual>0)manual-=rdt;else{const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
+ /* Nach dem Verschieben bleibt die Karte stehen (Laufwege beobachten, zielen), bis Ryn gut ein Feld weitergelaufen ist */
+ if(manual&&(ryn.cl&&ryn.cl.ph!=='top'||S.over||Math.hypot(ryn.x-manual.x,ryn.z-manual.z)>1.5))manual=0;
+ if(!manual){const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
  target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=!ryn.cl||ryn.cl.ph==='top';
  if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
  SEE.value.set(ryn.x,.6,ryn.z);
