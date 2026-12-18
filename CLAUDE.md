@@ -138,6 +138,10 @@ Entscheidungen des Besitzers (17.12.2026):
   - Schloss etwas gnädiger: Toleranz 0,085; zurückfallende Stifte nur noch bei Meisterschlössern ab 4 Stiften (für spätere Missionen).
 - **Dritter Test (18.12.2026): im 1. Versuch, „finde es aber ok“** (Ritter im Gang musste diesmal umgangen werden). Tür von innen schließen klappte nicht – vermutlich wurde der Knopf am Handy aus der vollen unteren Leiste gedrückt bzw. die Tür selbst angetippt. Jetzt: **offene, geknackte Tür antippen = Ryn stellt sich auf ihrer Seite davor und schließt sie**; Knopf „Tür schließen/öffnen“ groß und mittig über der unteren Leiste; Hinweis, wenn Ryn selbst in der Tür steht. Mission 5 damit vom Besitzer als ok eingestuft (leicht, aber in Ordnung).
 
+## Hände der Wachen (18.12.2026)
+- Besitzer: Hand der Wachen „wie eine Gummihand ab Handgelenk, hängt immer nach unten“. Das Meshy-Skelett hat 24 Knochen, **keine Fingerknochen** – die Hand ist ein Block am Handgelenk (`RightHand`/`LeftHand`), die Clips knicken ihn schlaff ab. Lösung ohne Credits: `wristFix` setzt das Handgelenk jedes Bild in die Grundstellung (gerade Verlängerung des Unterarms), rechts ganz, links zu 75 % (nicht bei Laternenwachen).
+- Echte Finger (Faust um den Speer) bräuchten zusätzliche Knochen + Gewichtung in Blender (nicht installiert) und eine feste Greifhaltung; die Meshy-Clips bewegen keine Finger. Aufwendig, Ergebnis unsicher – erst angehen, wenn die Handgelenk-Lösung nicht reicht.
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 

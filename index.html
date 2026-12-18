@@ -852,7 +852,7 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=e.g.userData;u.rig.b.visible=false;if(silM){u.sils=sils;u.mats=mats}u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
- m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand')e.hand=o;if(o.name==='LeftHand')e.lHand=o;if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand'){e.hand=o;e.handRest=o.quaternion.clone()}if(o.name==='LeftHand'){e.lHand=o;e.lHandRest=o.quaternion.clone()}if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
  /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
  if(e.hand){let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hi=sk?sk.skeleton.bones.indexOf(e.hand):-1;
   if(hi>=0){const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),acc=new T3.Vector3();let n=0;
@@ -894,7 +894,10 @@ function aimBone(b,child,dir,g){_p.setFromMatrixPosition(b.matrixWorld);_c.setFr
  _q.setFromUnitVectors(_c,_t);b.getWorldQuaternion(_w);_w.premultiply(_q);b.parent.getWorldQuaternion(_pq);b.quaternion.copy(_pq.invert().multiply(_w));b.updateMatrixWorld(true)}
 /* rechter Arm hält den Speer: Die Clips lassen beide Arme pendeln, deshalb wird der rechte Arm hier festgelegt */
 const ARM_UP=new T3.Vector3(-.18,-1,.3),ARM_FORE=new T3.Vector3(-.06,.2,1);
-function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.updateMatrixWorld(true);aimBone(g.rArm,g.rFore,ARM_UP,g.g);aimBone(g.rFore,g.hand,ARM_FORE,g.g)}
+/* Hände: Das Modell hat keine Fingerknochen, nur ein Handgelenk. Die Clips knicken es schlaff nach unten („Gummihand“) –
+   deshalb wird das Handgelenk in die Grundstellung (gerade Verlängerung des Unterarms) zurückgesetzt */
+function wristFix(g){if(g.hand&&g.handRest){g.hand.quaternion.copy(g.handRest);g.hand.updateMatrixWorld(true)}if(g.lHand&&g.lHandRest&&!g.def.lamp){g.lHand.quaternion.slerp(g.lHandRest,.75);g.lHand.updateMatrixWorld(true)}}
+function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.updateMatrixWorld(true);aimBone(g.rArm,g.rFore,ARM_UP,g.g);aimBone(g.rFore,g.hand,ARM_FORE,g.g);wristFix(g)}
 /* Speer der Modell-Wachen: steckt in der rechten Faust, bleibt aber aufrecht (bei Alarm gesenkt, bewusstlos am Boden) */
 function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
  const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
