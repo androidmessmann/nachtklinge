@@ -1093,7 +1093,10 @@ const SFX={
  crackle(o,t){nz(o,t,.02+Math.random()*.035,'bandpass',1400+Math.random()*2600,2,.35+Math.random()*.25)},
  cricket(o,t){const f=4200+Math.random()*700;for(let i=0;i<3;i++)tone(o,t+i*.07,.045,'sine',f,0,.035,.005)},
  pin(o,t){tone(o,t,.05,'square',2600,2000,.07);nz(o,t,.03,'bandpass',5200,5,.3)},
- kstep(o,t){nz(o,t,.1,'bandpass',360,1.2,.6);tone(o,t+.005,.2,'triangle',1700+Math.random()*500,0,.05);tone(o,t+.012,.24,'square',3000+Math.random()*500,0,.018)},
+ /* Ritter: schwerer Stiefel (dumpf) + Rüstungsplatten, die kurz gegeneinander scheppern – tief und matt, kein heller Klang */
+ kstep(o,t){nz(o,t,.13,'lowpass',240,1,.75);nz(o,t+.01,.06,'bandpass',520,1.5,.3);
+  for(let k=0;k<3;k++){const d=.025+k*(.035+Math.random()*.02);nz(o,t+d,.045,'bandpass',850+Math.random()*450,2.5,.16-k*.035)}
+  tone(o,t+.02,.14,'triangle',380+Math.random()*80,340,.035)},
  clang(o,t){tone(o,t,.7,'triangle',880,820,.25);tone(o,t,.55,'square',1320,1250,.07);nz(o,t,.12,'highpass',3000,1,.5)},
  owl(o,t){tone(o,t,.4,'sine',390,345,.1,.07);tone(o,t+.55,.65,'sine',405,330,.1,.09)}};
 function sfx(k,x,z,v,a,b){if(!AC)return;const o=sOut(x,z,v==null?1:v);if(!o)return;try{SFX[k](o,AC.currentTime+.01,a,b)}catch(_){}}
