@@ -157,6 +157,13 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Sandwege (18.12.2026):** Besitzer: Waldweg „sieht aus wie Karton zerrupft und hingeschmissen“. Erdfelder (p, E, F und Erde unter Dorf-Objekten) zeichnen jetzt keine gedrehten Quadrate mehr, sondern `sandPath()` malt eine durchgehende Fläche: je Feld versetzte Kreise, Nachbarn mit geschwungenen Linien verbunden, weicher Rand in drei Durchgängen, ausgefranst, Sand mit Körnung, Kieseln und Flecken (Canvas 32 px je Feld, ein Bild über die ganze Karte, nimmt Schatten an). Gilt für Wald und Dorf (Mission 2, 3).
 - Strohplatten im Käfig (Mission 1) entfernt – sahen aus wie Kartons.
 
+## Optik nach der Konzeptskizze (18.12.2026, Wünsche des Besitzers)
+- **Mauern:** `tex/mauer.jpg` (Higgsfield nano_banana_3, Job c2b4eaad…, 0,75 Credits, 1024 px) – gemalte blaugraue Steinblöcke. `wallTile` sammelt Quader in `WQ`, daraus eine Form mit Texturkoordinaten aus der Weltlage (×0,34), verdeckte Seiten fallen weg; Abdeckplatte etwas heller. Die alten Einzel-Ziegel (BR) sind weg.
+- **Zinnen** (`MERL`, InstancedMesh): große gerundete Blöcke über die ganze Mauerbreite, **Block und Lücke gleich breit (½ Feld)** – so wollte es der Besitzer. Auf allen hohen Mauern und auch auf den niedrigen Außenmauern `l` (dort 60 % hoch). Ausrichtung nach Nachbarfeldern.
+- **Fässer** (`barrel`): gewölbtes Drehprofil, 14 Dauben mit Maserung (Canvas), vier Eisenreifen, Deckel aus Brettern mit Rand. **Tische/Schreibtisch** mit Holzmaserung (`woodMat`), Tisch mit Beinen nur an den Außenecken.
+- **Fackeln** (`torchHead`, Steh- und Wandfackeln): eiserner Korb mit Rand und Streben, Pechwickel, Flamme als Tropfenform in drei Schichten (additiv, leuchtender Kern). Spielwerte unverändert.
+- **Büsche und Hecken:** gemalte Blatt-Textur (`leafTex`) auf runden Ballen (Ikosaeder Stufe 2), Farbe je Ballen bleibt.
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 
