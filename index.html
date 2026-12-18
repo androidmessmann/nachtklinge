@@ -342,14 +342,14 @@ const MISSIONS=[
  decor(){wallTorch(15.45,5,2.4,[0,1]);wallTorch(17.55,5,3.8,[0,1])}},
 {name:'Zurück in die Burg',img:'img/burg_innen.jpg',
  story:'Die Schreibstube des Vogts liegt gleich neben der Schatzkammer. Bram drückt Ryn seinen alten Dietrich in die Hand: „Die Schlösser dort sind von mir. Ruhige Hand – und hör auf die Schritte.“',
- text:'Schleich dich durch die Küchentür in die Burg und hol die Notizen vom Schreibtisch des Vogts. In die Schreibstube führen zwei Türen: die Haupttür vom Gang, wo ein Ritter auf und ab geht, und die Dienstbotentür aus der Wachstube – ihr Schloss hat einen Stift mehr. Gegen die Rüstung des Ritters hilft kein Knüppel, aber man hört ihn kommen. Eine offene Tür fällt den Wachen auf: Schließ sie hinter dir. Auf Teppich kannst du lautlos rennen, hinter Vorhängen dich verstecken.',
+ text:'Schleich dich durch die Küchentür in die Burg und hol die Notizen vom Schreibtisch des Vogts. Hinein geht es nur durch die Tür vom Gang, wo ein Ritter auf und ab geht. Die Dienstbotentür zur Wachstube ist von innen verriegelt – ein möglicher Fluchtweg, aber kein Weg hinein. Gegen die Rüstung des Ritters hilft kein Knüppel, aber man hört ihn kommen. Eine offene Tür fällt den Wachen auf: Schließ sie hinter dir. Auf Teppich kannst du lautlos rennen, hinter Vorhängen dich verstecken.',
  obj:['Knack die Schreibstube und hol die Notizen des Vogts','Zurück zur Küchentür im Südwesten'],
  gotMsg:'Die Notizen des Vogts … „Die Schatzkammer hat ein zweites Schloss. Den Schlüssel trage ich stets bei mir.“',
  exitHint:'Erst die Notizen aus der Schreibstube holen.',
  win:'Ryn hat die Notizen. Brams Meisterschloss allein reicht nicht – der Vogt trägt den zweiten Schlüssel am Leib.',
  outro:'Bram liest zweimal: „Ein zweites Schloss … und den Schlüssel trägt er immer bei sich. Aber in drei Tagen gibt der Vogt sein großes Burgfest. Dann ist die Burg voller Gäste – und er mittendrin.“',
  sling:true,solo:true,ff:[-60,-60,1,1],/* drinnen keine Glühwürmchen */
- locks:{'22,7':4},/* Dienstbotentür: 4 Stifte, Haupttür 3 */
+ locks:{'22,7':{bar:[0,-1]}},/* Dienstbotentür: von innen (Norden) verriegelt – nur Fluchtweg */
  /* Karte aus tools/burgkarte.py: Küche (Start) SW, Speisekammer W, Gang mit Ritter N, Halle Mitte, Wachstube O, Schreibstube NO */
  map:[
 "####v####v####v#####w####w",
@@ -582,14 +582,15 @@ function desk(i,j){const x=i+.5,z=j+.5;BR.push([x,.78,z,1.002,.08,.9,col(0x3e261
  const pl=new T3.PointLight(0xffc070,1.1,4.5,1.6);pl.position.set(.62,.5,.12);g.add(pl);
  DESK={x:i+1,z,item:it,glow:gl}}
 /* Verschlossene Tür: dreht sich nach dem Knacken auf (Angel an einer Seite) */
-function doorTile(i,j){const along=/[w#]/.test(tile(i-1,j))&&/[w#]/.test(tile(i+1,j)),g=new T3.Group(),hd=.48;
+function doorTile(i,j){const LK=M.locks&&M.locks[i+','+j];const along=/[w#]/.test(tile(i-1,j))&&/[w#]/.test(tile(i+1,j)),g=new T3.Group(),hd=.48;
  g.position.set(i+.5-(along?hd:0),0,j+.5-(along?0:hd));scene.add(g);const p=new T3.Group();g.add(p);p.position.set(along?hd:0,0,along?0:hd);
  const W2=.96,th=.14,bx=(w,h,d,y,o,m)=>mk(new T3.BoxGeometry(along?w:d,h,along?d:w),m,along?o:0,y,along?0:o,p);
  for(let k=0;k<4;k++)bx(W2/4-.01,1.18,th,.6,-W2/2+W2/8+k*W2/4,mat(k%2?0x8a5a32:0x7a4c2a));
  for(const y of[.28,.92])bx(W2,.07,th+.02,y,0,mat(0x2e2a26,IRON));
  bx(.12,.16,th+.04,.62,W2*.32,mat(0xc9a43a,IRON));
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xcbb8ff,blending:T3.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true,opacity:.6,fog:false}));gl.scale.set(1.1,1.1,1);gl.renderOrder=25;gl.position.set(along?W2*.32:0,.62,along?0:W2*.32);p.add(gl);
- DOORS[i+','+j]={i,j,open:false,unl:false,chk:false,set:0,pins:(M.locks&&M.locks[i+','+j])||3,g,glow:gl,swing:along?-1.7:1.7}}
+ if(LK&&LK.bar)gl.visible=false;
+ DOORS[i+','+j]={i,j,open:false,unl:false,chk:false,set:0,pins:typeof LK==='number'?LK:3,bar:LK&&LK.bar||null,g,glow:gl,swing:along?-1.7:1.7}}
 /* ---------- props ---------- */
 const torches=[];
 function crate(x,z,s,ry){const b=mk(new T3.BoxGeometry(s,s,s),mat(0xb27b40),x,.1+s/2,z);b.rotation.y=ry;b.add(new T3.LineSegments(new T3.EdgesGeometry(b.geometry),new T3.LineBasicMaterial({color:0x5b3816})));
@@ -924,7 +925,7 @@ function reset(){
  S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,got:false,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  if(SOLO)Object.assign(bram,{x:-30,z:-30,freed:false,sit:false});
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
- closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=true}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
+ closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
  setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
 function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||S.got)?1:0]}
@@ -1009,7 +1010,7 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;sfx('douse',it.t.x,it.t.z);toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null
-  else if(it.k==='pick'){if(!R.path.length){R.intent=null;if(!it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25){R.ta=Math.atan2(it.d.i+.5-R.x,it.d.j+.5-R.z);if(it.d.unl)setDoor(it.d,true);else openLock(it.d)}}}
+  else if(it.k==='pick'){if(!R.path.length){R.intent=null;if(!it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25){R.ta=Math.atan2(it.d.i+.5-R.x,it.d.j+.5-R.z);if(it.d.unl)setDoor(it.d,true);else if(it.d.bar)unbar(it.d);else openLock(it.d)}}}
   else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;sfx('creak',gate.i+.5,gate.j+.5);bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
@@ -1120,6 +1121,10 @@ function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!S
    sie gehen nachsehen. Wer drinnen ist, schließt sie also besser hinter sich (Knopf „Tür schließen“). */
 function setDoor(D,open){if(!open&&(Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6||guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8)))return;
  D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6)}
+/* von innen verriegelte Tür: von drinnen Riegel zurückschieben (Fluchtweg), von draußen nichts zu machen */
+const inside=D=>D.bar&&(ryn.x-D.i-.5)*D.bar[0]+(ryn.z-D.j-.5)*D.bar[1]>.3;
+function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast('Riegel zurückgeschoben – die Tür ist offen.')}
+function walkable_inside(D){return !!path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5)}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
 function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
@@ -1141,8 +1146,8 @@ function closeLock(msg){if(!LOCK)return;LOCK=null;$('lock').hidden=true;if(msg)t
 const pinY=k=>{const u=LOCK.t*PINF[k]+LOCK.ph[k];return Math.abs((u%1)*2-1)};
 function lockDraw(){const D=LOCK.D,ps=$('pins').children;for(let k=0;k<LOCK.n;k++){const e=ps[k],set=k<D.set;e.classList.toggle('set',set);e.classList.toggle('act',k===D.set);e.lastChild.style.top=((set?.5:pinY(k))*100)+'%'}}
 function tryPin(){if(!LOCK||paused||S.over)return;const D=LOCK.D,k=D.set,N=LOCK.n;if(k>=N)return;
- if(Math.abs(pinY(k)-.5)<(EASY?.12:.08)){D.set++;sfx('pin');if(D.set>=N){D.open=D.unl=true;D.chk=false;D.glow.visible=false;sfx('creak',D.i+.5,D.j+.5);closeLock('Klick – die Tür ist offen!');return}}
- else{sfx('clack',undefined,undefined,.45);noise(ryn.x,ryn.z,2.2);if(!EASY&&D.set>0){D.set--;$('lkw').textContent='Daneben – ein Stift ist zurückgefallen.'}const e=$('pins').children[Math.min(k,N-1)];e.classList.remove('miss');void e.offsetWidth;e.classList.add('miss')}
+ if(Math.abs(pinY(k)-.5)<(EASY?.12:.085)){D.set++;sfx('pin');if(D.set>=N){D.open=D.unl=true;D.chk=false;D.glow.visible=false;sfx('creak',D.i+.5,D.j+.5);closeLock('Klick – die Tür ist offen!');return}}
+ else{sfx('clack',undefined,undefined,.45);noise(ryn.x,ryn.z,2.2);if(!EASY&&N>=4&&D.set>0){D.set--;$('lkw').textContent='Daneben – ein Stift ist zurückgefallen.'}const e=$('pins').children[Math.min(k,N-1)];e.classList.remove('miss');void e.offsetWidth;e.classList.add('miss')}
  lockDraw()}
 function lockTick(rdt){if(!LOCK)return;if(S.over){closeLock();return}LOCK.t+=rdt;lockDraw();let w=0;
  let look=false;for(const g of guards){if(g.down)continue;const d=Math.hypot(g.x-ryn.x,g.z-ryn.z);w=Math.max(w,clamp((7-d)/4.5,0,1)*(g.moving?1:.3),g.meter>.05?1:0);
@@ -1207,7 +1212,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  /* verschlossene Tür antippen: zur nächstgelegenen Seite davor gehen und das Schloss knacken */
  for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);/* auch geknackte, geschlossene Türen: hingehen und öffnen */
-  if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
+  if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
  for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}

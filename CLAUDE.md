@@ -133,6 +133,9 @@ Entscheidungen des Besitzers (17.12.2026):
   - **Türen:** geknackt = `unl`; Knopf „Tür öffnen/schließen“ (`#doorb`) erscheint dicht an einer geknackten Tür. **Offene Türen bemerken Wachen** (`doorNotice`: im Blickfeld, bis 7 Felder) und gehen in den Raum nachsehen. Bot-Test: Tür offen gelassen → 15/15 erwischt; geschlossen → 15/15 durch (bei perfektem Abwarten).
   - **Schloss schwerer:** Stifte wippen schneller (0,5–0,98/s), Toleranz 0,08 (Entspannt 0,12); daneben getippt → ein eingerasteter Stift fällt zurück (nicht bei Entspannt). Warnrand reagiert auf stehende Wachen nur, wenn sie in Ryns Richtung schauen („Jemand schaut in deine Richtung!“).
   - Tafelwache läuft dicht an der Küchentür vorbei und dreht sich alle 5 s um; Fackel neben der Küchentür.
+- **Zweiter Test (18.12.2026): wieder im 1. Versuch.** Haken: Über die Dienstbotentür (Wachstube) umging man den Ritter ganz – Posten ausgeschaltet, dann alle Zeit der Welt fürs Schloss. Gang und Halle wurden unwichtig. Das neue Schloss ist „deutlich kniffliger“; mit Ritter im Nacken evtl. gar nicht schaffbar. Daraufhin:
+  - **Dienstbotentür von innen verriegelt** (`locks:{'22,7':{bar:[0,-1]}}`, `unbar`): von außen nur Hinweis, von innen Riegel zurückschieben → Fluchtweg durch die Wachstube. Hinein nur durch die Gangtür am Ritter vorbei.
+  - Schloss etwas gnädiger: Toleranz 0,085; zurückfallende Stifte nur noch bei Meisterschlössern ab 4 Stiften (für spätere Missionen).
 
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
