@@ -654,8 +654,34 @@ function doorTile(i,j){const LK=M.locks&&M.locks[i+','+j];const along=/[w#]/.tes
  DOORS[i+','+j]={i,j,open:false,unl:false,chk:false,set:0,pins:typeof LK==='number'?LK:3,bar:LK&&LK.bar||null,g,glow:gl,swing:along?-1.7:1.7}}
 /* ---------- props ---------- */
 const torches=[];
-function crate(x,z,s,ry){const b=mk(new T3.BoxGeometry(s,s,s),mat(0xb27b40),x,.1+s/2,z);b.rotation.y=ry;b.add(new T3.LineSegments(new T3.EdgesGeometry(b.geometry),new T3.LineBasicMaterial({color:0x5b3816})));
- for(const f of[1,-1])mk(new T3.BoxGeometry(s*1.02,s*.12,s*.08),mat(0x8a5a2a),0,0,f*s*.5,b).rotation.z=Math.PI/4*f;return b}
+/* Holzkiste: Bretter mit gezeichneter Holztextur (Maserung, Astlöcher, Fugen), dunkler Rahmen an allen Kanten,
+   Querstrebe auf jeder Seite, Nagelköpfe. Alles in einer Form zusammengefasst (2 Materialien) und von allen Kisten geteilt. */
+let CRATE=null;
+function woodTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);
+ for(let k=0;k<4;k++){const y=k*64,l=R(.85,1.12);g.fillStyle=`rgb(${178*l|0},${124*l|0},${70*l|0})`;g.fillRect(0,y,256,64);
+  for(let n=0;n<16;n++){const yy=y+R(3,61),a=R(1,3.5),f=R(.01,.04),ph=R(0,6);g.strokeStyle=`rgba(${R(60,100)|0},${R(35,55)|0},15,${R(.18,.45)})`;g.lineWidth=R(.6,1.8);g.beginPath();
+   for(let x=0;x<=256;x+=8){const v=yy+Math.sin(x*f+ph)*a;x?g.lineTo(x,v):g.moveTo(x,v)}g.stroke()}
+  if(Math.random()<.7){const kx=R(30,226),ky=y+R(18,46);g.fillStyle='rgba(70,40,15,.75)';g.beginPath();g.ellipse(kx,ky,R(4,7),R(3,4.5),0,0,7);g.fill();
+   g.strokeStyle='rgba(80,48,18,.45)';g.lineWidth=1.2;for(let r=1;r<4;r++){g.beginPath();g.ellipse(kx,ky,6+r*4,4+r*2.2,0,0,7);g.stroke()}}
+  const sh=g.createLinearGradient(0,y,0,y+64);sh.addColorStop(0,'rgba(255,230,190,.16)');sh.addColorStop(.12,'rgba(0,0,0,0)');sh.addColorStop(.85,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(30,15,5,.35)');g.fillStyle=sh;g.fillRect(0,y,256,64);
+  g.fillStyle='#2e1a0c';g.fillRect(0,y,256,3)}
+ const t=new T3.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+function crateGeo(){if(CRATE)return CRATE;const parts=[[],[]],M4=T3.Matrix4,add=(geo,m,k)=>{geo=geo.index?geo.toNonIndexed():geo;geo.applyMatrix4(m);parts[k].push(geo)};
+ add(new T3.BoxGeometry(.92,.92,.92),new M4(),0);
+ const at=(x,y,z,rx=0,ry=0,rz=0)=>new M4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),new T3.Vector3(1,1,1));
+ for(const a of[-.45,.45])for(const b of[-.45,.45]){add(new T3.BoxGeometry(1,.1,.1),at(0,a,b),1);add(new T3.BoxGeometry(.1,1,.1),at(a,0,b),1);add(new T3.BoxGeometry(.1,.1,1),at(a,b,0),1)}
+ /* Querstreben: vier Seiten und Deckel */
+ for(const f of[-1,1]){add(new T3.BoxGeometry(1.1,.11,.03),at(0,0,f*.465,0,0,f*Math.PI/4),1);add(new T3.BoxGeometry(.03,.11,1.1),at(f*.465,0,0,-f*Math.PI/4,0,0),1)}
+ add(new T3.BoxGeometry(1.1,.03,.11),at(0,.465,0,0,Math.PI/4,0),1);
+ /* Nagelköpfe an den Rahmenecken jeder sichtbaren Seite */
+ const nail=new T3.BoxGeometry(.035,.035,.035);
+ for(const a of[-.45,.45])for(const b of[-.45,.45]){add(nail.clone(),at(a,b,.505),1);add(nail.clone(),at(a,b,-.505),1);add(nail.clone(),at(.505,a,b),1);add(nail.clone(),at(-.505,a,b),1);add(nail.clone(),at(a,.505,b),1)}
+ const out=new T3.BufferGeometry(),P=[],N=[],U=[];let n0=0;
+ parts.forEach((list,k)=>{const st=P.length/3;for(const g of list){P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array)}out.addGroup(st,P.length/3-st,k)});
+ out.setAttribute('position',new T3.Float32BufferAttribute(P,3));out.setAttribute('normal',new T3.Float32BufferAttribute(N,3));out.setAttribute('uv',new T3.Float32BufferAttribute(U,2));
+ /* drei Holzvarianten (Maserung und Rahmenton), damit nicht jede Kiste gleich aussieht */
+ return CRATE={geo:out,mats:[0x6a4222,0x5a3a1e,0x74502c].map(fc=>[new T3.MeshStandardMaterial({map:woodTex(),roughness:.85,metalness:0}),new T3.MeshStandardMaterial({color:fc,roughness:.8,metalness:0,flatShading:true})])}}
+function crate(x,z,s,ry){const C=crateGeo(),b=new T3.Mesh(C.geo,C.mats[(Math.abs(Math.round(x*7+z*13)))%3]);b.position.set(x,.1+s/2,z);b.scale.setScalar(s);b.rotation.y=ry;b.castShadow=b.receiveShadow=true;scene.add(b);return b}
 function barrel(x,z){mk(new T3.CylinderGeometry(.29,.26,.74,10),mat(0x8d5a2c),x,.47,z);for(const y of[.3,.64])mk(new T3.TorusGeometry(.285,.022,4,14),mat(0x50555f,IRON),x,y,z).rotation.x=Math.PI/2}
 /* Brunnen: einfache Ersatzform, bis das 3D-Modell (models/brunnen.glb) geladen ist – siehe WELLS weiter unten */
 const WELLS=[];

@@ -149,6 +149,9 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Fäuste (18.12.2026, auf Wunsch des Besitzers):** In Blender untersucht – die Hand ist ein Klumpen mit Fingerstummeln (211 Punkte), Fingerknochen hätten nichts gebracht. Stattdessen: `tools/faust.py` baut in Blender eine Low-Poly-Faust → `models/faust.glb` (84 KB; Handlänge 1, Handgelenk y=0, Finger +y, Daumen −x, Handfläche −z). Im Spiel (`addFists`/`fistFrame`): Punkte der Klumpenhand werden aufs Handgelenk zusammengezogen (unsichtbar), die Faust hängt am Handknochen, Ausrichtung aus den Handpunkten berechnet (Länge, Breitenachse, Daumenseite), Größe 0,9 × Handlänge. Hautfarbe 0xc98a6e, beim Ritter Rüstungsfarbe. Speer sitzt mitten in der rechten Faust (`handOff`). Gilt für alle Wachen (geteilte Geometrie, nur einmal umgebaut).
 - **Blender** liegt portabel in `M:\Claude\blender\blender-5.3.1-windows-x64\blender.exe` (C: ist fast voll). Aufruf ohne Fenster: `blender.exe --background --python skript.py -- argumente`. Higgsfield hat auch Blender („3D Jutsu“, kostenlos, aber nur Katalog-Modelle, keine eigenen Dateien; „Blender Studio“ auf Miet-GPU ab 71 Credits/h).
 
+## Holzkisten (18.12.2026, Wunsch des Besitzers: detailreicher, mit Holztextur)
+- `crate()` baut jetzt eine Kiste mit Brettern (Holztextur selbst gezeichnet per Canvas in `woodTex`: Maserung, Astlöcher, Fugen, Kantenschatten), dunklem Rahmen an allen 12 Kanten, Querstrebe auf jeder Seite und dem Deckel, Nagelköpfen. Alles in einer gemeinsamen Form (`crateGeo`, 2 Materialgruppen) → wenig Zeichenaufwand. Drei Holzvarianten, Auswahl nach Position. Kostet keine Credits.
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 
