@@ -97,6 +97,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     </dl>
     <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
     <div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p>
+    <button class="alt" data-snd>Ton: an</button>
     <button id="go">Mission starten</button>
     <button class="alt" data-menu>Alle Missionen</button>
   </div>
@@ -105,7 +106,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="card"><h1>Nachtklinge</h1><p class="sub">Die Missionen</p><div id="mlist"></div><button id="menuX" class="alt">Zurück</button></div>
 </div>
 <div class="modal" id="pausem" hidden>
-  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><button class="alt" data-snd>Ton: an</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
   <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><img id="eimg" class="tafel mid" alt="" hidden><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
@@ -853,25 +854,25 @@ function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)r
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
 function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
 function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
-function alertG(g){g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
+function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 /* Wache auf einem Gerüst ohne Horn (horn:false): kann nicht herunter, ruft aber die anderen herbei und schaut 3 s zu Ryn */
-function towerCall(g){S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
+function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  toast('Die Wache auf dem Gerüst ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');
  for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
-function knock(g){g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
+function knock(g){sfx('thud',g.x,g.z);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
- if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
- for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
+ if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;sfx('horn');finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
+ for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
   for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<.7){finish(false,o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
   if(done&&!seen&&g.lost>(EASY?.2:.6)||EASY&&!seen&&g.lost>2.5){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
- if(g.meter>.3){g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
+ if(g.meter>.3){if(!g.sus)sfx('sus',g.x,g.z,.9);g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
  if(g.state==='investigate'){if(stepPath(g,sp,dt)){g.state='look';g.timer=3;g.base=g.a}else turn(g,g.ta,7,dt);return}
  if(g.state==='look'){g.timer-=dt;g.moving=false;turn(g,g.base+Math.sin((4-g.timer)*2.2)*1.1,4,dt);if(g.timer<=0){g.state='patrol';g.wait=0;const w=D.post||D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
@@ -892,23 +893,23 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
    oben auf dem Turm ist sie in Deckung, nimmt den Gegenstand und kann von dort sogar die Schleuder benutzen. */
 const CL_UP=1.3,CL_DN=2;
 function startClimb(down){const C=CLIMB;ryn.cl={ph:down?'down':'up',t:0};ryn.x=C.fx;ryn.z=C.fz;ryn.y0=down?C.h:0;ryn.path=[];ryn.intent=null;ryn.run=false;
- ryn.a=ryn.ta=Math.atan2(C.d[0],C.d[1]);C.rope.visible=true;C.mark.visible=false;setAim(false);if(!down&&!S.climbHint){S.climbHint=true;toast('Am Seil bist du schutzlos – niemand darf jetzt herschauen.')}}
+ ryn.a=ryn.ta=Math.atan2(C.d[0],C.d[1]);C.rope.visible=true;C.mark.visible=false;setAim(false);if(!down)sfx('hook',C.x,C.z);if(!down&&!S.climbHint){S.climbHint=true;toast('Am Seil bist du schutzlos – niemand darf jetzt herschauen.')}}
 function upClimb(dt){const R=ryn,C=CLIMB,c=R.cl;R.path=[];R.intent=null;R.running=false;c.t+=dt;
  if(c.ph==='up'){R.y0=Math.min(C.h,c.t*CL_UP);R.hid=false;R.moving=true;
   if(R.y0>=C.h){c.ph='top';R.x=C.top.x;R.z=C.top.z;R.y0=C.h+.08;R.moving=false;R.a=R.ta=Math.atan2(-C.d[0],-C.d[1]);
-   if(!S.got){S.got=true;C.item.visible=false;setObj();toast(M.gotMsg)}}}
+   if(!S.got){S.got=true;sfx('chime',undefined,undefined,.8);C.item.visible=false;setObj();toast(M.gotMsg)}}}
  if(c.ph==='top'){R.hid=true;R.moving=false}
  if(c.ph==='down'){R.y0=Math.max(0,C.h-c.t*CL_DN);R.hid=false;R.moving=true;if(R.y0<=0){R.cl=null;R.y0=0;R.x=C.x;R.z=C.z;R.moving=false}}}
 function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
  if(it){
   if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else if(Math.hypot(g.x-R.x,g.z-R.z)>6){R.intent=null;R.path=[];toast('Die Wache ist dir davongelaufen.')}else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
-  else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
+  else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;sfx('douse',it.t.x,it.t.z);toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null
   else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
- if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
+ if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;sfx('creak',gate.i+.5,gate.j+.5);bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
- if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
+ if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
  stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid=tile(R.x|0,R.z|0)==='B';
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
@@ -922,12 +923,67 @@ function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
 /* Geschosse der Schleuder: Stein = Geräusch am Aufschlag (Wachen im Umkreis von 5 Feldern gehen nach oder schauen hin);
    Wasser-Tonkugel = zerplatzt an der Fackel und löscht sie (auch hohe Fackeln), daneben nur ein Platscher */
 function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,s.y0+(s.ey-s.y0)*t+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);
-  if(s.t>=1){s.done=true;scene.remove(s.m);if(s.k==='stone')noise(s.bx,s.bz,5.2);
-   else{ringFx(s.bx,s.bz,.9,.7,0x7fc4ff);if(s.tt&&s.tt.lit){s.tt.lit=false;S.doused++;toast('Treffer – die Fackel ist aus.')}else toast('Daneben – die Kugel ist am Boden zerplatzt.')}}}
+  if(s.t>=1){s.done=true;scene.remove(s.m);if(s.k==='stone'){noise(s.bx,s.bz,5.2);sfx('clack',s.bx,s.bz)}
+   else{ringFx(s.bx,s.bz,.9,.7,0x7fc4ff);sfx('splash',s.bx,s.bz);if(s.tt&&s.tt.lit){s.tt.lit=false;sfx('douse',s.tt.x,s.tt.z,.8);S.doused++;toast('Treffer – die Fackel ist aus.')}else toast('Daneben – die Kugel ist am Boden zerplatzt.')}}}
  S.proj=S.proj.filter(s=>!s.done)}
 
+/* ---------- Ton ---------- */
+/* Alle Geräusche entstehen direkt im Browser (Web Audio) – keine Tondateien. Der Browser erlaubt Ton erst nach dem ersten Tippen.
+   Ein Geräusch an einer Stelle der Karte wird mit der Entfernung zu Ryn leiser und links/rechts verteilt. Schalter: localStorage nk-snd. */
+let AC=null,MASTER=null,NOISE=null,SNDON=true;
+try{SNDON=localStorage.getItem('nk-snd')!=='off'}catch(_){}
+function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C()}catch(_){return}
+ MASTER=AC.createGain();MASTER.gain.value=SNDON?.9:0;const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;ambStart()}
+addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
+function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
+ document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
+function sOut(x,z,v){if(!AC||!SNDON||AC.state!=='running')return null;let g=v,pan=0;
+ if(x!==undefined){const d=Math.hypot(x-ryn.x,z-ryn.z);g*=Math.max(0,1-d/14);if(g<.01)return null;const[sx]=scr(x,0,z);pan=clamp(sx/(cv.clientWidth||innerWidth)*2-1,-1,1)*.7}
+ const gn=AC.createGain();gn.gain.value=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;gn.connect(p);p.connect(MASTER)}else gn.connect(MASTER);return gn}
+function nz(o,t,dur,type,f,q,a){const s=AC.createBufferSource();s.buffer=NOISE;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;const g=AC.createGain();
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(o);s.start(t,Math.random()*1.5);s.stop(t+dur+.05);return fl}
+function tone(o,t,dur,type,f0,f1,a,att){const s=AC.createOscillator();s.type=type;s.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)s.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+(att||.01));g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(g);g.connect(o);s.start(t);s.stop(t+dur+.05)}
+const SFX={
+ step(o,t,run,soft){if(soft){nz(o,t,run?.12:.09,'bandpass',2200,.7,run?.35:.16)}else{nz(o,t,run?.09:.06,'bandpass',run?900:700,1.4,run?.55:.2);nz(o,t,.035,'highpass',3200,.7,run?.16:.05)}},
+ gstep(o,t){nz(o,t,.08,'bandpass',420,1.2,.45);tone(o,t+.01,.07,'triangle',2600+Math.random()*400,0,.025)},
+ douse(o,t){const f=nz(o,t,.9,'highpass',2200,.7,.45);f.frequency.exponentialRampToValueAtTime(6500,t+.9);tone(o,t,.25,'sine',170,90,.12)},
+ splash(o,t){nz(o,t,.35,'bandpass',1100,.8,.7);nz(o,t+.03,.5,'highpass',4000,.6,.3);tone(o,t,.06,'square',500,250,.06)},
+ whoosh(o,t){const f=nz(o,t,.32,'bandpass',500,2,.4);f.frequency.exponentialRampToValueAtTime(2400,t+.3)},
+ clack(o,t){tone(o,t,.07,'square',1300,700,.14);nz(o,t,.06,'bandpass',2500,3,.5);tone(o,t+.12,.05,'square',1100,600,.07);nz(o,t+.12,.05,'bandpass',2200,3,.22)},
+ thud(o,t){tone(o,t,.28,'sine',120,42,.85);nz(o,t,.14,'lowpass',500,1,.6);nz(o,t+.18,.2,'lowpass',300,1,.35)},
+ sus(o,t){tone(o,t,.16,'triangle',330,0,.13,.03);tone(o,t+.17,.32,'triangle',440,500,.13,.03)},
+ alarm(o,t){for(let i=0;i<3;i++)tone(o,t+i*.14,.12,'sawtooth',900,860,.09);tone(o,t,.7,'sine',60,38,.55);nz(o,t,.28,'lowpass',320,1,.55)},
+ horn(o,t){tone(o,t,1.5,'sawtooth',147,141,.16,.18);tone(o,t,1.5,'sawtooth',220,213,.08,.18);tone(o,t,1.5,'sine',73,70,.3,.18)},
+ lose(o,t){tone(o,t,1.3,'triangle',220,104,.24);tone(o,t+.05,1.3,'sine',165,78,.2);nz(o,t,.45,'lowpass',220,1,.6)},
+ win(o,t){[392,494,587,784].forEach((f,i)=>tone(o,t+i*.13,1.5-i*.12,'triangle',f,0,.13,.02))},
+ chime(o,t){[880,1319,1760].forEach((f,i)=>tone(o,t+i*.09,1.1,'sine',f,0,.1))},
+ creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
+ hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
+ rope(o,t){nz(o,t,.2,'bandpass',800,5,.2)},
+ crackle(o,t){nz(o,t,.02+Math.random()*.035,'bandpass',1400+Math.random()*2600,2,.35+Math.random()*.25)},
+ cricket(o,t){const f=4200+Math.random()*700;for(let i=0;i<3;i++)tone(o,t+i*.07,.045,'sine',f,0,.035,.005)},
+ owl(o,t){tone(o,t,.4,'sine',390,345,.1,.07);tone(o,t+.55,.65,'sine',405,330,.1,.09)}};
+function sfx(k,x,z,v,a,b){if(!AC)return;const o=sOut(x,z,v==null?1:v);if(!o)return;try{SFX[k](o,AC.currentTime+.01,a,b)}catch(_){}}
+/* Nachtwind als Dauerton, darüber Zufallsgeräusche (Fackelknistern in der Nähe, im Wald/Dorf Grillen und ab und zu eine Eule) */
+function ambStart(){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;const g=AC.createGain();g.gain.value=.07;
+ const l=AC.createOscillator();l.frequency.value=.06;const lg=AC.createGain();lg.gain.value=170;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(MASTER);s.start();l.start()}
+const AMB={px:null,pz:0,acc:0,rope:0};
+function ambTick(dt){if(!AC||!SNDON||paused||AC.state!=='running')return;const R=ryn;
+ /* Ryns Schritte: Gras/Erde leise, Pflaster etwas lauter, Rennen deutlich lauter */
+ if(AMB.px!==null&&!R.cl){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
+ AMB.px=R.x;AMB.pz=R.z;
+ /* Wachen hört man kommen (leise Schritte mit Klirren der Ausrüstung) */
+ for(const g of guards){if(g.down||!g.moving||g.y0)continue;const d=Math.hypot(g.x-(g.spx??g.x),g.z-(g.spz??g.z));g.spx=g.x;g.spz=g.z;g.sacc=(g.sacc||0)+(d<1?d:0);
+  if(g.sacc>=(g.state==='alert'?.9:.75)){g.sacc=0;sfx('gstep',g.x,g.z,g.state==='alert'?.7:.45)}}
+ if(R.cl&&R.cl.ph!=='top'){AMB.rope-=dt;if(AMB.rope<=0){AMB.rope=.42;sfx('rope',R.x,R.z,.8)}}
+ for(const t of torches){if(!t.lit)continue;const d=Math.hypot(t.x-R.x,t.z-R.z);if(d<7&&Math.random()<dt*7)sfx('crackle',t.x,t.z,.5)}
+ if(FOREST){if(Math.random()<dt*.9)sfx('cricket',R.x+(Math.random()-.5)*14,R.z+(Math.random()-.5)*14,.6);if(Math.random()<dt*.025)sfx('owl',R.x+(Math.random()-.5)*16,R.z+(Math.random()-.5)*16,.8)}}
+
 /* ---------- end ---------- */
-function finish(win,reason){if(S.over)return;S.over=true;
+function finish(win,reason){if(S.over)return;S.over=true;sfx(win?'win':'lose');
  if(win){DONE[MI]=true;try{localStorage.setItem('nk-done',JSON.stringify(DONE))}catch(_){}}
  setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?M.win:reason;
   /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
@@ -965,7 +1021,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(Math.hypot(h.x-ryn.x,h.z-ryn.z)>7.5||h.x<0||h.z<0||h.x>=W||h.z>=H){toast('Zielen abgebrochen.');ryn.intent=null;const g2=ground(sx,sy);if(g2&&go(g2.x,g2.z,false))mark(g2.x,g2.z);return}
   if(k==='stone')S.stones--;else S.water--;
   const m=k==='stone'?mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z):mk(waterGeo,mat(0xb5653a),ryn.x,.5,ryn.z);
-  ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
+  ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);sfx('whoosh',undefined,undefined,.7);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
  if(ryn.cl){if(ryn.cl.ph==='top')startClimb(true);return}
  if(CLIMB&&!S.got){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
   if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
@@ -997,9 +1053,9 @@ function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
 function ammoBtn(k){if(!SLING||!S.sling||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
  if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
 $('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
-function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
+function openPause(){if(paused||S.over)return;paused=true;if(AC)AC.suspend();$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
 $('pause').addEventListener('click',openPause);
-$('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
+$('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false;if(AC)AC.resume()});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
 $('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
@@ -1023,6 +1079,7 @@ function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||
  $('menu').hidden=false}
 function closeMenu(){$('menu').hidden=true;if(menuFrom)$(menuFrom).hidden=false}
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
+document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>{audioInit();setSnd(!SNDON)}));setSnd(SNDON);
 $('menuX').addEventListener('click',closeMenu);
 $('next').addEventListener('click',()=>goMission(MI+1));
 /* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
@@ -1039,6 +1096,9 @@ let last=performance.now();
 function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  /* Spielfeldgröße geändert (Adressleiste, Drehen)? Dann neu einstellen. Verrutschte Seite zurückschieben. */
  if(cv.clientWidth!==RW||cv.clientHeight!==RH)resize();if(scrollX||scrollY)scrollTo(0,0);
+ /* Ton anhalten, solange ein Menü offen ist (Pause, Einleitung, Ende) */
+ if(AC){if(paused&&AC.state==='running')AC.suspend();else if(!paused&&AC.state==='suspended')AC.resume()}
+ if(!paused&&!S.over)ambTick(rdt);
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
@@ -1068,7 +1128,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
- get aim(){return aim},CLIMB,scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
+ get aim(){return aim},CLIMB,sfx,SFX,audioInit,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);

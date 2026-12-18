@@ -120,6 +120,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Abgenommen (18.12.2026):** Nach der Entschärfung im 3. oder 4. Versuch geschafft. Gescheitert ist der Besitzer vorher daran, zu früh heranzuschleichen – die Wache drehte sich genau dann zu ihm (Rhythmus wirkt wie gewollt). Diesen Stand als Maßstab für Mission 4 nehmen: etwas schwerer als Mission 1–3 (je 2–3 Versuche).
 - Bildtafel `img/turm.jpg` (Higgsfield-Job 39601fbc…), auch Vorschau nach Mission 3. Klettern nutzt vorerst die Schleich-Animation; eine echte Kletter-Animation (Meshy, Kategorie Climbing, 8 Credits) wäre ein möglicher nächster Schritt.
 
+## Ton (18.12.2026)
+- Alle Geräusche werden im Browser erzeugt (Web Audio, keine Dateien, kostet nichts): Abschnitt „Ton“ in `index.html` (`SFX`, `sfx(name,x,z,lautstärke)`). Mit Ort: leiser mit Abstand zu Ryn, links/rechts verteilt. Ton startet erst nach dem ersten Tippen (Browserregel).
+- Geräusche: Ryns Schritte (Gras leise, Pflaster lauter, Rennen laut), Schritte der Wachen mit Klirren (man hört sie kommen), „Hm?“ bei Verdacht, Alarm, Horn, Fackel zischt aus, Schleuder-Wusch, Stein klackert, Tonkugel platscht, dumpfer Schlag beim Ausschalten, Truhe/Käfigtür knarren, Glöckchen beim Fund, Enterhaken, Seil, Sieg/Niederlage. Dauerton Nachtwind, Fackelknistern in der Nähe, im Wald/Dorf Grillen und manchmal eine Eule.
+- Schalter „Ton: an/aus“ auf der Startkarte und im Pausemenü (localStorage `nk-snd`). Im Menü/Pause ist der Ton angehalten.
+- Musik: Higgsfield hat Musikmodelle (ElevenLabs Music v2/v2.5, instrumental möglich). Angebot 90 s mittelalterliche Nachtmusik ≈ 13 Credits – Besitzer fragen, bevor es erzeugt wird; Nutzungsrechte für ein verkauftes Spiel in den Higgsfield-Bedingungen prüfen.
+
 ## Kampagne und Geschichte (vom Besitzer übernommen am 17.12.2026)
 Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg geschmiedet hat. Der Vogt hat ihn eingesperrt, weil Bram dessen Geheimnisse kennt. Ryn befreit ihn, weil sie dieses Wissen braucht – ihr eigentlicher Grund zeigt sich nach und nach. Je Mission eine neue Spielidee; Schwierigkeit langsam steigern.
 1. **Der Burghof** (fertig): Bram befreien. Ohne Schleuder.
@@ -144,6 +150,7 @@ Grundgeschichte: Bram ist der Schmied, der Schlösser und Schlüssel der Burg ge
   - Fortschritt am Schloss bleibt beim Unterbrechen erhalten (kein Zeitdruck, nur Rhythmus: Knacken in den Lücken der Ritter-Runde).
   - Ritter fair machen: Rüstung klirrt (Geräuschring, man hört ihn kommen), geht langsamer, Visier = schmalerer Sichtkegel; vor dem ersten Versuch ein Hinweis, dass Knüppeln bei ihm nicht geht (z. B. Schild-Symbol über dem Kopf).
   - Ablenkung per Stein funktioniert beim Ritter weiter.
+- **Entscheidung des Besitzers (18.12.2026): Bewusstlose Wachen wachen erst ab Akt 2 (Mission 6) wieder auf** und schlagen dann Alarm. In der Einleitung von Mission 6 erklären. Anlass: In Mission 4 war es leicht, sobald alle Wachen schliefen (außer der unerreichbaren Gerüstwache).
 - **Mission 5 = Einbruch ins Innere der Burg (vom Besitzer gewünscht, 17.12.2026, „Ich liebe Einbruchsfilme“):** Gänge, Säle, Kammern, Wandfackeln, Teppich (leise) vs. Stein (laut), verschlossene Türen (Schreibstube/Archiv des Vogts), Ritter auf Runde. Innenwände zwischen Ryn und Kamera durchsichtig (wie Bäume/Häuser).
 - **Schloss-Minispiel (Idee des Besitzers, 17.12.2026):** Beim Knacken öffnet sich ein Minispiel über dem Bildschirm – man sieht die Umgebung nicht, während der Ritter näher kommt. Vorbild war ein bekanntes Zauberer-Spiel; **nicht dessen Minispiel nachbauen**, eigene Umsetzung. Vorschlag Claude (noch nicht abgestimmt):
   - Brams Schloss mit 3–5 Stiften; jeder Stift wippt auf und ab, Tippen genau dann, wenn er an der goldenen Linie steht → Stift rastet ein. Daneben getippt: Stift fällt zurück und es klackt leise (kleines Geräusch). Schwerere Schlösser = mehr Stifte, schnelleres Wippen.
