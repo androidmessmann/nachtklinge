@@ -652,10 +652,15 @@ function curtain(i,j){const D=[[0,1],[1,0],[0,-1],[-1,0]].find(([a,b])=>walk(i+a
 /* Bücherregal an der Rückwand des Feldes */
 function shelf(i,j){const z=j+.3;BR.push([i+.5,.65,z,.96,1.3,.5,col(0x4a3220,1)]);
  for(let r=0;r<3;r++)for(let k=0;k<6;k++){const h=.22+rnd(i,j,r*7+k)*.09;BR.push([i+.12+k*.152,.14+r*.4+h/2,z+.2,.12,h,.12,new T3.Color().setHSL(rnd(i,j,r*9+k+50),.45,.3)])}}
-function table(i,j){const x=i+.5,z=j+.5;BR.push([x,.74,z,1.002,.08,1.002,col(0x5a3d22,1)]);BR.push([x,.37,z,.16,.7,.16,col(0x4a3220,1)])}
+/* Holz mit Maserung für Tische und Schreibtisch: eine gemeinsame Textur, Farbton je Möbel */
+let WOODT=null;const WOODM={};
+function woodMat(c){if(!WOODT)WOODT=woodTex();return WOODM[c]||(WOODM[c]=new T3.MeshStandardMaterial({map:WOODT,color:c,roughness:.8,metalness:0}))}
+function table(i,j){const x=i+.5,z=j+.5,t=(a,b)=>tile(i+a,j+b)==='t';mk(new T3.BoxGeometry(1.002,.08,1.002),woodMat(0xa08060),x,.74,z);
+ BR.push([x,.67,z,t(-1,0)?1:.9,.06,t(0,-1)?1:.9,col(0x4a3220,1)]);
+ for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])if(!t(a,0)&&!t(0,b))mk(new T3.BoxGeometry(.1,.66,.1),woodMat(0x7a5c40),x+a*.4,.37,z+b*.4)}
 /* Schreibtisch des Vogts (h, zwei Felder): darauf die Notizen mit Lichtschein */
 let DESK=null;
-function desk(i,j){const x=i+.5,z=j+.5;BR.push([x,.78,z,1.002,.08,.9,col(0x3e2614,1)]);BR.push([x,.4,z,.86,.72,.7,col(0x4a2c18,1)]);
+function desk(i,j){const x=i+.5,z=j+.5;mk(new T3.BoxGeometry(1.002,.08,.9),woodMat(0x6a4a34),x,.78,z);mk(new T3.BoxGeometry(.86,.72,.7),woodMat(0x5a3c28),x,.4,z);
  if(tile(i-1,j)==='h')return;const g=new T3.Group();g.position.set(i+1,.83,z);scene.add(g);
  const it=new T3.Group();g.add(it);mk(new T3.BoxGeometry(.42,.02,.3),mat(0xe8dcb8),0,0,0,it).rotation.y=.2;mk(new T3.CylinderGeometry(.03,.03,.36,6),mat(0xd8c89a),.05,.04,-.1,it).rotation.z=Math.PI/2;
  mk(new T3.CylinderGeometry(.04,.05,.12,8),mat(0x1a1a22),-.6,.06,.1,g);mk(new T3.CylinderGeometry(.03,.03,.18,6),mat(0xefe6d2),.62,.09,.12,g);
@@ -717,7 +722,20 @@ function crateGeo(){if(CRATE)return CRATE;const parts=[[],[]],M4=T3.Matrix4,add=
  /* drei Holzvarianten (Maserung und Rahmenton), damit nicht jede Kiste gleich aussieht */
  return CRATE={geo:out,mats:[0x6a4222,0x5a3a1e,0x74502c].map(fc=>[new T3.MeshStandardMaterial({map:woodTex(),roughness:.85,metalness:0}),new T3.MeshStandardMaterial({color:fc,roughness:.8,metalness:0,flatShading:true})])}}
 function crate(x,z,s,ry){const C=crateGeo(),b=new T3.Mesh(C.geo,C.mats[(Math.abs(Math.round(x*7+z*13)))%3]);b.position.set(x,.1+s/2,z);b.scale.setScalar(s);b.rotation.y=ry;b.castShadow=b.receiveShadow=true;scene.add(b);return b}
-function barrel(x,z){mk(new T3.CylinderGeometry(.29,.26,.74,10),mat(0x8d5a2c),x,.47,z);for(const y of[.3,.64])mk(new T3.TorusGeometry(.285,.022,4,14),mat(0x50555f,IRON),x,y,z).rotation.x=Math.PI/2}
+/* Holzfass: gewölbte Form (gedrehtes Profil), Dauben mit Maserung, drei Eisenreifen, Deckel aus Brettern mit Rand */
+let BARREL=null;
+function barrelParts(){if(BARREL)return BARREL;const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),n=14,w=512/n;
+ for(let k=0;k<n;k++){const x=k*w,l=R(.85,1.12);g.fillStyle=`rgb(${150*l|0},${98*l|0},${52*l|0})`;g.fillRect(x,0,w,256);
+  for(let m=0;m<6;m++){const xx=x+R(2,w-2),a=R(.5,1.5),ph=R(0,6);g.strokeStyle=`rgba(70,40,15,${R(.2,.45)})`;g.lineWidth=R(.6,1.4);g.beginPath();for(let y=0;y<=256;y+=8){const v=xx+Math.sin(y*.04+ph)*a;y?g.lineTo(v,y):g.moveTo(v,y)}g.stroke()}
+  const sh=g.createLinearGradient(x,0,x+w,0);sh.addColorStop(0,'rgba(255,225,180,.18)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(25,12,3,.35)');g.fillStyle=sh;g.fillRect(x,0,w,256);g.fillStyle='#24140a';g.fillRect(x,0,2,256)}
+ const tx=new T3.CanvasTexture(c),pr=[[.25,0],[.272,.12],[.292,.25],[.3,.37],[.292,.49],[.272,.62],[.25,.74]].map(([r,y])=>new T3.Vector2(r,y));
+ const lid=document.createElement('canvas');lid.width=lid.height=128;const h=lid.getContext('2d');h.fillStyle='#7a5230';h.fillRect(0,0,128,128);
+ for(let k=0;k<5;k++){h.fillStyle=`rgb(${120+R(-15,15)|0},${80+R(-10,10)|0},${44+R(-8,8)|0})`;h.fillRect(k*25.6,0,25,128);h.fillStyle='#2a170b';h.fillRect(k*25.6,0,2,128)}
+ return BARREL={body:new T3.LatheGeometry(pr,14),bodyM:new T3.MeshStandardMaterial({map:tx,roughness:.8,metalness:0}),lidG:new T3.CircleGeometry(.245,14),lidM:new T3.MeshStandardMaterial({map:new T3.CanvasTexture(lid),roughness:.85,metalness:0}),
+  rim:new T3.TorusGeometry(.25,.018,4,16),hoop:[.06,.2,.54,.68].map(y=>[y,new T3.TorusGeometry([.27,.29,.29,.27][[.06,.2,.54,.68].indexOf(y)]+.006,.018,4,16)]),iron:mat(0x3a3c44,IRON)}}
+function barrel(x,z){const B=barrelParts(),g=new T3.Group();g.position.set(x,.1,z);g.rotation.y=rnd(x*3|0,z*3|0)*6;scene.add(g);
+ mk(B.body,B.bodyM,0,0,0,g);const l=mk(B.lidG,B.lidM,0,.725,0,g);l.rotation.x=-Math.PI/2;mk(B.rim,mat(0x5a3a1e),0,.735,0,g).rotation.x=Math.PI/2;
+ for(const[y,geo]of B.hoop)mk(geo,B.iron,0,y,0,g).rotation.x=Math.PI/2;return g}
 /* Brunnen: einfache Ersatzform, bis das 3D-Modell (models/brunnen.glb) geladen ist – siehe WELLS weiter unten */
 const WELLS=[];
 function well(x,z){const g=new T3.Group();g.position.set(x,0,z);scene.add(g);WELLS.push(g);
