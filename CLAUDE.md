@@ -169,6 +169,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Lagerfeuer** (`campfire`, Wunsch des Besitzers): Ring aus flachen dunklen Steinen, Asche mit Glut, fünf Holzscheite als Zelt mit glühenden Enden, Flammen wie bei den Fackeln (`thInit`/`TH`), nur größer und mit mehreren Zungen; `f1`/`f2` sind Gruppen fürs Flackern. Spielwerte unverändert.
 - **Dorfhäuser** (Mission 3 und 4): Dachziegel-Textur (`roofTex`, Reihen versetzter Biberschwanz-Ziegel, etwas Moos; UV je Haus nach Dachgröße), Haustür mit Brettern, Eisenbändern und Ring (`houseDoorTex`).
 
+## Hauptmenü und Abspann Akt 1 (18.12.2026, Wunsch des Besitzers)
+- **Hauptmenü** (`#titlem`): erscheint bei Aufruf **ohne `?m=`** (also über den normalen Link). Titelbild `img/titel.jpg` (Higgsfield nano_banana_3, Job ada1bef1…, Ryn auf der Zinne über dem Burghof; 1600 px, Ausschnitt 24 % von links, damit Ryn im Hochformat zu sehen ist). Knöpfe: Spiel beginnen/Weiterspielen (→ erste noch nicht geschaffte Mission), Missionen, Ton/Musik, Schwierigkeit, „Ende von Akt 1“ (erst wenn geschafft), Mitwirkende. „Hauptmenü“-Knopf auch in Pause- und Endkarte (`data-home`).
+- **Akt-Ende:** Mission mit `actEnd:1` (Mission 5) → auf der Siegkarte „Ende von Akt 1“ → Tafel `#actm` mit `img/akt1.jpg` (Job f4e042df…, Ryn und Bram über dem Grundriss in der Schmiede), Geschichte (zwei Schlösser an der Schatzkammer, Schlüssel des Vogts, Burgfest in drei Tagen, Andeutung zum Diadem) und Ausblick „Akt 2 · Der Coup – kommt bald“.
+- **Abspann** (`#roll`, `CREDITS`, `openRoll`): Namen laufen 46 s nach oben, „Schneller“ = 4-fach, am Ende „Danke fürs Spielen!“. Name des Besitzers steht in `CREDIT_NAME` (vorerst der GitHub-Name „androidmessmann“ – **Besitzer fragen**, ob ein anderer Name / Testspieler genannt werden sollen; Namen Dritter nur mit Zustimmung).
+- Kosten: 2 Bilder à 0,75 Credits.
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 

@@ -69,6 +69,32 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card .mis.cur{background:var(--brown);color:var(--parch)}
 .card button:disabled{opacity:.45;cursor:default}
 .mis small{font-weight:500;opacity:.8}
+/* Hauptmenü: Titelbild über den ganzen Schirm, dunkle Tafel unten */
+#titlem{background:#0b1226 url(img/titel.jpg) 24% center/cover no-repeat;align-items:end;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+#titlem::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,8,20,.15),rgba(5,8,20,0) 30%,rgba(5,8,20,.85) 75%)}
+.tlogo{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 7vh);text-align:center;font:700 clamp(40px,12vw,76px)/1 Cinzel,serif;color:#f3dc9a;letter-spacing:.04em;text-shadow:0 2px 0 #3a2410,0 0 28px rgba(255,190,90,.55),0 6px 24px #000;margin:0}
+.tlogo small{display:block;font:500 clamp(14px,4vw,20px)/1.4 "Alegreya Sans",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#cbb8ff;text-shadow:0 2px 8px #000;margin-top:8px}
+.card.dark{position:relative;background:rgba(10,12,24,.82);color:var(--ink);border-color:rgba(243,220,154,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card.dark button{background:#f3dc9a;color:#22180c;border-color:#f3dc9a}
+.card.dark button.alt,.card.dark .diff button{background:transparent;color:var(--ink);border-color:rgba(239,230,210,.3)}
+.card.dark .diff button.on{background:var(--ink);color:#16120c}
+.card.dark .small{opacity:.7}
+#tcontd{display:block;text-align:center;font-size:14px;opacity:.8;margin-top:4px}
+.trow{display:flex;gap:6px}.card .trow button{flex:1;width:auto}
+/* Abspann: Namen laufen langsam nach oben */
+#roll{position:fixed;inset:0;z-index:7;background:radial-gradient(ellipse at 50% 120%,#2a1a3a,#060812 70%);overflow:hidden;text-align:center;color:var(--ink)}
+#rollin{position:absolute;left:0;right:0;top:100%;padding:0 20px;animation:roll 46s linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+#rollin h2{font:700 clamp(30px,9vw,52px)/1.1 Cinzel,serif;color:#f3dc9a;margin:0 0 6px;text-shadow:0 0 20px rgba(255,190,90,.4)}
+#rollin h3{font:700 13px/1.4 "Alegreya Sans",sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#cbb8ff;margin:40px 0 6px}
+#rollin p{margin:0 0 4px;font-size:18px}#rollin p small{display:block;font-size:14px;opacity:.7}
+#rollend{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:20px}
+#rollend h2{font:700 clamp(28px,8vw,46px)/1.1 Cinzel,serif;color:#f3dc9a;margin:0 0 10px}
+#rollend button{width:min(80vw,320px);font-weight:700}
+#rollend button.main{background:#f3dc9a;color:#22180c;border-color:#f3dc9a}
+#rollx{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);padding:0 14px;opacity:.75}
+.teaser{border:1px solid #c9b78f;border-radius:6px;padding:10px 12px;background:rgba(42,33,22,.06)}
+.teaser b{font:700 18px Cinzel,serif;color:#8a2a22;display:block}
 </style>
 </head>
 <body>
@@ -125,10 +151,37 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="card"><h1>Nachtklinge</h1><p class="sub">Die Missionen</p><div id="mlist"></div><button id="menuX" class="alt">Zurück</button></div>
 </div>
 <div class="modal" id="pausem" hidden>
-  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><div class="diff snd"><button class="alt" data-snd>Ton: an</button><button class="alt" data-mus>Musik: an</button></div><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><div class="diff snd"><button class="alt" data-snd>Ton: an</button><button class="alt" data-mus>Musik: an</button></div><button class="alt" data-menu>Alle Missionen</button><button class="alt" data-home>Hauptmenü</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
-  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><img id="eimg" class="tafel mid" alt="" hidden><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><img id="eimg" class="tafel mid" alt="" hidden><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><button class="alt" data-home>Hauptmenü</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+</div>
+
+<div class="modal" id="titlem" hidden>
+  <h1 class="tlogo">Nachtklinge<small>Akt 1 · Die Flucht</small></h1>
+  <div class="card dark">
+    <button id="tcont">Spiel beginnen</button><span id="tcontd"></span>
+    <button class="alt" data-menu>Missionen</button>
+    <div class="diff snd"><button class="alt" data-snd>Ton: an</button><button class="alt" data-mus>Musik: an</button></div>
+    <div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p>
+    <div class="trow"><button class="alt" id="tact" hidden>Ende von Akt 1</button><button class="alt" id="tcred">Mitwirkende</button></div>
+  </div>
+</div>
+<div class="modal" id="actm" hidden>
+  <div class="card">
+    <img class="tafel" src="img/akt1.jpg" alt="Ryn und Bram über dem Grundriss der Burg">
+    <h1>Ende von Akt 1</h1><p class="sub">Die Flucht</p>
+    <p class="story">In Brams Werkstatt breiten die beiden den Grundriss aus. Die Notizen des Vogts verraten den Rest: Die Schatzkammer hat zwei Schlösser. Das eine hat Bram selbst geschmiedet. Das andere öffnet nur der Schlüssel, den der Vogt Tag und Nacht am Gürtel trägt.</p>
+    <p class="story">Ryn legt den Finger auf die Schatzkammer. „Dort liegt das Sternendiadem. Es gehörte einmal jemandem, den ich kannte.“ Mehr sagt sie nicht.</p>
+    <p class="story">Bram streicht über das Pergament. „In drei Tagen gibt der Vogt sein Burgfest. Alle Tore offen, Hunderte Gäste … und der Vogt mitten unter ihnen.“</p>
+    <p class="teaser"><b>Akt 2 · Der Coup</b>Ein Wachsabdruck vom Schlüssel des Vogts, ein Dienstplan, ein vergessener Kanal unter der Burg – Teil für Teil für den großen Einbruch. Kommt bald.</p>
+    <button id="actroll">Abspann</button><button class="alt" data-home>Hauptmenü</button>
+  </div>
+</div>
+<div id="roll" hidden>
+  <div id="rollin"></div>
+  <div id="rollend" hidden><h2>Danke fürs Spielen!</h2><button class="main" data-home>Hauptmenü</button><button class="alt" id="rollagain">Abspann nochmal</button></div>
+  <button id="rollx" class="alt">Schneller</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -380,6 +433,7 @@ const MISSIONS=[
   /* Wachstube: Posten am Tisch – Dienstbotentür 4 s, Hallentür 3 s, Süden 3 s */
   {post:[22.5,11.5],a:Math.PI,amp:.15,seq:[[Math.PI,4],[-1.4,3],[0,3]]}],
  /* Wandfackeln im Gang (nur mit Wasserkugel zu löschen) */
+ actEnd:1,
  decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
 {name:'Das Burgfest',soon:true,text:'Unter den Gästen des Vogts: ein Wachsabdruck von seinem Schlüssel.'}
 ];
@@ -1518,6 +1572,7 @@ function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;
   /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
   const nx=MISSIONS[MI];$('eout').hidden=!(win&&M.outro);$('eout').textContent=M.outro||'';$('eimg').hidden=!(win&&M.outImg);
   $('next').hidden=!(win&&nx);if(nx){$('next').disabled=!!nx.soon;$('next').textContent='Weiter: '+nx.name+(nx.soon?' (kommt bald)':'')}
+  if(win&&M.actEnd){$('next').hidden=false;$('next').disabled=false;$('next').textContent='Ende von Akt '+M.actEnd}
   const st=!win?['','Jeder Versuch zeigt dir mehr von den Laufwegen. Nimm dir Zeit und beobachte.']
    :S.spotted===0&&S.kos===0?['Dein Weg: Geist','Niemand hat dich gesehen, niemand wurde angerührt. Als wärst du nie da gewesen.']
    :S.spotted===0?['Dein Weg: Schattenjägerin','Ungesehen, aber nicht ohne Spuren – wer im Weg stand, schläft jetzt.']
@@ -1611,7 +1666,7 @@ document.querySelectorAll('.knight').forEach(e=>e.hidden=!GUARDS.some(d=>d.knigh
 document.querySelectorAll('.rug').forEach(e=>e.hidden=!MAP.some(r=>r.includes('~')));
 /* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
 let menuFrom=null;
-function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
+function openMenu(){menuFrom=['titlem','brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
  $('mlist').innerHTML='';MISSIONS.forEach((m,k)=>{const n=k+1,b=document.createElement('button');b.className='mis'+(n===MI?' cur':'');
   const st=m.soon?'kommt bald':!unlocked(n)?'gesperrt':DONE[n]?'geschafft ✓':n===MI?'gerade gewählt':'bereit';
   b.innerHTML='<span></span><small></small>';b.firstChild.textContent=n+' · '+m.name;b.lastChild.textContent=st;b.disabled=!playable(n);
@@ -1622,7 +1677,7 @@ document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',o
 document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>{audioInit();setSnd(!SNDON)}));setSnd(SNDON);
 document.querySelectorAll('[data-mus]').forEach(b=>{b.hidden=!MUSIC;b.addEventListener('click',()=>{audioInit();setMus(!MUSON)})});setMus(MUSON);
 $('menuX').addEventListener('click',closeMenu);
-$('next').addEventListener('click',()=>goMission(MI+1));
+$('next').addEventListener('click',()=>{if(M.actEnd&&DONE[MI]){$('endm').hidden=true;openAct()}else goMission(MI+1)});
 /* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
 function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')}catch(_){}
  document.querySelectorAll('.diff:not(.snd) button').forEach(b=>b.classList.toggle('on',(b.dataset.d==='easy')===e));
@@ -1680,7 +1735,38 @@ if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
-reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
+/* ---------- Hauptmenü und Abspann ----------
+   Ohne ?m= in der Adresse (frischer Aufruf) erscheint das Hauptmenü. „Weiterspielen“ führt zur ersten noch nicht geschafften Mission. */
+const CREDIT_NAME='androidmessmann';
+const CREDITS=[['h2','Nachtklinge'],['p','Akt 1 · Die Flucht'],
+ ['h3','Idee, Geschichte & Spieldesign'],['p',CREDIT_NAME],
+ ['h3','Programmierung & Umsetzung'],['p','Claude<small>Anthropic</small>'],
+ ['h3','Figuren, Bildtafeln & Texturen'],['p','erstellt mit Higgsfield<small>Figuren über Meshy · Bilder über Seedream und Nano Banana</small>'],
+ ['h3','Musik'],['p','„Medieval: Exploration“<small>RandomMind · OpenGameArt.org · CC0</small>'],
+ ['h3','Geräusche'],['p','direkt im Browser erzeugt'],
+ ['h3','Schriften'],['p','Cinzel & Alegreya Sans<small>SIL Open Font License</small>'],
+ ['h3','3D-Technik'],['p','three.js<small>MIT-Lizenz</small>'],
+ ['h3','Mit Dank an'],['p','alle, die Ryn durch die Nacht begleitet haben'],
+ ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>kommt bald</small>']];
+function openRoll(){const r=$('rollin');r.innerHTML='';for(const[t,h]of CREDITS){const e=document.createElement(t);e.innerHTML=h;r.appendChild(e)}
+ $('rollx').hidden=false;$('rollend').hidden=true;r.style.animation='none';void r.offsetWidth;r.style.animation='';$('roll').hidden=false}
+$('rollin').addEventListener('animationend',()=>{$('rollend').hidden=false;$('rollx').hidden=true});
+$('rollx').addEventListener('click',()=>{for(const a of $('rollin').getAnimations())a.playbackRate=4;$('rollx').hidden=true});
+$('rollagain').addEventListener('click',openRoll);
+function openAct(){$('actm').hidden=false;$('actm').scrollTop=0}
+$('actroll').addEventListener('click',()=>{$('actm').hidden=true;openRoll()});
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{location.href=location.pathname+location.hash}));
+$('tcred').addEventListener('click',openRoll);
+$('tact').addEventListener('click',()=>{$('titlem').hidden=true;openAct()});
+const inAct=MISSIONS.filter(m=>!m.soon).length,firstOpen=MISSIONS.findIndex((m,k)=>!m.soon&&!DONE[k+1])+1;
+{const done=Object.keys(DONE).filter(k=>DONE[k]).length,b=$('tcont'),d=$('tcontd');
+ if(!firstOpen){b.textContent='Akt 1 geschafft ✓';d.textContent='Akt 2 kommt bald – bis dahin: jede Mission nochmal, mit anderem Weg?'}
+ else{const m=MISSIONS[firstOpen-1];b.textContent=done?'Weiterspielen':'Spiel beginnen';d.textContent='Mission '+firstOpen+' · '+m.name}
+ $('tact').hidden=!MISSIONS.some((m,k)=>m.actEnd&&DONE[k+1]);
+ b.addEventListener('click',()=>{audioInit();if(!firstOpen){openMenu();return}if(firstOpen===MI){$('titlem').hidden=true;$('brief').hidden=false;document.title='Nachtklinge – '+M.name}else goMission(firstOpen)})}
+const TITLE=!new URLSearchParams(location.search).get('m');
+if(TITLE)document.title='Nachtklinge';
+reset();$('load').remove();$(TITLE?'titlem':'brief').hidden=false;requestAnimationFrame(frame);
 }
 }
 </script>
