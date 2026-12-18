@@ -26,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px;border:1px solid rgba(239,230,210,.22);background:rgba(9,12,24,.84);display:inline-grid;place-items:center}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
-#doorb{padding:0 16px;margin:0 8px 14px auto;font-weight:700;flex:none;border-color:rgba(203,184,255,.6)}
+#doorb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
 #stone,#water{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
 #stone span,#water span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
@@ -81,9 +81,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button id="pause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
   </div>
 </div>
+<button id="doorb" hidden>Tür schließen</button>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
-  <button id="doorb" hidden>Tür schließen</button>
   <div id="ammo" hidden>
   <button id="stone" aria-label="Stein schleudern"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
   <button id="water" aria-label="Wasser-Tonkugel schleudern"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#b5653a" stroke="#4a2a18" stroke-width="2"/><path d="M15 9c3 4 4.5 6 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8z" fill="#7fc4ff"/></svg><span id="wc">3</span><small>Wasser</small></button>
@@ -1010,6 +1010,7 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;sfx('douse',it.t.x,it.t.z);toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null
+  else if(it.k==='shut'){if(!R.path.length){R.intent=null;if(it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25)setDoor(it.d,false)}}
   else if(it.k==='pick'){if(!R.path.length){R.intent=null;if(!it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25){R.ta=Math.atan2(it.d.i+.5-R.x,it.d.j+.5-R.z);if(it.d.unl)setDoor(it.d,true);else if(it.d.bar)unbar(it.d);else openLock(it.d)}}}
   else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;sfx('creak',gate.i+.5,gate.j+.5);bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
@@ -1119,7 +1120,8 @@ function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!S
 
 /* Türen: geknackt (unl) lassen sie sich ohne Dietrich öffnen und schließen. Eine offene Tür fällt Wachen auf –
    sie gehen nachsehen. Wer drinnen ist, schließt sie also besser hinter sich (Knopf „Tür schließen“). */
-function setDoor(D,open){if(!open&&(Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6||guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8)))return;
+function setDoor(D,open){if(!open&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6){toast('Du stehst in der Tür – geh einen Schritt zur Seite.');return}
+ if(!open&&guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8))return;
  D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6)}
 /* von innen verriegelte Tür: von drinnen Riegel zurückschieben (Fluchtweg), von draußen nichts zu machen */
 const inside=D=>D.bar&&(ryn.x-D.i-.5)*D.bar[0]+(ryn.z-D.j-.5)*D.bar[1]>.3;
@@ -1211,6 +1213,10 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  /* verschlossene Tür antippen: zur nächstgelegenen Seite davor gehen und das Schloss knacken */
+ /* offene, geknackte Tür antippen: auf Ryns Seite davor stellen und schließen */
+ for(const k in DOORS){const D=DOORS[k];if(!D.open||!D.unl)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);
+  if(Math.hypot(px-sx,py-sy)<.6*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.55){const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
+   if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'shut',d:D};mark(ap.x,ap.z);if(!ap.p.length)setDoor(D,false)}return}}
  for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);/* auch geknackte, geschlossene Türen: hingehen und öffnen */
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
