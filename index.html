@@ -26,6 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px;border:1px solid rgba(239,230,210,.22);background:rgba(9,12,24,.84);display:inline-grid;place-items:center}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
+#doorb{padding:0 16px;margin:0 8px 14px auto;font-weight:700;flex:none;border-color:rgba(203,184,255,.6)}
 #stone,#water{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
 #stone span,#water span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
@@ -36,7 +37,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #lock{position:fixed;inset:0;z-index:4;background:rgba(6,8,16,.94);display:grid;place-items:center;touch-action:none;transition:box-shadow .15s}
 .lk{width:min(92vw,420px);text-align:center}.lk h2{margin:0;font:700 22px Georgia,serif;letter-spacing:.04em}.lk p{margin:6px 0;opacity:.85}
 #pins{display:flex;gap:20px;justify-content:center;height:230px;margin:18px 0 10px}
-.pin{position:relative;width:56px;background:#161a28;border:2px solid #3e4458;border-radius:12px;overflow:hidden}
+.pin{position:relative;width:52px;background:#161a28;border:2px solid #3e4458;border-radius:12px;overflow:hidden}
 .pin b{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#e6b43a;box-shadow:0 0 10px #e6b43a}
 .pin i{position:absolute;left:9px;right:9px;height:36px;margin-top:-18px;border-radius:7px;background:linear-gradient(#e2e6ee,#8d94a1)}
 .pin.set i{background:linear-gradient(#ffe39a,#c9a43a);box-shadow:0 0 14px #e6b43a}.pin.act{border-color:#cbb8ff;box-shadow:0 0 12px rgba(203,184,255,.5)}
@@ -82,6 +83,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
+  <button id="doorb" hidden>Tür schließen</button>
   <div id="ammo" hidden>
   <button id="stone" aria-label="Stein schleudern"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
   <button id="water" aria-label="Wasser-Tonkugel schleudern"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#b5653a" stroke="#4a2a18" stroke-width="2"/><path d="M15 9c3 4 4.5 6 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8z" fill="#7fc4ff"/></svg><span id="wc">3</span><small>Wasser</small></button>
@@ -102,7 +104,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
       <dt class="cage">Käfig antippen</dt><dd class="cage">hinlaufen und die Tür öffnen</dd>
       <dt class="climb">Kletterstelle antippen</dt><dd class="climb">Haken werfen und hochklettern – am Seil bist du schutzlos</dd>
-      <dt class="pick">Tür antippen</dt><dd class="pick">Schloss mit dem Dietrich knacken – dabei siehst du nichts von der Umgebung</dd>
+      <dt class="pick">Tür antippen</dt><dd class="pick">Schloss mit dem Dietrich knacken – dabei siehst du nichts von der Umgebung. Offene Türen fallen den Wachen auf: Knopf „Tür schließen“</dd>
       <dt class="knight">Ritter (Schild)</dt><dd class="knight">nicht auszuschalten – wer es versucht, wird gepackt; man hört ihn klirren</dd>
       <dt class="rug">Teppich · Vorhang</dt><dd class="rug">auf Teppich lautlos rennen · hinter Vorhängen versteckt</dd>
       <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
@@ -339,39 +341,46 @@ const MISSIONS=[
  /* Wandfackeln an der Turmwand über der Kletterstelle */
  decor(){wallTorch(15.45,5,2.4,[0,1]);wallTorch(17.55,5,3.8,[0,1])}},
 {name:'Zurück in die Burg',img:'img/burg_innen.jpg',
- story:'Die Schreibstube des Vogts liegt gleich neben der Schatzkammer. Bram drückt Ryn seinen alten Dietrich in die Hand: „Das Schloss an der Tür ist von mir. Drei Stifte. Ruhige Hand – und hör auf die Schritte.“',
- text:'Schleich dich durch die Küchentür in die Burg, knack das Schloss der Schreibstube im Nordosten und hol die Notizen vom Schreibtisch des Vogts. Im Gang geht ein Ritter auf und ab: Gegen seine Rüstung hilft kein Knüppel – aber man hört ihn kommen. Die Wandfackel neben der Tür würde dich beim Knacken verraten. Auf Teppich kannst du lautlos rennen, hinter Vorhängen dich verstecken.',
+ story:'Die Schreibstube des Vogts liegt gleich neben der Schatzkammer. Bram drückt Ryn seinen alten Dietrich in die Hand: „Die Schlösser dort sind von mir. Ruhige Hand – und hör auf die Schritte.“',
+ text:'Schleich dich durch die Küchentür in die Burg und hol die Notizen vom Schreibtisch des Vogts. In die Schreibstube führen zwei Türen: die Haupttür vom Gang, wo ein Ritter auf und ab geht, und die Dienstbotentür aus der Wachstube – ihr Schloss hat einen Stift mehr. Gegen die Rüstung des Ritters hilft kein Knüppel, aber man hört ihn kommen. Eine offene Tür fällt den Wachen auf: Schließ sie hinter dir. Auf Teppich kannst du lautlos rennen, hinter Vorhängen dich verstecken.',
  obj:['Knack die Schreibstube und hol die Notizen des Vogts','Zurück zur Küchentür im Südwesten'],
  gotMsg:'Die Notizen des Vogts … „Die Schatzkammer hat ein zweites Schloss. Den Schlüssel trage ich stets bei mir.“',
  exitHint:'Erst die Notizen aus der Schreibstube holen.',
  win:'Ryn hat die Notizen. Brams Meisterschloss allein reicht nicht – der Vogt trägt den zweiten Schlüssel am Leib.',
  outro:'Bram liest zweimal: „Ein zweites Schloss … und den Schlüssel trägt er immer bei sich. Aber in drei Tagen gibt der Vogt sein großes Burgfest. Dann ist die Burg voller Gäste – und er mittendrin.“',
  sling:true,solo:true,ff:[-60,-60,1,1],/* drinnen keine Glühwürmchen */
- /* Karte aus tools/burgkarte.py: Küche (Start, Ausgang) im Südwesten, Halle in der Mitte, Gang im Norden, Schreibstube im Nordosten */
+ locks:{'22,7':4},/* Dienstbotentür: 4 Stifte, Haupttür 3 */
+ /* Karte aus tools/burgkarte.py: Küche (Start) SW, Speisekammer W, Gang mit Ritter N, Halle Mitte, Wachstube O, Schreibstube NO */
  map:[
-"#####v###v##vw#####w",
-"#............wbbbbbw",
-"#~~~~~~~~~~~~d.....w",
-"#w.wwww.www.ww..hh.w",
-"#...w~~~~~~~vw~~~~~w",
-"#C.Rw.......~w~~~~~w",
-"#..Rw.w...w.~wwwwwww",
-"#...w.......~w.....w",
-"#...w...tt..~w.C.C.w",
-"#.......tt..~w....Rw",
-"#...w...tt..~.....Rw",
-"#C..w.......~w.....w",
-"#..Rw.w...w.~w....Cw",
-"E...w......T~w.C...w",
-"ES..w........wv....w",
-"wwwwwwwwwwwwwwwwwwww"],
+"####v####v####v#####w####w",
+"#...................wbbbbw",
+"#~~~~~~~~~~~~~~~~~~~d....w",
+"#w.wwwwwwwww.wwwwwwww....w",
+"#....Rw.....~v......w.hh.w",
+"#C...Rw.....~.......w~~~~w",
+"#...C.w.w...~.w.....w~~~vw",
+"#.....w.....~...wwwwwwdwww",
+"#C....w.....~...wv..C...Cw",
+"#RC...w...tt~...w......T.w",
+"#wwww.w...tt~...w.C......w",
+"#F....w...tt~...w........w",
+"#R....w.....~.......tt...w",
+"#..tt.......~...w...tt...w",
+"E.....w.w...~.w.w.......Cw",
+"ES....wT....~...w........w",
+"#....Rw.........wR......Rw",
+"wwwwwwwwwwwwwwwwwwwwwwwwww"],
  guards:[
-  /* Ritter im Gang: langsam, schaut alle 7 s zurück, nicht auszuschalten */
-  {knight:true,back:7,wp:[[1.5,2.5],[11.5,2.5]],a:Math.PI/2},
-  /* Runde um die Tafel, dreht sich alle 9 s um */
-  {back:9,wp:[[7.5,7.5],[7.5,11.5],[10.5,11.5],[10.5,7.5]]}],
+  /* Ritter im langen Gang: langsam, schaut alle 8 s zurück, nicht auszuschalten */
+  {knight:true,back:8,wp:[[1.5,2.5],[19.5,2.5]],a:Math.PI/2},
+  /* Runde um die Tafel, kommt dicht an der Küchentür vorbei und dreht sich alle 5 s um */
+  {back:5,wp:[[7.5,8.5],[14.5,8.5],[14.5,12.5],[7.5,12.5]]},
+  /* Vorratswache in der Speisekammer */
+  {back:6,wp:[[2.5,4.5],[2.5,8.5],[3.5,8.5],[3.5,4.5]]},
+  /* Wachstube: Posten am Tisch – Dienstbotentür 4 s, Hallentür 3 s, Süden 3 s */
+  {post:[22.5,11.5],a:Math.PI,amp:.15,seq:[[Math.PI,4],[-1.4,3],[0,3]]}],
  /* Wandfackeln im Gang (nur mit Wasserkugel zu löschen) */
- decor(){wallTorch(11.5,1,1.6,[0,1]);wallTorch(3.5,1,1.6,[0,1])}},
+ decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
 {name:'Das Burgfest',soon:true,text:'Unter den Gästen des Vogts: ein Wachsabdruck von seinem Schlüssel.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
@@ -580,7 +589,7 @@ function doorTile(i,j){const along=/[w#]/.test(tile(i-1,j))&&/[w#]/.test(tile(i+
  for(const y of[.28,.92])bx(W2,.07,th+.02,y,0,mat(0x2e2a26,IRON));
  bx(.12,.16,th+.04,.62,W2*.32,mat(0xc9a43a,IRON));
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xcbb8ff,blending:T3.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true,opacity:.6,fog:false}));gl.scale.set(1.1,1.1,1);gl.renderOrder=25;gl.position.set(along?W2*.32:0,.62,along?0:W2*.32);p.add(gl);
- DOORS[i+','+j]={i,j,open:false,set:0,g,glow:gl,swing:along?-1.7:1.7}}
+ DOORS[i+','+j]={i,j,open:false,unl:false,chk:false,set:0,pins:(M.locks&&M.locks[i+','+j])||3,g,glow:gl,swing:along?-1.7:1.7}}
 /* ---------- props ---------- */
 const torches=[];
 function crate(x,z,s,ry){const b=mk(new T3.BoxGeometry(s,s,s),mat(0xb27b40),x,.1+s/2,z);b.rotation.y=ry;b.add(new T3.LineSegments(new T3.EdgesGeometry(b.geometry),new T3.LineBasicMaterial({color:0x5b3816})));
@@ -915,7 +924,7 @@ function reset(){
  S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,got:false,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  if(SOLO)Object.assign(bram,{x:-30,z:-30,freed:false,sit:false});
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
- closeLock();for(const k in DOORS){const D=DOORS[k];D.open=false;D.set=0;D.g.rotation.y=0;D.glow.visible=true}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
+ closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=true}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
  setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
 function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||S.got)?1:0]}
@@ -959,6 +968,7 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;sfx('horn');finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
+ doorNotice(g);
  for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
@@ -999,7 +1009,7 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9){if(g.state!=='alert'&&g.meter<.75)knock(g);else toast('Er hat dich bemerkt – kein Überraschungsangriff möglich!');R.intent=null;R.path=[]}}}
   else if(it.k==='douse'){if(Math.hypot(it.t.x-R.x,it.t.z-R.z)<1.45){it.t.lit=false;S.doused++;sfx('douse',it.t.x,it.t.z);toast('Fackel gelöscht – hier ist es jetzt dunkel.');R.intent=null;R.path=[]}else if(!R.path.length)R.intent=null}
   else if(it.k==='free'&&!R.path.length)R.intent=null
-  else if(it.k==='pick'){if(!R.path.length){R.intent=null;if(!it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25){R.ta=Math.atan2(it.d.i+.5-R.x,it.d.j+.5-R.z);openLock(it.d)}}}
+  else if(it.k==='pick'){if(!R.path.length){R.intent=null;if(!it.d.open&&Math.hypot(it.d.i+.5-R.x,it.d.j+.5-R.z)<1.25){R.ta=Math.atan2(it.d.i+.5-R.x,it.d.j+.5-R.z);if(it.d.unl)setDoor(it.d,true);else openLock(it.d)}}}
   else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;sfx('creak',gate.i+.5,gate.j+.5);bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
@@ -1103,31 +1113,46 @@ function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!S
  for(const t of torches){if(!t.lit)continue;const d=Math.hypot(t.x-R.x,t.z-R.z);if(d<7&&Math.random()<dt*7)sfx('crackle',t.x,t.z,.5)}
  if(FOREST){if(Math.random()<dt*.35)sfx('cricket',R.x+(Math.random()-.5)*14,R.z+(Math.random()-.5)*14,.35);if(Math.random()<dt*.025)sfx('owl',R.x+(Math.random()-.5)*16,R.z+(Math.random()-.5)*16,.8)}}
 
+/* Türen: geknackt (unl) lassen sie sich ohne Dietrich öffnen und schließen. Eine offene Tür fällt Wachen auf –
+   sie gehen nachsehen. Wer drinnen ist, schließt sie also besser hinter sich (Knopf „Tür schließen“). */
+function setDoor(D,open){if(!open&&(Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6||guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8)))return;
+ D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6)}
+function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
+function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
+$('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
+function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk)continue;
+ const cx=D.i+.5,cz=D.j+.5,d=Math.hypot(cx-g.x,cz-g.z);if(d>7||d<.4)continue;const an=Math.atan2(cx-g.x,cz-g.z);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)+.15)continue;if(ray(g.x,g.z,an,d)<d-.6)continue;
+ D.chk=true;const sd=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).sort((p,q)=>Math.hypot(D.i+q[0]+.5-g.x,D.j+q[1]+.5-g.z)-Math.hypot(D.i+p[0]+.5-g.x,D.j+p[1]+.5-g.z))[0];
+ if(!sd)continue;let tx=D.i+sd[0]*2+.5,tz=D.j+sd[1]*2+.5;if(!walk(tx|0,tz|0)){tx=D.i+sd[0]+.5;tz=D.j+sd[1]+.5}
+ sfx('sus',g.x,g.z,.9);toast(g.def.knight?'Der Ritter bemerkt die offene Tür und sieht nach!':'Eine Wache bemerkt die offene Tür und sieht nach!');investigate(g,tx,tz);return}}
+
 /* ---------- Schloss-Minispiel ----------
    Brams Schloss hat 3 Stifte; der aktive wippt auf und ab. Tippen, wenn er die goldene Linie berührt → er rastet ein.
    Daneben → leises Klacken (Geräusch 2,2 Felder). Fortschritt bleibt beim Zurückziehen erhalten. Die Welt läuft weiter:
    Der Rand färbt sich rot, wenn eine Wache näher als 7 Felder ist; wird Ryn entdeckt, springt sie vom Schloss weg. */
-let LOCK=null;const PINF=[.42,.52,.62],PINN=3;
-function openLock(D){LOCK={D,t:0,ph:PINF.map(()=>Math.random())};const P=$('pins');P.innerHTML='';
- for(let k=0;k<PINN;k++){const e=document.createElement('div');e.className='pin';e.innerHTML='<b></b><i></i>';P.appendChild(e)}
+let LOCK=null;const PINF=[.5,.62,.74,.86,.98];
+function openLock(D){LOCK={D,n:D.pins,t:0,ph:PINF.map(()=>Math.random())};const P=$('pins');P.innerHTML='';P.style.gap=D.pins>3?'12px':'20px';
+ for(let k=0;k<LOCK.n;k++){const e=document.createElement('div');e.className='pin';e.innerHTML='<b></b><i></i>';P.appendChild(e)}
  $('lkw').textContent='';$('lock').style.boxShadow='none';$('lock').hidden=false;ryn.path=[];setAim(false);lockDraw()}
 function closeLock(msg){if(!LOCK)return;LOCK=null;$('lock').hidden=true;if(msg)toast(msg)}
 const pinY=k=>{const u=LOCK.t*PINF[k]+LOCK.ph[k];return Math.abs((u%1)*2-1)};
-function lockDraw(){const D=LOCK.D,ps=$('pins').children;for(let k=0;k<PINN;k++){const e=ps[k],set=k<D.set;e.classList.toggle('set',set);e.classList.toggle('act',k===D.set);e.lastChild.style.top=((set?.5:pinY(k))*100)+'%'}}
-function tryPin(){if(!LOCK||paused||S.over)return;const D=LOCK.D,k=D.set;if(k>=PINN)return;
- if(Math.abs(pinY(k)-.5)<(EASY?.13:.09)){D.set++;sfx('pin');if(D.set>=PINN){D.open=true;D.glow.visible=false;sfx('creak',D.i+.5,D.j+.5);closeLock('Klick – die Tür ist offen!');return}}
- else{sfx('clack',undefined,undefined,.45);noise(ryn.x,ryn.z,2.2);const e=$('pins').children[k];e.classList.remove('miss');void e.offsetWidth;e.classList.add('miss')}
+function lockDraw(){const D=LOCK.D,ps=$('pins').children;for(let k=0;k<LOCK.n;k++){const e=ps[k],set=k<D.set;e.classList.toggle('set',set);e.classList.toggle('act',k===D.set);e.lastChild.style.top=((set?.5:pinY(k))*100)+'%'}}
+function tryPin(){if(!LOCK||paused||S.over)return;const D=LOCK.D,k=D.set,N=LOCK.n;if(k>=N)return;
+ if(Math.abs(pinY(k)-.5)<(EASY?.12:.08)){D.set++;sfx('pin');if(D.set>=N){D.open=D.unl=true;D.chk=false;D.glow.visible=false;sfx('creak',D.i+.5,D.j+.5);closeLock('Klick – die Tür ist offen!');return}}
+ else{sfx('clack',undefined,undefined,.45);noise(ryn.x,ryn.z,2.2);if(!EASY&&D.set>0){D.set--;$('lkw').textContent='Daneben – ein Stift ist zurückgefallen.'}const e=$('pins').children[Math.min(k,N-1)];e.classList.remove('miss');void e.offsetWidth;e.classList.add('miss')}
  lockDraw()}
 function lockTick(rdt){if(!LOCK)return;if(S.over){closeLock();return}LOCK.t+=rdt;lockDraw();let w=0;
- for(const g of guards){if(g.down)continue;w=Math.max(w,clamp((7-Math.hypot(g.x-ryn.x,g.z-ryn.z))/4.5,0,1),g.meter>.05?1:0)}
+ let look=false;for(const g of guards){if(g.down)continue;const d=Math.hypot(g.x-ryn.x,g.z-ryn.z);w=Math.max(w,clamp((7-d)/4.5,0,1)*(g.moving?1:.3),g.meter>.05?1:0);
+  /* steht eine Wache still, warnt der Rand erst, wenn sie in Ryns Richtung schaut */
+  if(d<7.5&&Math.abs(wrap(Math.atan2(ryn.x-g.x,ryn.z-g.z)-g.a))<(g.def.knight?KHA:HA)+.25){w=Math.max(w,.8);look=true}}
  const L=$('lock');L.style.boxShadow=w>0?`inset 0 0 ${30+90*w}px rgba(255,60,50,${((.35+.55*w)*(.75+.25*Math.sin(AT*(6+8*w)))).toFixed(2)})`:'none';
- $('lkw').textContent=w>.7?'Ganz nah! Zurückziehen?':w>.2?'Schritte … jemand kommt näher':'';
+ $('lkw').textContent=look?'Jemand schaut in deine Richtung!':w>.7?'Ganz nah! Zurückziehen?':w>.2?'Schritte … jemand kommt näher':'';
  if(guards.some(g=>g.state==='alert'))closeLock('Entdeckt! Du springst vom Schloss weg.')}
 $('lock').addEventListener('pointerup',e=>{if(e.target.id!=='lkx')tryPin()});
 $('lkx').addEventListener('click',()=>closeLock('Zurückgezogen – die eingerasteten Stifte bleiben drin.'));
 
 /* ---------- end ---------- */
-function finish(win,reason){if(S.over)return;S.over=true;sfx(win?'win':'lose');
+function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;sfx(win?'win':'lose');
  if(win){DONE[MI]=true;try{localStorage.setItem('nk-done',JSON.stringify(DONE))}catch(_){}}
  setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?M.win:reason;
   /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
@@ -1178,7 +1203,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  /* verschlossene Tür antippen: zur nächstgelegenen Seite davor gehen und das Schloss knacken */
- for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);
+ for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);/* auch geknackte, geschlossene Türen: hingehen und öffnen */
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
  for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
@@ -1254,6 +1279,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(AC&&sndP!==paused)sndVol();
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused)lockTick(rdt);
+ doorBtn();
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
