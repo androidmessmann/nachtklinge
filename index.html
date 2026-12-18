@@ -939,12 +939,13 @@ function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();retur
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
  document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
-/* Hintergrundmusik (ton/musik_nacht.mp3, Higgsfield/ElevenLabs Music, Job 39bfbf13…): wird erst nach dem ersten Tippen geladen,
+/* Hintergrundmusik (ton/musik_exploration.mp3): wird erst nach dem ersten Tippen geladen,
    läuft leise als Endlosschleife – das Ende blendet 4 s lang in den nächsten Durchlauf über, damit keine Naht zu hören ist */
-/* MUSIC=false: Stück vom Besitzer abgelehnt („viel zu eintönig, nervt nach 2 Minuten“) – Code bleibt für ein besseres Stück */
-const MUSIC=false;
-const MUS={buf:null,g:null,next:0,len:0,X:4,vol:.32};
-function musLoad(){fetch('ton/musik_nacht.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{
+/* Erstes Stück (Higgsfield) vom Besitzer abgelehnt („viel zu eintönig“). Jetzt „Exploration“ von RandomMind (OpenGameArt, CC0), ca. 4 min,
+   auf Wunsch des Besitzers nur leise, damit die Geräusche gut hörbar bleiben */
+const MUSIC=true;
+const MUS={buf:null,g:null,next:0,len:0,X:4,vol:.14};
+function musLoad(){fetch('ton/musik_exploration.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{
  const d=b.getChannelData(0);let e=d.length-1;while(e>0&&Math.abs(d[e])<.004)e--;let s0=0;while(s0<e&&Math.abs(d[s0])<.004)s0++;
  MUS.buf=b;MUS.off=s0/b.sampleRate;MUS.len=(e-s0)/b.sampleRate;MUS.g=AC.createGain();MUS.g.gain.value=MUSON?MUS.vol:0;MUS.g.connect(MASTER);MUS.next=AC.currentTime+.3}).catch(()=>{})}
 function musTick(){if(!MUS.buf||AC.state!=='running')return;const now=AC.currentTime;if(now<MUS.next-1)return;
