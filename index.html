@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--ink:#efe6d2;--crim:#d23b3f;--parch:#ece1c6;--brown:#2a2116}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b1226;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;background:#0b1226;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:fixed;display:flex;gap:8px;pointer-events:none;z-index:2;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
 #top{top:calc(env(safe-area-inset-top) + 10px);justify-content:space-between;align-items:flex-start}
@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #stone small,#water small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
-.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,6,14,.5);padding:16px;z-index:5}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,6,14,.5);padding:16px;z-index:5;touch-action:pan-y}
 .modal[hidden],[hidden]{display:none!important}
 .card{background:var(--parch);color:var(--brown);max-width:440px;width:100%;border-radius:8px;padding:22px 22px 18px;box-shadow:0 24px 70px rgba(0,0,0,.65);max-height:100%;overflow:auto;border:1px solid #c9b78f}
 .card h1{font:700 34px/1.05 Cinzel,serif;margin:0 0 6px}
@@ -361,7 +361,9 @@ let zoom=1,manual=0,VS=14;const target=new T3.Vector3(START.x,0,START.z),CX=W/2,
    ohne dass das Spielfeld mitwächst – dann lagen Tipps um bis zu zwei Felder daneben */
 let RW=0,RH=0;
 function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;RW=w;RH=h;renderer.setSize(w,h,false);VS=(w<h?14:11)/zoom;const a=w/h;cam.left=-VS*a/2;cam.right=VS*a/2;cam.top=VS/2;cam.bottom=-VS/2;cam.updateProjectionMatrix()}
-resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+let RSAT=0;resize();addEventListener('resize',resize);
+/* Seite darf nie verrutschen oder per Zwei-Finger-Geste gezoomt werden (iPhone ignoriert user-scalable=no) – sonst stimmen Tipps nicht und Verschieben ruckelt */
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 scene.add(new T3.HemisphereLight(0x5a70b8,0x141a2a,.42));
 const mobile=Math.min(innerWidth,innerHeight)<700;
 const moon=new T3.DirectionalLight(0x9fb4ff,.5);moon.position.set(CX-15,20,CZ-6);moon.target.position.set(CX,0,CZ);scene.add(moon,moon.target);
@@ -932,12 +934,18 @@ function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s
    Ein Geräusch an einer Stelle der Karte wird mit der Entfernung zu Ryn leiser und links/rechts verteilt. Schalter: localStorage nk-snd. */
 let AC=null,MASTER=null,NOISE=null,SNDON=true,MUSON=true;
 try{SNDON=localStorage.getItem('nk-snd')!=='off';MUSON=localStorage.getItem('nk-mus')!=='off'}catch(_){}
-function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();return}
+/* Handys erlauben Ton nur aus einer „echten“ Berührung heraus: Fingerabheben (pointerup/touchend) oder Klick – nicht beim Aufsetzen.
+   Deshalb wird hier bei jedem Abheben geprüft, ob der Ton läuft, und notfalls neu gestartet (auch nach Anruf/Hintergrund am iPhone). */
+function audioInit(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C()}catch(_){return}
- MASTER=AC.createGain();MASTER.gain.value=SNDON?.9:0;const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
- const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;if(MUSIC)musLoad()}
-addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
-function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
+ MASTER=AC.createGain();MASTER.gain.value=0;sndVol();const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;if(MUSIC)musLoad();
+ /* iPhone-Trick: ein winziger stummer Ton direkt in der Berührung schaltet die Ausgabe frei */
+ try{const u=AC.createBufferSource();u.buffer=AC.createBuffer(1,1,22050);u.connect(AC.destination);u.start(0)}catch(_){}if(AC.state!=='running')AC.resume().catch(()=>{})}
+for(const ev of ['pointerup','touchend','click','keydown'])addEventListener(ev,audioInit,true);
+/* Pause/Menüs: Ton nur leise drehen statt anhalten – ein angehaltener Ton lässt sich am Handy ohne Berührung nicht wieder starten */
+let sndP=null;function sndVol(){if(!MASTER)return;const v=(SNDON&&!paused)?.9:0;MASTER.gain.setTargetAtTime(v,AC.currentTime,.06);sndP=paused}
+function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}sndVol();
  document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
 /* Hintergrundmusik (ton/musik_exploration.mp3): wird erst nach dem ersten Tippen geladen,
    läuft leise als Endlosschleife – das Ende blendet 4 s lang in den nächsten Durchlauf über, damit keine Naht zu hören ist */
@@ -1068,9 +1076,9 @@ function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
 function ammoBtn(k){if(!SLING||!S.sling||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
  if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
 $('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
-function openPause(){if(paused||S.over)return;paused=true;if(AC)AC.suspend();$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
+function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
 $('pause').addEventListener('click',openPause);
-$('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false;if(AC)AC.resume()});
+$('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
 $('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
@@ -1111,9 +1119,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()
 let last=performance.now();
 function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  /* Spielfeldgröße geändert (Adressleiste, Drehen)? Dann neu einstellen. Verrutschte Seite zurückschieben. */
- if(cv.clientWidth!==RW||cv.clientHeight!==RH)resize();if(scrollX||scrollY)scrollTo(0,0);
+ /* Spielfeldgröße höchstens 4× pro Sekunde nachführen (am iPhone ändert sie sich beim Wischen ständig durch die Adressleiste;
+    jedes Neueinstellen kostet viel Zeit → ruckeliges Verschieben) */
+ if(AT-RSAT>.25){RSAT=AT;if(cv.clientWidth!==RW||cv.clientHeight!==RH)resize()}
  /* Ton anhalten, solange ein Menü offen ist (Pause, Einleitung, Ende) */
- if(AC){if(paused&&AC.state==='running')AC.suspend();else if(!paused&&AC.state==='suspended')AC.resume()}
+ if(AC&&sndP!==paused)sndVol();
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
