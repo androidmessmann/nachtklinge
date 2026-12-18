@@ -186,7 +186,6 @@ const MISSIONS=[
  decor(){
   for(let z=16;z<26;z++)BR.push([11,.02,z+.5,2.2,.04,1,col(0x4a3f30,.85+rnd(3,z)*.2)]);
   crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
-  for(const x of[18.5,19.5])mk(new T3.BoxGeometry(.9,.03,.8),mat(0x9c8a4a),x,.13,4.5).rotation.y=rnd(x|0,4)*.6;
   for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
   for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
   mk(new T3.BoxGeometry(1.08,1.86,.12),mat(0x5c6479),15.5,.93,1.04);
@@ -483,8 +482,31 @@ function hedge(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x2c4a2a,.95)]);
 /* Wald: Erdpfad, dunkler Waldboden unter Bäumen; Bäume als Sammelobjekte (Stämme, Nadelkronen, runde Laubkronen) */
 /* Pfad: Grasboden darunter, darauf zwei leicht gedrehte, versetzte Erdflecken – Nachbarfelder überlappen zu einem natürlichen Weg statt Kacheltreppe */
 function dirt(i,j){if(!FOREST){BR.push([i+.5,.03,j+.5,1,.06,1,col(0x5a4a36,.85+rnd(i,j)*.2)]);return}
- BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.8+rnd(i,j)*.1)]);
- for(let k=0;k<2;k++){const s=.9+rnd(i,j,90+k)*.25;BR.push([i+.5+(rnd(i,j,92+k)-.5)*.25,.045+k*.006,j+.5+(rnd(i,j,94+k)-.5)*.25,s,.04,s,col(0x544634,.8+rnd(i,j,96+k)*.2),rnd(i,j,98+k)*1.6])}}
+ BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.8+rnd(i,j)*.1)]);DIRT.push([i,j])}
+/* Sandweg im Wald und Dorf: statt eckiger Erdplatten eine durchgehende Fläche mit weichem, unregelmäßigem Rand.
+   Auf eine Zeichenfläche (32 px je Feld) werden für jedes Erdfeld ein paar versetzte Kreise gemalt und Nachbarfelder
+   mit geschwungenen Linien verbunden; dann Sandfarbe mit Körnung und Kieseln, außen weich ausgeblendet. */
+const DIRT=[];
+function sandPath(){if(!DIRT.length)return;const P=32,cw=W*P,ch=H*P,R=(i,j,k)=>rnd(i,j,k+300),isD=(i,j)=>DIRT.some(d=>d[0]===i&&d[1]===j),way=(i,j)=>'pEF'.includes(tile(i,j));
+ const m=document.createElement('canvas');m.width=cw;m.height=ch;const g=m.getContext('2d');g.lineCap=g.lineJoin='round';
+ const draw=(sc,al)=>{g.globalAlpha=al;g.fillStyle=g.strokeStyle='#fff';
+  for(const[i,j]of DIRT){const cx=(i+.5)*P,cy=(j+.5)*P,big=way(i,j);
+   for(let k=0;k<3;k++){g.beginPath();g.arc(cx+(R(i,j,k)-.5)*P*.35,cy+(R(i,j,k+5)-.5)*P*.35,P*(big?.36+R(i,j,k+10)*.14:.3+R(i,j,k+10)*.12)*sc,0,7);g.fill()}
+   if(!big)continue;for(const[a,b]of[[1,0],[0,1],[1,1],[1,-1]]){if(!isD(i+a,j+b)||!way(i+a,j+b))continue;if(a&&b&&(isD(i+a,j)||isD(i,j+b)))continue;
+    const ex=(i+a+.5)*P,ey=(j+b+.5)*P;g.lineWidth=P*(.62+R(i,j,a*3+b+20)*.18)*sc;g.beginPath();g.moveTo(cx,cy);g.quadraticCurveTo((cx+ex)/2+(R(i,j,a+b*5+30)-.5)*P*.4,(cy+ey)/2+(R(i,j,a*7+b+40)-.5)*P*.4,ex,ey);g.stroke()}}};
+ draw(1.35,.18);draw(1.18,.3);draw(1,1);
+ /* ausgefranster Rand: kleine Grasinseln und Sandkrümel */
+ g.globalAlpha=1;for(const[i,j]of DIRT)for(let k=0;k<6;k++){const a=R(i,j,k+50)*6.283,r=P*(.42+R(i,j,k+60)*.22),x=(i+.5)*P+Math.cos(a)*r,y=(j+.5)*P+Math.sin(a)*r;
+  g.globalCompositeOperation=R(i,j,k+70)<.5?'destination-out':'source-over';g.beginPath();g.arc(x,y,P*(.05+R(i,j,k+80)*.07),0,7);g.fill()}
+ g.globalCompositeOperation='source-over';
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const h=c.getContext('2d');h.fillStyle='rgb(118,98,70)';h.fillRect(0,0,cw,ch);
+ for(let k=0;k<cw*ch/40;k++){const x=Math.random()*cw,y=Math.random()*ch,l=Math.random();h.fillStyle=l<.5?`rgba(60,45,28,${.15+l*.3})`:`rgba(170,150,115,${(l-.5)*.35})`;h.fillRect(x,y,1+Math.random()*2,1+Math.random()*2)}
+ for(let k=0;k<cw*ch/900;k++){const x=Math.random()*cw,y=Math.random()*ch,r=1+Math.random()*2.2;h.fillStyle=`rgb(${140+Math.random()*40|0},${130+Math.random()*30|0},${115+Math.random()*25|0})`;h.beginPath();h.arc(x,y,r,0,7);h.fill();h.fillStyle='rgba(30,20,10,.35)';h.beginPath();h.arc(x+.6,y+.8,r,0,7);h.fill()}
+ for(let k=0;k<DIRT.length*3;k++){const d=DIRT[k%DIRT.length],x=(d[0]+Math.random())*P,y=(d[1]+Math.random())*P;h.fillStyle='rgba(50,36,22,.18)';h.beginPath();h.ellipse(x,y,P*(.15+Math.random()*.25),P*(.08+Math.random()*.12),Math.random()*3,0,7);h.fill()}
+ h.globalCompositeOperation='destination-in';h.drawImage(m,0,0);
+ const tx=new T3.CanvasTexture(c);tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const pl=new T3.Mesh(new T3.PlaneGeometry(W,H),new T3.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.95,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ pl.rotation.x=-Math.PI/2;pl.position.set(W/2,.062,H/2);pl.receiveShadow=true;pl.renderOrder=1;scene.add(pl)}
 function floorDark(i,j){BR.push([i+.5,.03,j+.5,1,.06,1,col(GRASS,.78+rnd(i,j)*.1)])}
 const TRK=[],CON=[],CRN=[];
 function tree(x,z,s){const a=Math.round(x*10),b=Math.round(z*10);TRK.push([x,z,s]);
@@ -736,6 +758,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='M')forge(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
  else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j)}
 if(M.decor)M.decor();
+sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
    (weiche Übergänge statt Kachelmuster), an Mauern ein grünlicher Moosschimmer */
 if(PAVE.length){const tx=new T3.TextureLoader().load('tex/pflaster.jpg');tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());

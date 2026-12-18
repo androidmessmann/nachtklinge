@@ -154,6 +154,9 @@ Entscheidungen des Besitzers (17.12.2026):
 
 - Bergfried-Tür in Mission 1 (`archDoor`, 18.12.2026, Wunsch des Besitzers): Rundbogentür als ein Stück, senkrechte Bretter mit Maserung (`doorTex`, Canvas), dunkler als vorher, Eisenbänder mit Nägeln, Ring. Vom Besitzer gelobt („sieht doch gut aus“).
 
+- **Sandwege (18.12.2026):** Besitzer: Waldweg „sieht aus wie Karton zerrupft und hingeschmissen“. Erdfelder (p, E, F und Erde unter Dorf-Objekten) zeichnen jetzt keine gedrehten Quadrate mehr, sondern `sandPath()` malt eine durchgehende Fläche: je Feld versetzte Kreise, Nachbarn mit geschwungenen Linien verbunden, weicher Rand in drei Durchgängen, ausgefranst, Sand mit Körnung, Kieseln und Flecken (Canvas 32 px je Feld, ein Bild über die ganze Karte, nimmt Schatten an). Gilt für Wald und Dorf (Mission 2, 3).
+- Strohplatten im Käfig (Mission 1) entfernt – sahen aus wie Kartons.
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 
