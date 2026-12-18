@@ -855,9 +855,10 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
  m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand'){e.hand=o;e.handRest=o.quaternion.clone()}if(o.name==='LeftHand'){e.lHand=o;e.lHandRest=o.quaternion.clone()}if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
  /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
  if(e.hand){let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hi=sk?sk.skeleton.bones.indexOf(e.hand):-1;
-  if(hi>=0){const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),acc=new T3.Vector3();let n=0;
+  if(hi>=0&&sk.geometry.userData.handOff)e.handOff=sk.geometry.userData.handOff.clone();/* Handpunkte evtl. schon zur Faust zusammengezogen */
+  else if(hi>=0){const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),acc=new T3.Vector3();let n=0;
    for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.array[i*4+k]===hi)w+=SW.array[i*4+k];if(w>.5){acc.add(v.fromBufferAttribute(P,i).applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[hi]));n++}}
-   if(n)e.handOff=acc.divideScalar(n)}}
+   if(n){e.handOff=acc.divideScalar(n);sk.geometry.userData.handOff=e.handOff.clone()}}}
  return m}
 /* Schrittgeschwindigkeit eines Clips messen (Spieleinheiten/s): Der aufgesetzte Fuß wandert genau so schnell nach hinten,
    wie die Figur vorankäme – damit die Füße beim Laufen nicht rutschen. Klappt auch bei Clips mit mehreren Schritten. */
@@ -869,7 +870,27 @@ function addClip(e,k,clip,once){if(!clip)return;clip.tracks=clip.tracks.filter(t
  if(once){a.setLoop(T3.LoopOnce);a.clampWhenFinished=true}
  else{a.time=Math.random()*clip.duration;if(k==='idle'||k==='sit')a.timeScale=.82+Math.random()*.3}/* jede Figur an anderer Stelle und im eigenen Takt – sonst atmen alle im Gleichschritt */
  a.play();a.setEffectiveWeight(w);e.acts[k]=a;e.w[k]=w}
-function loadChar(e,f,h,sil,clips){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);if(e.def&&e.def.knight)knightLook(e);addClip(e,'walk',gl.animations[0]);
+/* Fäuste für die Wachen: Das Meshy-Modell hat nur Klumpenhände ohne Fingerknochen. Die Punkte der Hand werden aufs Handgelenk
+   zusammengezogen (unsichtbar) und eine in Blender gebaute Faust (models/faust.glb, tools/faust.py) hängt am Handknochen.
+   Faust-Modell: Handlänge 1, Handgelenk bei y=0, Finger +y, Daumen −x, Handfläche −z. Ausrichtung aus den Handpunkten. */
+function fistFrame(sk,bone){const hi=sk.skeleton.bones.indexOf(bone);if(hi<0)return null;const P=sk.geometry.attributes.position,SI=sk.geometry.attributes.skinIndex,SW=sk.geometry.attributes.skinWeight,v=new T3.Vector3(),pts=[],idx=[];
+ for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.array[i*4+k]===hi)w+=SW.array[i*4+k];if(w>.5){pts.push(v.fromBufferAttribute(P,i).applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[hi]).clone());idx.push(i)}}
+ if(!pts.length)return null;const c=pts.reduce((a,p)=>a.add(p),new T3.Vector3()).divideScalar(pts.length),Y=c.clone().normalize();let L=0;for(const p of pts)L=Math.max(L,p.dot(Y));
+ /* Breitenachse: größte Streuung quer zur Hand (einfache Potenzmethode auf der Kovarianz) */
+ const q=pts.map(p=>p.clone().sub(c).addScaledVector(Y,-p.clone().sub(c).dot(Y)));let X=new T3.Vector3(1,.3,.2).addScaledVector(Y,-Y.dot(new T3.Vector3(1,.3,.2))).normalize();
+ for(let it=0;it<12;it++){const n=new T3.Vector3();for(const d of q)n.addScaledVector(d,d.dot(X));n.addScaledVector(Y,-n.dot(Y));if(n.lengthSq()<1e-12)break;X=n.normalize()}
+ let mn=1e9,mx=-1e9;for(const d of q){const t=d.dot(X);mn=Math.min(mn,t);mx=Math.max(mx,t)}if(mx>-mn)X.negate();/* Daumenseite (weiter ausladend) nach −x */
+ const Z=new T3.Vector3().crossVectors(X,Y).normalize();return{hi,idx,L,X,Y,Z}}
+function addFists(e){const m=e.g.userData.model;let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk)return;
+ glb('models/faust.glb').then(gl=>{let src=null;gl.scene.traverse(o=>{if(o.isMesh&&!src)src=o});if(!src)return;
+  const geo=sk.geometry,col=e.def&&e.def.knight?0xd4dbe8:0xc98a6e,fm=new T3.MeshStandardMaterial({color:col,roughness:e.def&&e.def.knight?.45:.85,metalness:e.def&&e.def.knight?.15:0,flatShading:true,emissive:col,emissiveIntensity:e.def&&e.def.knight?.3:.12});
+  for(const b of[e.hand,e.lHand]){if(!b)continue;const F=geo.userData['fist'+b.name]||(geo.userData['fist'+b.name]=fistFrame(sk,b));if(!F)continue;
+   if(!geo.userData['hid'+b.name]){geo.userData['hid'+b.name]=1;const P=geo.attributes.position,w=new T3.Vector3(0,0,0).applyMatrix4(new T3.Matrix4().copy(sk.skeleton.boneInverses[F.hi]).invert()).applyMatrix4(new T3.Matrix4().copy(sk.bindMatrix).invert());
+    for(const i of F.idx)P.setXYZ(i,w.x,w.y,w.z);P.needsUpdate=true}
+   const f=new T3.Mesh(src.geometry,fm);f.castShadow=true;f.matrixAutoUpdate=false;f.matrix.makeBasis(F.X,F.Y,F.Z).scale(new T3.Vector3(F.L*.9,F.L*.9,F.L*.9));b.add(f);(e.fists||(e.fists=[])).push(f);
+   /* Speer sitzt jetzt mitten in der Faust (zwischen Handballen und eingerollten Fingern) */
+   if(b===e.hand)e.handOff=F.Y.clone().multiplyScalar(F.L*.9*.36).addScaledVector(F.Z,-F.L*.9*.05)}})}
+function loadChar(e,f,h,sil,clips){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);if(e.def&&e.def.knight)knightLook(e);if(/wache\.glb$/.test(f))addFists(e);addClip(e,'walk',gl.animations[0]);
  for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{})}).catch(err=>console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err))}
 /* Bewegung überblenden; sp = gewünschtes Tempo je Clip, daraus die Abspielgeschwindigkeit */
 function animChar(e,dt,want,sp){const A=e.acts,W=e.w,k=Math.min(1,dt*8);if(!A[want])want='walk';
