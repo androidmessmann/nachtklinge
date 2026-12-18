@@ -299,14 +299,14 @@ const MISSIONS=[
   for(let z=-8;z<0;z++)BR.push([19,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(19,z)*.2)]);
   smithy(21.2,11.88,19.2,11.5)}},
 {name:'Der Turm',img:'img/turm.jpg',outImg:'img/burg_innen.jpg',
- story:'Endlich sagt Ryn die Wahrheit: Sie will das Sternendiadem aus der Schatzkammer des Vogts – hinter Brams eigenem Meisterschloss. Wo die Schatzkammer liegt, zeigt nur der Grundriss der Burg. Und der liegt oben auf dem Wachturm.',
- text:'Schlüpf durch das Mauerloch in den Vorhof, klettere an der Turmwand hoch und hol den Grundriss. Am Seil kannst du dich weder verstecken noch fliehen: Lösch vorher die Wandfackeln mit der Schleuder und achte auf die Wache auf dem Gerüst. Dann zurück zum Mauerloch.',
- obj:['Hol den Grundriss oben vom Wachturm','Zurück zum Mauerloch im Südwesten'],
- gotMsg:'Der Grundriss! Tippe irgendwo hin, um wieder hinunterzuklettern – von hier oben geht auch die Schleuder.',
+ story:'Endlich sagt Ryn die Wahrheit: Sie will das Sternendiadem aus der Schatzkammer des Vogts – hinter Brams eigenem Meisterschloss. Wo die Schatzkammer liegt, zeigt nur der Grundriss der Burg. Und der liegt in der Planstube oben im Wachturm.',
+ text:'Schlüpf durch das Mauerloch in den Vorhof, klettere an der Turmwand zum Fenster der Planstube hoch und hol den Grundriss. Am Seil kannst du dich weder verstecken noch fliehen: Lösch vorher die Wandfackeln mit der Schleuder und achte auf die Wache auf dem Gerüst. Dann zurück zum Mauerloch.',
+ obj:['Hol den Grundriss aus der Planstube im Wachturm','Zurück zum Mauerloch im Südwesten'],
+ gotMsg:'Der Grundriss! Tippe irgendwo hin, um wieder hinunterzuklettern – aus dem Fenster geht auch die Schleuder.',
  exitHint:'Erst den Grundriss vom Turm holen.',
  win:'Ryn hat den Grundriss. Die Schatzkammer liegt tief im Inneren der Burg.',
  outro:'Bram beugt sich über den Plan: „Die Schatzkammer … und gleich davor die Schreibstube des Vogts. Wenn irgendwo steht, wie man an mein Meisterschloss kommt, dann dort.“',
- sling:true,solo:true,
+ sling:true,solo:true,towerRoom:{sill:5.3},
  /* Karte aus tools/turmkarte.py: Mauerloch (E) im Südwesten, Wachturm (Z) im Norden mit Kletterstelle (L), Wachgerüst (V) davor */
  map:[
 "########################",
@@ -399,7 +399,7 @@ const CAGE=!!PRIS&&gate.i>=0;
 /* Schleuder (M.sling) und Solo-Mission ohne Bram (M.solo) */
 const SLING=!!M.sling,SOLO=!!M.solo;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
-const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:6,w:1.2,b:1.3,d:1.2};
+const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
@@ -459,10 +459,22 @@ function texBox(cx,cy,cz,w,h,d,tint,hide){WQ.push([cx,cy,cz,w,h,d,tint,hide||0])
 function wallTile(i,j,h){const t=.82+rnd(i,j,7)*.18,hid=(a,b)=>tH(i+a,j+b)>=h-.01;
  texBox(i+.5,h/2,j+.5,1,h,1,t,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0)|16);
  texBox(i+.5,h+.05,j+.5,1.06,.1,1.06,1.15,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0));
- /* Zinnen wie in der Konzeptskizze: auf jedem Feld hoher Mauern ein großer, gerundeter Steinblock über die ganze Mauerbreite */
- /* Block und Lücke gleich breit (je ½ Feld); auch die niedrigen Außenmauern (l) bekommen Zinnen, dort flacher (Ryn bleibt sichtbar) */
- const low=h<1,along=(tH(i-1,j)>.5&&tH(i-1,j)<=h+.01)||(tH(i+1,j)>.5&&tH(i+1,j)<=h+.01)||!(tH(i,j-1)>.5||tH(i,j+1)>.5);
- if(h>1.5||low&&tile(i,j)==='l')MERL.push([i+.5,h+.1,j+.5,along?0:Math.PI/2,.86+rnd(i,j,8)*.2,low?.6:1])}
+ /* Zinnen wie bei echten Burgen (Fotos des Besitzers): an jeder Außenkante eine schmale Brüstung, darauf Steinblöcke –
+    Block und Lücke gleich breit (½ Feld). Innen bleibt ein begehbarer Wehrgang bzw. das freie Turmdach.
+    Hohe Türme (ab 3): Brüstung steht weiter über, darunter Kragsteine. Alles mit der Mauertextur (in WQ). */
+ const low=h<1;if(!(h>1.5||low&&tile(i,j)==='l'))return;
+ let out=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>tH(i+a,j+b)<h-.01);if(!out.length)return;
+ /* Dünne Mauer (beide Seiten frei): Zinnen nur auf der Außenseite – der Seite zum näheren Kartenrand */
+ const MW=M.map[0].length,MH=M.map.length;
+ if(out.some(o=>o[0]===1)&&out.some(o=>o[0]===-1))out=out.filter(o=>o[0]!==(i<MW-1-i?1:-1));
+ if(out.some(o=>o[1]===1)&&out.some(o=>o[1]===-1))out=out.filter(o=>o[1]!==(j<MH-1-j?1:-1));
+ const tt=.86+rnd(i,j,8)*.2,T=low?.18:.22,ov=h>=3?.14:.05,hb=low?.14:.28,hm=low?.24:.4,y0=h+.1,isOut=(a,b)=>out.some(o=>o[0]===a&&o[1]===b);
+ for(const[a,b]of out){const c=.5+ov-T/2,px=i+.5+a*c,pz=j+.5+b*c,
+   L=1+(isOut(b,a)?ov:0)+(isOut(-b,-a)?ov:0);/* an Ecken um den Überstand verlängern */
+  const along=a===0;/* Kante läuft in x-Richtung */
+  texBox(along?i+.5+(isOut(1,0)?ov/2:0)-(isOut(-1,0)?ov/2:0):px,y0+hb/2,along?pz:j+.5+(isOut(0,1)?ov/2:0)-(isOut(0,-1)?ov/2:0),along?L:T,hb,along?T:L,tt*1.05,16);
+  texBox(px,y0+hb+hm/2,pz,along?.5:T,hm,along?T:.5,tt,16);
+  if(h>=3)for(const s of[-.25,.25])texBox(along?i+.5+s:px+a*(ov/2-T/2+.07),y0-.12,along?pz+b*(ov/2-T/2+.07):j+.5+s,along?.12:ov+.02,.24,along?ov+.02:.12,tt*.92,16)}}
 const MERL=[];/* Zinnen nur auf hohen Mauern, nicht auf Innenwänden; beide Torpfeiler (G) bekommen immer eine */
 
 /* Im Dorf sind niedrige Mauern (l) Palisaden aus angespitzten Holzpfählen, in Richtung der Nachbarfelder ausgerichtet */
@@ -579,7 +591,7 @@ function wallTorch(x,z,y,out){const ox=x+out[0]*.18,oz=z+out[1]*.18,t={i:x|0,j:z
 /* Kletterstelle (L) am Fuß einer hohen Mauer (Z): Ryn wirft den Haken und klettert am Seil hoch.
    Oben liegt der Köcher mit dem Grundriss. Seil und Haken erscheinen erst beim ersten Klettern. */
 let CLIMB=null;
-function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b])=>tile(i+a,j+b)==='Z')||[0,-1],h=WH.Z,
+function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b])=>tile(i+a,j+b)==='Z')||[0,-1],h=M.towerRoom?M.towerRoom.sill:WH.Z,
   fx=i+.5+d[0]*.36,fz=j+.5+d[1]*.36,rope=new T3.Group();scene.add(rope);rope.visible=false;
  mk(new T3.CylinderGeometry(.025,.025,h,5),mat(0xc9b48a),fx+d[0]*.1,h/2,fz+d[1]*.1,rope);
  const hook=mk(new T3.TorusGeometry(.1,.025,4,8,Math.PI),mat(0x3d3f46,IRON),fx+d[0]*.15,h+.1,fz+d[1]*.15,rope);hook.rotation.y=Math.atan2(d[0],d[1]);
@@ -588,7 +600,39 @@ function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b
  for(const s of[-.31,.31])mk(new T3.CylinderGeometry(.1,.1,.04,8),mat(0xc9a43a,IRON),s,.09,0,q).rotation.z=Math.PI/2;
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75,fog:false}));gl.position.set(0,.3,0);gl.scale.set(1.7,1.7,1);q.add(gl);
  const mark=new T3.Mesh(new T3.RingGeometry(.3,.4,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthWrite:false,fog:false}));mark.rotation.x=-Math.PI/2;mark.renderOrder=3;mark.position.set(i+.5,.17,j+.5);scene.add(mark);
+ if(M.towerRoom){towerRoom(i,j,d,h,q);top.x=i+.72;top.z=j+.5+d[1]*.8}/* Ryn steht dicht hinter dem Fenster, sonst verdeckt sie die Wand (Kamera schaut schräg von rechts) */
  CLIMB={i,j,x:i+.5,z:j+.5,fx,fz,h,top,d,rope,item:q,mark}}
+/* Turmkammer (Mission 4, Idee des Besitzers): Bogenfenster in der Turmwand über der Kletterstelle, dahinter eine kleine Kammer
+   mit Truhe (darauf der Grundriss), Kisten mit gerollten Plänen und Kerzenschein. Die Wandseite des Turmfelds bekommt ein Loch
+   (ARCHF, wird mit der Mauertextur gebaut), die Kammer ist ein von innen sichtbarer Kasten. Nur für d=[0,-1] (Turm im Norden). */
+const ARCHF=[];
+function towerRoom(i,j,d,sill,q){const ti=i+d[0],tj=j+d[1],fz=tj+1,H=WH.Z,cx=i+.5,r=.47,top=sill+.9,lx=cx-.45;/* lx: Mitte des Kammerinhalts – links hinten sieht man ihn durchs Fenster */
+ const w=WQ.find(b=>Math.abs(b[0]-(ti+.5))<.01&&Math.abs(b[2]-(tj+.5))<.01&&b[4]>2);if(w)w[7]|=4;
+ const sh=new T3.Shape();sh.moveTo(ti,0);sh.lineTo(ti+1,0);sh.lineTo(ti+1,H);sh.lineTo(ti,H);sh.lineTo(ti,0);
+ const ho=new T3.Path();ho.moveTo(cx-r,sill);ho.lineTo(cx+r,sill);ho.lineTo(cx+r,top);ho.absarc(cx,top,r,0,Math.PI,false);ho.lineTo(cx-r,sill);sh.holes.push(ho);
+ ARCHF.push([sh,fz,w?w[6]:1]);
+ /* Bogen aus hellen Steinen und Sims */
+ const ar=new T3.Shape();ar.absarc(cx,top,r+.13,0,Math.PI,false);ar.lineTo(cx-r-.13,sill);ar.lineTo(cx-r,sill);ar.lineTo(cx-r,top);ar.absarc(cx,top,r,Math.PI,0,true);ar.lineTo(cx+r,sill);ar.lineTo(cx+r+.13,sill);ar.lineTo(cx+r+.13,top);
+ const am=mk(new T3.ExtrudeGeometry(ar,{depth:.08,bevelEnabled:false,curveSegments:10}),mat(0x9aa2b8),0,0,fz-.02);am.castShadow=false;
+ mk(new T3.BoxGeometry(1.2,.1,.24),mat(0x9aa2b8),cx,sill-.05,fz+.06);
+ /* Kammer: Kasten von innen (BackSide), Steinwände, warm vom Kerzenlicht */
+ const tx=new T3.TextureLoader().load('tex/mauer.jpg');tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.repeat.set(.7,.6);
+ const room=new T3.Mesh(new T3.BoxGeometry(1.8,1.6,1.4),[...Array(6)].map((_,k)=>new T3.MeshStandardMaterial({map:k===3?null:tx,color:k===3?0x4a3626:0x9a8e80,emissive:0x5a3418,emissiveIntensity:k===3?.9:.8,roughness:.9,side:T3.BackSide})));
+ room.position.set(cx-.4,sill+.8,fz-.7);room.receiveShadow=true;scene.add(room);
+ /* Truhe hinten in der Mitte, der Grundriss liegt obenauf */
+ const tr=new T3.Group();tr.position.set(lx,sill,fz-.62);scene.add(tr);mk(new T3.BoxGeometry(.62,.32,.34),woodMat(0x8a6040),0,.16,0,tr);mk(new T3.BoxGeometry(.64,.08,.36),woodMat(0x7a5236),0,.36,0,tr);
+ for(const x of[-.22,.22])mk(new T3.BoxGeometry(.05,.42,.37),mat(0x3d3f46,IRON),x,.2,0,tr);mk(new T3.BoxGeometry(.08,.1,.02),mat(0xc9a43a,IRON),0,.26,.18,tr);
+ q.position.set(lx,sill+.4,fz-.6);q.rotation.y=0;
+ /* Kisten mit gerollten Plänen links und rechts */
+ const paper=mat(0xe8dcb8),band=mat(0x7a1e24);
+ const box=(x,z,s)=>{crate(x,z,s,0).position.y=sill+s/2};
+ box(lx-.55,fz-1.0,.42);box(lx-.5,fz-.33,.34);
+ for(let k=0;k<4;k++){const p=mk(new T3.CylinderGeometry(.045,.045,.5,7),paper,lx-.55+(k%2-.5)*.14,sill+.55,fz-1.0+(k>>1)*.12-.06);p.rotation.set(.25*(k%2?1:-1),0,.2*(k>1?1:-1));
+  mk(new T3.CylinderGeometry(.048,.048,.04,7),band,0,0,0,p)}
+ for(let k=0;k<3;k++){const p=mk(new T3.CylinderGeometry(.04,.04,.46,7),paper,lx-.5,sill+.39+k*.07,fz-.33+(k-1)*.07);p.rotation.z=Math.PI/2;mk(new T3.CylinderGeometry(.043,.043,.04,7),band,0,0,0,p)}
+ /* Kerze auf der rechten Kiste */
+ mk(new T3.CylinderGeometry(.035,.035,.14,6),mat(0xefe6d2),lx-.72,sill+.49,fz-.86);const fl=mk(new T3.ConeGeometry(.025,.07,6),basic(0xffd070),lx-.72,sill+.59,fz-.86);fl.castShadow=false;
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffb050,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));gl.position.set(lx-.72,sill+.59,fz-.86);gl.scale.set(1.4,1.4,1);scene.add(gl)}
 /* Amboss: Seitenansicht (Füße, Taille, Bahn, spitzes Horn, Ende) als Profil ausgezogen, Horn läuft auch in der Breite spitz zu.
    Steht auf einem Holzklotz, quer zur Kamera, damit man die typische Form sofort erkennt. Hammer liegt obenauf. */
 let ANVG=null;
@@ -804,7 +848,7 @@ if(MERL.length){const r=.07,w=.5,hh=.5,sh=new T3.Shape();sh.moveTo(-w/2+r,0);sh.
  sh.lineTo(-w/2+r,hh);sh.quadraticCurveTo(-w/2,hh,-w/2,hh-r);sh.lineTo(-w/2,r);sh.quadraticCurveTo(-w/2,0,-w/2+r,0);
  const geo=new T3.ExtrudeGeometry(sh,{depth:.88,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:2,curveSegments:3});geo.translate(0,0,-.44);geo.computeVertexNormals();
  const im=new T3.InstancedMesh(geo,new T3.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0}),MERL.length),d=new T3.Object3D();
- MERL.forEach((m,k)=>{d.position.set(m[0],m[1],m[2]);d.rotation.set(0,m[3],0);d.scale.set(1,m[5],1);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,col(0x8e98b2,m[4]))});
+ MERL.forEach((m,k)=>{d.position.set(m[0],m[1],m[2]);d.rotation.set(0,m[3],0);d.scale.set(1,m[5],m[6]);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,col(0x8e98b2,m[4]))});
  im.castShadow=im.receiveShadow=true;scene.add(im)}
 /* Alle Mauerquader in eine Form: je sichtbarer Seite 4 Ecken, Texturkoordinaten = Weltlage × 0,34 (knapp 3 Felder je Wiederholung, Steinreihe ≈ 0,5 hoch) */
 if(WQ.length){const P=[],N=[],U=[],C=[],I=[],F=[[1,0,0,1],[-1,0,0,2],[0,0,1,4],[0,0,-1,8],[0,1,0,0],[0,-1,0,16]];
@@ -816,7 +860,9 @@ if(WQ.length){const P=[],N=[],U=[],C=[],I=[],F=[[1,0,0,1],[-1,0,0,2],[0,0,1,4],[
   if((nx>0||nz<0||ny>0))I.push(b,b+2,b+1,b,b+3,b+2);else I.push(b,b+1,b+2,b,b+2,b+3)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('uv',new T3.Float32BufferAttribute(U,2));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);
  const tx=new T3.TextureLoader().load('tex/mauer.jpg');tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
- const wm=new T3.Mesh(g,new T3.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.9,metalness:0,color:0xc4c8d6}));wm.castShadow=wm.receiveShadow=true;scene.add(wm)}
+ const wm=new T3.Mesh(g,new T3.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.9,metalness:0,color:0xc4c8d6}));wm.castShadow=wm.receiveShadow=true;scene.add(wm);
+ for(const[sh,fz,t]of ARCHF){const ag=new T3.ShapeGeometry(sh,12),uv=ag.attributes.uv,n=ag.attributes.position.count;for(let k=0;k<n;k++)uv.setXY(k,uv.getX(k)*.34,uv.getY(k)*.34);
+  ag.setAttribute('color',new T3.Float32BufferAttribute(new Array(n*3).fill(t),3));const am=new T3.Mesh(ag,wm.material);am.position.z=fz;am.castShadow=am.receiveShadow=true;scene.add(am)}}
 {const im=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),BR.length),d=new T3.Object3D();
  BR.forEach((b,k)=>{d.position.set(b[0],b[1],b[2]);d.rotation.set(0,b[7]||0,0);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,b[6])});
  im.castShadow=im.receiveShadow=true;scene.add(im)}
