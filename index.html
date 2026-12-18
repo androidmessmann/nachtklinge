@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--ink:#efe6d2;--crim:#d23b3f;--parch:#ece1c6;--brown:#2a2116}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b1226;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1226;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:fixed;display:flex;gap:8px;pointer-events:none;z-index:2;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
 #top{top:calc(env(safe-area-inset-top) + 10px);justify-content:space-between;align-items:flex-start}
@@ -356,8 +356,11 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
 const scene=new T3.Scene();scene.background=new T3.Color(0x0b1226);scene.fog=new T3.Fog(0x0b1226,46,95);
 const cam=new T3.OrthographicCamera(-1,1,1,-1,.1,300),DIR=new T3.Vector3(1,1.35,1).normalize();
 let zoom=1,manual=0,VS=14;const target=new T3.Vector3(START.x,0,START.z),CX=W/2,CZ=H/2,SR=Math.max(17,Math.max(W,H)*.78);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);VS=(w<h?14:11)/zoom;const a=w/h;cam.left=-VS*a/2;cam.right=VS*a/2;cam.top=VS/2;cam.bottom=-VS/2;cam.updateProjectionMatrix()}
-resize();addEventListener('resize',resize);
+/* Größe immer vom Spielfeld selbst nehmen (nicht vom Fenster): Am Handy ändern Adressleiste und Bildschirmtastatur die Fenstergröße,
+   ohne dass das Spielfeld mitwächst – dann lagen Tipps um bis zu zwei Felder daneben */
+let RW=0,RH=0;
+function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;RW=w;RH=h;renderer.setSize(w,h,false);VS=(w<h?14:11)/zoom;const a=w/h;cam.left=-VS*a/2;cam.right=VS*a/2;cam.top=VS/2;cam.bottom=-VS/2;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 scene.add(new T3.HemisphereLight(0x5a70b8,0x141a2a,.42));
 const mobile=Math.min(innerWidth,innerHeight)<700;
 const moon=new T3.DirectionalLight(0x9fb4ff,.5);moon.position.set(CX-15,20,CZ-6);moon.target.position.set(CX,0,CZ);scene.add(moon,moon.target);
@@ -936,7 +939,7 @@ function finish(win,reason){if(S.over)return;S.over=true;
    :['Dein Weg: Sturmwind','Entdeckt, gejagt und trotzdem entkommen. Auch ein Weg.'];
   $('style').textContent=st[0];$('style').hidden=!win;$('sdesc').textContent=st[1];
   $('estat').textContent=`Entdeckt ${S.spotted}× · ausgeschaltet ${S.kos} · Fackeln gelöscht ${S.doused}`+(SLING?` · Steine ${3-S.stones} · Wasserkugeln ${3-S.water}`:'');
-  $('again').textContent=win?'Nochmal spielen':'Nochmal versuchen';$('endm').hidden=false;$('again').focus()},win?600:1000)}
+  $('again').textContent=win?'Nochmal spielen':'Nochmal versuchen';$('endm').hidden=false;$('again').focus({preventScroll:true})},win?600:1000)}
 
 /* ---------- hud ---------- */
 let hudCache={};
@@ -946,9 +949,10 @@ function hud(){const al=guards.some(g=>g.state==='alert'),st=al?'Entdeckt!':ryn.
 
 /* ---------- input ---------- */
 const rc=new T3.Raycaster(),gp=new T3.Plane(new T3.Vector3(0,1,0),-.1),v2=new T3.Vector2(),v3=new T3.Vector3();
-function ground(sx,sy){v2.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);rc.setFromCamera(v2,cam);const h=new T3.Vector3();return rc.ray.intersectPlane(gp,h)?h:null}
-function scr(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight]}
-const pxu=()=>innerHeight/VS;
+/* Bildschirmpunkt ↔ Spielfeld: immer relativ zur tatsächlichen Lage des Spielfelds (falls die Seite am Handy verrutscht ist) */
+function ground(sx,sy){const r=cv.getBoundingClientRect();v2.set((sx-r.left)/r.width*2-1,-((sy-r.top)/r.height)*2+1);rc.setFromCamera(v2,cam);const h=new T3.Vector3();return rc.ray.intersectPlane(gp,h)?h:null}
+function scr(x,y,z){const r=cv.getBoundingClientRect();v3.set(x,y,z).project(cam);return[r.left+(v3.x+1)/2*r.width,r.top+(1-v3.y)/2*r.height]}
+const pxu=()=>(cv.clientHeight||innerHeight)/VS;
 let lastTap={t:0,x:0,y:0};
 function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;return true}return false}
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
@@ -983,7 +987,7 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
  /* erst ab 14 Pixeln Bewegung gilt ein Tipp als Verschieben der Karte (Daumen wackeln am Handy) */
  if(!p.moved&&Math.hypot(p.x-p.sx,p.y-p.sy)>14)p.moved=true;
  if(p.moved){const a=ground(ox,oy),b=ground(p.x,p.y);if(a&&b){target.x=clamp(target.x+a.x-b.x,-2,W+2);target.z=clamp(target.z+a.z-b.z,-2,H+2);manual=2.5}}});
-const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.x,p.y)};
+const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.sx,p.sy)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
 /* Schleuder erst ab der Mission, die sie freischaltet (M.sling); sonst ist der Knopf versteckt */
@@ -993,7 +997,7 @@ function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
 function ammoBtn(k){if(!SLING||!S.sling||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
  if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
 $('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
-function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus()}
+function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
 $('pause').addEventListener('click',openPause);
 $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
@@ -1033,6 +1037,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
+ /* Spielfeldgröße geändert (Adressleiste, Drehen)? Dann neu einstellen. Verrutschte Seite zurückschieben. */
+ if(cv.clientWidth!==RW||cv.clientHeight!==RH)resize();if(scrollX||scrollY)scrollTo(0,0);
  if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);
