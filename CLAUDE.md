@@ -164,6 +164,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Fässer** (`barrel`): gewölbtes Drehprofil, 14 Dauben mit Maserung (Canvas), vier Eisenreifen, Deckel aus Brettern mit Rand. **Tische/Schreibtisch** mit Holzmaserung (`woodMat`), Tisch mit Beinen nur an den Außenecken.
 - **Fackeln** (`torchHead`, Steh- und Wandfackeln): eiserner Korb mit Rand und Streben, Pechwickel, Flamme als Tropfenform in drei Schichten (additiv, leuchtender Kern). Spielwerte unverändert.
 - **Büsche und Hecken:** gemalte Blatt-Textur (`leafTex`) auf runden Ballen (Ikosaeder Stufe 2), Farbe je Ballen bleibt.
+- **Fenster und Fahnen (18.12.2026, Besitzer: Fenster sahen aus wie „helle iPads“):** Bergfried-Fenster = `archWin()`: Rundbogen aus hellen Steinen mit Fugen, Sims, warm leuchtendes Bleiglas mit Rautengitter (`winTex`, Canvas), leichter Schein auf der Wand. Fahnen = `banner()`: gewellter Stoff, unten spitz, blau mit Goldrand und eigenem Wappen des Vogts (goldener Turm mit Stern – bewusst keine Lilie o. Ä. aus fremden Vorlagen), Stange mit Goldknäufen, Quaste. Hausfenster im Dorf: Textur mit Holzrahmen und Kreuz (`winMat`), bleibt auch klein erkennbar.
 
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.

@@ -186,8 +186,8 @@ const MISSIONS=[
  decor(){
   for(let z=16;z<26;z++)BR.push([11,.02,z+.5,2.2,.04,1,col(0x4a3f30,.85+rnd(3,z)*.2)]);
   crate(20.5,2.55,.5,.5);crate(9.6,8.2,.45,.8);
-  for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
-  for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
+  for(const i of[12,18])archWin(i+.5,2.05,1.0);
+  for(const i of[13,17])banner(i+.5,2.85,1.0);
   mk(new T3.BoxGeometry(1.08,1.86,.12),mat(0x5c6479),15.5,.93,1.04);
   archDoor(15.5,.1,1.05);
   mk(new T3.BoxGeometry(1.3,.12,.35),mat(0x7a849c),15.5,.06,1.2);
@@ -550,7 +550,7 @@ function house(x,z,ry){const g=new T3.Group();g.position.set(x,0,z);g.rotation.y
  mk(new T3.BoxGeometry(2.42,.1,1.72),mat(0x4a3220),0,1.36,0,g);
  mk(new T3.CylinderGeometry(1.05,1.05,2.7,3),mat(0x6b3a2a,{emissive:0x24120c}),0,1.93,0,g).rotation.set(-Math.PI/2,0,Math.PI/2);
  mk(new T3.BoxGeometry(.25,.6,.25),mat(0x5c5f6a),.7,2.3,-.3,g);
- for(const sx of[-.6,.6]){const w=mk(new T3.PlaneGeometry(.34,.38),basic(0xffc35c),sx,.85,.86,g);w.castShadow=false}
+ for(const sx of[-.6,.6]){const w=mk(new T3.PlaneGeometry(.34,.38),winMat(),sx,.85,.86,g);w.castShadow=false}
  mk(new T3.BoxGeometry(.42,.8,.04),mat(0x3b2a1a),0,.4,.86,g);
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffa040,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55,fog:false}));gl.position.set(0,.9,1.1);gl.scale.set(2.6,1.6,1);g.add(gl)}
 /* Truhe mit der Schleuder: golden schimmernd, bis Ryn sie geöffnet hat */
@@ -747,6 +747,57 @@ function doorTex(){const c=document.createElement('canvas');c.width=256;c.height
   const sh=g.createLinearGradient(x,0,x+w,0);sh.addColorStop(0,'rgba(255,220,170,.12)');sh.addColorStop(.15,'rgba(0,0,0,0)');sh.addColorStop(.8,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(20,8,0,.4)');g.fillStyle=sh;g.fillRect(x,0,w,512);
   g.fillStyle='#1a0d05';g.fillRect(x,0,3,512)}
  const t=new T3.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+/* Rundbogenfenster (Wunsch des Besitzers, Vorbild Konzeptskizze): warm leuchtendes Bleiglas mit Rautengitter,
+   Bogen aus hellen Steinen, Sims darunter, leichter Schein auf der Wand. Zeigt nach +z. */
+let WINT=null,WINM=null;
+/* Hausfenster (Fachwerk): kräftiger Holzrahmen mit Kreuz und kleinen Scheiben direkt in der Textur – bleibt auch klein erkennbar, kostet keine Zusatzteile */
+const winMat=()=>{if(WINM)return WINM;const c=document.createElement('canvas');c.width=64;c.height=72;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(32,44,4,32,40,48);gr.addColorStop(0,'#fff0b0');gr.addColorStop(.5,'#ffbe4a');gr.addColorStop(1,'#d8701a');g.fillStyle=gr;g.fillRect(0,0,64,72);
+ g.strokeStyle='rgba(60,30,10,.7)';g.lineWidth=1.5;for(const x of[18,46])g.beginPath(),g.moveTo(x,0),g.lineTo(x,72),g.stroke();for(const y of[20,52])g.beginPath(),g.moveTo(0,y),g.lineTo(64,y),g.stroke();
+ g.fillStyle='#3a2414';g.fillRect(0,0,64,7);g.fillRect(0,65,64,7);g.fillRect(0,0,7,72);g.fillRect(57,0,7,72);g.fillRect(29,0,6,72);g.fillRect(0,33,64,6);
+ const t=new T3.CanvasTexture(c);return WINM=new T3.MeshBasicMaterial({map:t})};
+function winTex(){if(WINT)return WINT;const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(64,170,10,64,150,170);gr.addColorStop(0,'#fff1b8');gr.addColorStop(.45,'#ffc24e');gr.addColorStop(1,'#e07a1c');g.fillStyle=gr;g.fillRect(0,0,128,256);
+ for(let k=0;k<60;k++){g.fillStyle=`rgba(255,${200+Math.random()*55|0},120,${Math.random()*.25})`;g.fillRect(Math.random()*128,Math.random()*256,10,10)}
+ g.strokeStyle='#2a1a10';g.lineWidth=5;g.lineCap='round';
+ for(let k=-12;k<14;k++){g.beginPath();g.moveTo(k*26,0);g.lineTo(k*26+256*.62,256);g.stroke();g.beginPath();g.moveTo(k*26,0);g.lineTo(k*26-256*.62,256);g.stroke()}
+ g.lineWidth=7;g.beginPath();g.moveTo(64,0);g.lineTo(64,256);g.stroke();
+ WINT=new T3.CanvasTexture(c);return WINT}
+function archWin(x,y,z,W=.48,Hr=.52){const r=W/2,sh=new T3.Shape();sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,Hr);sh.absarc(0,Hr,r,0,Math.PI,false);sh.lineTo(-r,0);
+ const gg=new T3.ShapeGeometry(sh,12),uv=gg.attributes.uv,H=Hr+r;for(let k=0;k<uv.count;k++)uv.setXY(k,(uv.getX(k)+r)/W,uv.getY(k)/H);
+ const gl=mk(gg,new T3.MeshBasicMaterial({map:winTex()}),x,y,z+.012);gl.castShadow=false;
+ /* Bogen aus Steinen */
+ const t=.09,ar=new T3.Shape();ar.moveTo(r+t,0);ar.lineTo(r+t,Hr);ar.absarc(0,Hr,r+t,0,Math.PI,false);ar.lineTo(-r-t,0);ar.lineTo(-r,0);ar.lineTo(-r,Hr);ar.absarc(0,Hr,r,Math.PI,0,true);ar.lineTo(r,0);
+ const am=mk(new T3.ExtrudeGeometry(ar,{depth:.07,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1,curveSegments:12}),mat(0xa7aec4),x,y,z);am.castShadow=false;
+ for(let k=0;k<=6;k++){const a=Math.PI*k/6;const st=mk(new T3.BoxGeometry(.012,t+.01,.085),mat(0x5f6478),x+Math.cos(a)*(r+t/2),y+Hr+Math.sin(a)*(r+t/2),z+.035);st.rotation.z=a-Math.PI/2;st.castShadow=false}
+ /* Sims */
+ mk(new T3.BoxGeometry(W+.3,.08,.16),mat(0xa7aec4),x,y-.04,z+.06);mk(new T3.BoxGeometry(W+.2,.06,.1),mat(0x8e95ab),x,y-.11,z+.03);
+ /* Schein auf der Wand */
+ const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffa040,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.35,fog:false}));s.position.set(x,y+H*.5,z+.12);s.scale.set(1.3,1.5,1);scene.add(s)}
+/* Fahne: Stoff mit Falten (gewellte Fläche), unten spitz, blau mit Goldrand und eigenem Wappen (goldener Turm mit Stern – das Zeichen des Vogts),
+   an einer Stange mit Knäufen und Kordel. Zeigt nach +z. */
+let BANT=null;
+function bannerTex(){if(BANT)return BANT;const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
+ const P=()=>{g.beginPath();g.moveTo(0,0);g.lineTo(128,0);g.lineTo(128,205);g.lineTo(64,252);g.lineTo(0,205);g.closePath()};
+ P();const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#2f5cc8');gr.addColorStop(1,'#1d3a8a');g.fillStyle=gr;g.fill();
+ g.save();P();g.clip();for(let k=0;k<400;k++){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(Math.random()*128,Math.random()*256,1,3)}g.restore();
+ g.strokeStyle='#e4b43c';g.lineWidth=7;g.beginPath();g.moveTo(9,0);g.lineTo(9,200);g.lineTo(64,242);g.lineTo(119,200);g.lineTo(119,0);g.stroke();
+ g.fillStyle='#e4b43c';g.fillRect(0,0,128,10);
+ /* Turm */
+ g.fillStyle='#f0c24a';g.fillRect(44,92,40,72);g.fillRect(38,84,52,12);for(const x of[38,52,66,80])g.fillRect(x,72,10,14);
+ g.fillStyle='#1d3a8a';g.beginPath();g.moveTo(56,164);g.lineTo(56,140);g.arc(64,140,8,Math.PI,0);g.lineTo(72,164);g.fill();g.fillRect(61,104,6,12);
+ /* Stern */
+ g.fillStyle='#f6d870';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?6:14;g.lineTo(64+Math.cos(a)*rr,48+Math.sin(a)*rr)}g.fill();
+ BANT=new T3.CanvasTexture(c);return BANT}
+function banner(x,y,z,W=.56,H=1.2){const geo=new T3.PlaneGeometry(W,H,10,14),p=geo.attributes.position;
+ for(let k=0;k<p.count;k++){const px=p.getX(k),py=p.getY(k),f=(H/2-py)/H;p.setZ(k,.03*Math.sin(px/W*Math.PI*3.2+.6)*(.3+f)+.02*f*f)}geo.computeVertexNormals();
+ const m=new T3.MeshStandardMaterial({map:bannerTex(),alphaTest:.5,side:T3.DoubleSide,roughness:.95});
+ const b=mk(geo,m,x,y-H/2,z+.07);b.castShadow=true;
+ const rod=mk(new T3.CylinderGeometry(.025,.025,W+.2,8),mat(0x3a2a1c),x,y+.01,z+.09);rod.rotation.z=Math.PI/2;
+ for(const s of[-1,1]){mk(new T3.SphereGeometry(.045,8,6),mat(0xc9a43a,IRON),x+s*(W/2+.12),y+.01,z+.09);
+  const h=mk(new T3.BoxGeometry(.04,.1,.12),mat(0x3d3f46,IRON),x+s*(W/2-.04),y+.02,z+.04)}
+ /* Quaste */
+ mk(new T3.ConeGeometry(.035,.12,6),mat(0xe4b43c),x,y-H-.02,z+.1+.02)}
 function archDoor(x,y,z){const W=.8,Hr=1.42,r=W/2,sh=new T3.Shape();sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,Hr);sh.absarc(0,Hr,r,0,Math.PI,false);sh.lineTo(-r,0);
  const geo=new T3.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false,curveSegments:14}),tx=doorTex();tx.repeat.set(1/W,1/(Hr+r));tx.offset.set(.5,0);
  const d=mk(geo,new T3.MeshStandardMaterial({map:tx,roughness:.8,metalness:0}),x,y,z);
@@ -913,8 +964,8 @@ function inst(geo,list,place){if(!list.length)return;const im=new T3.InstancedMe
   r.rotation.set(-Math.PI/2,0,alongX?Math.PI/2:0);
   hk(g,new T3.BoxGeometry(.32,.9,.32),HM.stone,ww*.25,wh+R*1.1,alongX?-dd*.15:dd*.15);
   /* Fenster und Tür auf den beiden Seiten, die zur Kamera zeigen (+x und +z) */
-  for(let a=0;a<w;a++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),basic(a===((w/2)|0)?0x2b1d12:0xffc35c),-ww/2+a+.5,a===((w/2)|0)?.7:1.55,dd/2+.03);wn.castShadow=false;if(a===((w/2)|0))wn.scale.set(1.5,3,1)}
-  for(let b=0;b<d;b++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),basic(0xffc35c),ww/2+.03,1.55,-dd/2+b+.5);wn.rotation.y=Math.PI/2;wn.castShadow=false}}}
+  for(let a=0;a<w;a++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),a===((w/2)|0)?basic(0x2b1d12):winMat(),-ww/2+a+.5,a===((w/2)|0)?.7:1.55,dd/2+.03);wn.castShadow=false;if(a===((w/2)|0))wn.scale.set(1.5,3,1)}
+  for(let b=0;b<d;b++){const wn=hk(g,new T3.PlaneGeometry(.36,.42),winMat(),ww/2+.03,1.55,-dd/2+b+.5);wn.rotation.y=Math.PI/2;wn.castShadow=false}}}
 /* Mondlichtungen: bläulicher Lichtschein am Boden (die Helligkeit für die Wachen steht in light()) */
 for(const[x,z,r]of MOONS){const p=mk(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:glowTex,color:0x7d9cff,transparent:true,opacity:.42,blending:T3.AdditiveBlending,depthWrite:false,fog:false}),x+.5,.11,z+.5);
  p.rotation.x=-Math.PI/2;p.scale.set((r+1.4)*2,(r+1.4)*2,1);p.castShadow=p.receiveShadow=false}
