@@ -456,7 +456,7 @@ const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotat
    Oben eine etwas überstehende, hellere Abdeckplatte, auf hohen Mauern Zinnen (auch mit Steintextur). */
 const WQ=[];
 function texBox(cx,cy,cz,w,h,d,tint,hide){WQ.push([cx,cy,cz,w,h,d,tint,hide||0])}
-function wallTile(i,j,h){const t=.82+rnd(i,j,7)*.18,hid=(a,b)=>tH(i+a,j+b)>=h-.01;
+function wallTile(i,j,h){const t=.82+rnd(i,j,7)*.18,hid=(a,b)=>tile(i+a,j+b)!=='d'&&tH(i+a,j+b)>=h-.01;/* Türfelder sind kein Mauerblock → Seite zur Tür sichtbar lassen */
  texBox(i+.5,h/2,j+.5,1,h,1,t,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0)|16);
  texBox(i+.5,h+.05,j+.5,1.06,.1,1.06,1.15,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0));
  /* Zinnen wie bei echten Burgen (Fotos des Besitzers): an jeder Außenkante eine schmale Brüstung, darauf Steinblöcke –
