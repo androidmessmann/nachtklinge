@@ -935,12 +935,14 @@ try{SNDON=localStorage.getItem('nk-snd')!=='off';MUSON=localStorage.getItem('nk-
 function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C()}catch(_){return}
  MASTER=AC.createGain();MASTER.gain.value=SNDON?.9:0;const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
- const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;musLoad()}
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;if(MUSIC)musLoad()}
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
  document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
 /* Hintergrundmusik (ton/musik_nacht.mp3, Higgsfield/ElevenLabs Music, Job 39bfbf13…): wird erst nach dem ersten Tippen geladen,
    läuft leise als Endlosschleife – das Ende blendet 4 s lang in den nächsten Durchlauf über, damit keine Naht zu hören ist */
+/* MUSIC=false: Stück vom Besitzer abgelehnt („viel zu eintönig, nervt nach 2 Minuten“) – Code bleibt für ein besseres Stück */
+const MUSIC=false;
 const MUS={buf:null,g:null,next:0,len:0,X:4,vol:.32};
 function musLoad(){fetch('ton/musik_nacht.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{
  const d=b.getChannelData(0);let e=d.length-1;while(e>0&&Math.abs(d[e])<.004)e--;let s0=0;while(s0<e&&Math.abs(d[s0])<.004)s0++;
@@ -1092,7 +1094,7 @@ function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||
 function closeMenu(){$('menu').hidden=true;if(menuFrom)$(menuFrom).hidden=false}
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
 document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>{audioInit();setSnd(!SNDON)}));setSnd(SNDON);
-document.querySelectorAll('[data-mus]').forEach(b=>b.addEventListener('click',()=>{audioInit();setMus(!MUSON)}));setMus(MUSON);
+document.querySelectorAll('[data-mus]').forEach(b=>{b.hidden=!MUSIC;b.addEventListener('click',()=>{audioInit();setMus(!MUSON)})});setMus(MUSON);
 $('menuX').addEventListener('click',closeMenu);
 $('next').addEventListener('click',()=>goMission(MI+1));
 /* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
