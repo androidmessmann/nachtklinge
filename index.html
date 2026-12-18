@@ -935,7 +935,7 @@ try{SNDON=localStorage.getItem('nk-snd')!=='off';MUSON=localStorage.getItem('nk-
 function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C()}catch(_){return}
  MASTER=AC.createGain();MASTER.gain.value=SNDON?.9:0;const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
- const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;ambStart();musLoad()}
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;musLoad()}
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
  document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
@@ -978,7 +978,8 @@ const SFX={
  cricket(o,t){const f=4200+Math.random()*700;for(let i=0;i<3;i++)tone(o,t+i*.07,.045,'sine',f,0,.035,.005)},
  owl(o,t){tone(o,t,.4,'sine',390,345,.1,.07);tone(o,t+.55,.65,'sine',405,330,.1,.09)}};
 function sfx(k,x,z,v,a,b){if(!AC)return;const o=sOut(x,z,v==null?1:v);if(!o)return;try{SFX[k](o,AC.currentTime+.01,a,b)}catch(_){}}
-/* Nachtwind als Dauerton, darüber Zufallsgeräusche (Fackelknistern in der Nähe, im Wald/Dorf Grillen und ab und zu eine Eule) */
+/* Zufallsgeräusche: Fackelknistern in der Nähe, im Wald/Dorf leise Grillen und ab und zu eine Eule.
+   Der frühere Nachtwind (Rauschen als Dauerton) ist raus – klang laut Besitzer „wie ein Mikro im Wind“. */
 function ambStart(){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;const g=AC.createGain();g.gain.value=.07;
  const l=AC.createOscillator();l.frequency.value=.06;const lg=AC.createGain();lg.gain.value=170;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(MASTER);s.start();l.start()}
 const AMB={px:null,pz:0,acc:0,rope:0};
@@ -991,7 +992,7 @@ function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!S
   if(g.sacc>=(g.state==='alert'?.9:.75)){g.sacc=0;sfx('gstep',g.x,g.z,g.state==='alert'?.7:.45)}}
  if(R.cl&&R.cl.ph!=='top'){AMB.rope-=dt;if(AMB.rope<=0){AMB.rope=.42;sfx('rope',R.x,R.z,.8)}}
  for(const t of torches){if(!t.lit)continue;const d=Math.hypot(t.x-R.x,t.z-R.z);if(d<7&&Math.random()<dt*7)sfx('crackle',t.x,t.z,.5)}
- if(FOREST){if(Math.random()<dt*.9)sfx('cricket',R.x+(Math.random()-.5)*14,R.z+(Math.random()-.5)*14,.6);if(Math.random()<dt*.025)sfx('owl',R.x+(Math.random()-.5)*16,R.z+(Math.random()-.5)*16,.8)}}
+ if(FOREST){if(Math.random()<dt*.35)sfx('cricket',R.x+(Math.random()-.5)*14,R.z+(Math.random()-.5)*14,.35);if(Math.random()<dt*.025)sfx('owl',R.x+(Math.random()-.5)*16,R.z+(Math.random()-.5)*16,.8)}}
 
 /* ---------- end ---------- */
 function finish(win,reason){if(S.over)return;S.over=true;sfx(win?'win':'lose');
