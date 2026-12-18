@@ -172,7 +172,7 @@ Entscheidungen des Besitzers (17.12.2026):
 ## Hauptmenü und Abspann Akt 1 (18.12.2026, Wunsch des Besitzers)
 - **Hauptmenü** (`#titlem`): erscheint bei Aufruf **ohne `?m=`** (also über den normalen Link). Titelbild `img/titel.jpg` (Higgsfield nano_banana_3, Job ada1bef1…, Ryn auf der Zinne über dem Burghof; 1600 px, Ausschnitt 24 % von links, damit Ryn im Hochformat zu sehen ist). Knöpfe: Spiel beginnen/Weiterspielen (→ erste noch nicht geschaffte Mission), Missionen, Ton/Musik, Schwierigkeit, „Ende von Akt 1“ (erst wenn geschafft), Mitwirkende. „Hauptmenü“-Knopf auch in Pause- und Endkarte (`data-home`).
 - **Akt-Ende:** Mission mit `actEnd:1` (Mission 5) → auf der Siegkarte „Ende von Akt 1“ → Tafel `#actm` mit `img/akt1.jpg` (Job f4e042df…, Ryn und Bram über dem Grundriss in der Schmiede), Geschichte (zwei Schlösser an der Schatzkammer, Schlüssel des Vogts, Burgfest in drei Tagen, Andeutung zum Diadem) und Ausblick „Akt 2 · Der Coup – kommt bald“.
-- **Abspann** (`#roll`, `CREDITS`, `openRoll`): Namen laufen 46 s nach oben, „Schneller“ = 4-fach, am Ende „Danke fürs Spielen!“. Name des Besitzers steht in `CREDIT_NAME` (vorerst der GitHub-Name „androidmessmann“ – **Besitzer fragen**, ob ein anderer Name / Testspieler genannt werden sollen; Namen Dritter nur mit Zustimmung).
+- **Abspann** (`#roll`, `CREDITS`, `openRoll`): Namen laufen 46 s nach oben, „Schneller“ = 4-fach, am Ende „Danke fürs Spielen!“. Name des Besitzers in `CREDIT_NAME`: **„Messmann“** (Wunsch des Besitzers, 18.12.2026 – nicht „androidmessmann“; das ist nur noch der GitHub-Kontoname in der Adresse). Testspieler oder andere Namen Dritter nur mit Zustimmung nennen.
 - Kosten: 2 Bilder à 0,75 Credits.
 
 ## Kamera (18.12.2026)
