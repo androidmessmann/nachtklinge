@@ -451,15 +451,16 @@ TEX.shield=canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,
 const BR=[],FOL=[],TUF=[],FLO=[],STONE=0x717b96,MORTAR=new T3.Color(0x2e3344);
 const outside=mk(new T3.PlaneGeometry(160,160),mat(0x1a2820),CX,0,CZ);outside.rotation.x=-Math.PI/2;outside.castShadow=false;
 const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;
-function wallTile(i,j,h){
- BR.push([i+.5,h/2,j+.5,.96,h,.96,MORTAR]);
- const n=Math.max(2,Math.round(h/.3)),ch=h/n;
- for(const[fx,fz]of[[1,0],[0,1]]){if(tH(i+fx,j+fz)>=h-.01)continue;
-  for(let k=0;k<n;k++){const segs=k%2?[[0,.25],[.25,.75],[.75,1]]:[[0,.5],[.5,1]];
-   for(const[a,b]of segs){const w=b-a-.035,m=(a+b)/2,y=(k+.5)*ch,out=.985+rnd(i*13+k,j*7+a*8,fx)*.025,c=col(STONE,.68+rnd(i*5+k,j*11+a*12,fz+3)*.44);
-    if(fx)BR.push([i+out,y,j+m,.07,ch*.84,w,c]);else BR.push([i+m,y,j+out,w,ch*.84,.07,c])}}}
- BR.push([i+.5,h+.04,j+.5,1.02,.08,1.02,col(STONE,1.05)]);
- if(((i+j)%2===0||tile(i,j)==='G')&&h>1.5)BR.push([i+.5,h+.27,j+.5,.5,.38,.5,col(STONE,.92)])}/* Zinnen nur auf hohen Mauern, nicht auf Innenwänden; beide Torpfeiler (G) bekommen immer eine */
+/* Mauern mit gemalter Steintextur (tex/mauer.jpg, Higgsfield): Jedes Mauerfeld wird ein Quader, verdeckte Seiten fallen weg.
+   Texturkoordinaten aus der Weltposition (knapp 3 Felder je Wiederholung) – so laufen die Steinreihen über Felder hinweg durch.
+   Oben eine etwas überstehende, hellere Abdeckplatte, auf hohen Mauern Zinnen (auch mit Steintextur). */
+const WQ=[];
+function texBox(cx,cy,cz,w,h,d,tint,hide){WQ.push([cx,cy,cz,w,h,d,tint,hide||0])}
+function wallTile(i,j,h){const t=.82+rnd(i,j,7)*.18,hid=(a,b)=>tH(i+a,j+b)>=h-.01;
+ texBox(i+.5,h/2,j+.5,1,h,1,t,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0)|16);
+ texBox(i+.5,h+.05,j+.5,1.06,.1,1.06,1.15,(hid(1,0)?1:0)|(hid(-1,0)?2:0)|(hid(0,1)?4:0)|(hid(0,-1)?8:0));
+ if(((i+j)%2===0||tile(i,j)==='G')&&h>1.5)texBox(i+.5,h+.3,j+.5,.56,.42,.56,1.05)}/* Zinnen nur auf hohen Mauern, nicht auf Innenwänden; beide Torpfeiler (G) bekommen immer eine */
+
 /* Im Dorf sind niedrige Mauern (l) Palisaden aus angespitzten Holzpfählen, in Richtung der Nachbarfelder ausgerichtet */
 function palisade(i,j){const ax=/[lUV]/.test(tile(i-1,j)+tile(i+1,j))||!/[lUV]/.test(tile(i,j-1)+tile(i,j+1));
  for(let k=0;k<4;k++){const o=-.375+k*.25,h=.85+rnd(i,j,k+40)*.22,x=i+.5+(ax?o:0),z=j+.5+(ax?0:o),c=col(0x6b4a2a,.75+rnd(i,j,k+44)*.35);
@@ -769,6 +770,17 @@ if(PAVE.length){const tx=new T3.TextureLoader().load('tex/pflaster.jpg');tx.wrap
   const b=k*4;idx.push(b,b+3,b+2,b,b+2,b+1)});
  const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(pos,3));geo.setAttribute('normal',new T3.BufferAttribute(nor,3));geo.setAttribute('uv',new T3.BufferAttribute(uv,2));geo.setAttribute('color',new T3.BufferAttribute(cl,3));geo.setIndex(idx);
  const pv=new T3.Mesh(geo,new T3.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.92,metalness:0}));pv.receiveShadow=true;scene.add(pv)}
+/* Alle Mauerquader in eine Form: je sichtbarer Seite 4 Ecken, Texturkoordinaten = Weltlage × 0,34 (knapp 3 Felder je Wiederholung, Steinreihe ≈ 0,5 hoch) */
+if(WQ.length){const P=[],N=[],U=[],C=[],I=[],F=[[1,0,0,1],[-1,0,0,2],[0,0,1,4],[0,0,-1,8],[0,1,0,0],[0,-1,0,16]];
+ for(const[cx,cy,cz,w,h,d,t,hide]of WQ)for(const[nx,ny,nz,bit]of F){if(bit&&hide&bit)continue;if(ny<0&&hide&16)continue;
+  const ax=nx?[0,0,1]:[1,0,0],ay=ny?[0,0,1]:[0,1,0],hw=[w/2,h/2,d/2],c=[cx+nx*hw[0],cy+ny*hw[1],cz+nz*hw[2]],ex=ax.map((v,k)=>v*hw[k]),ey=ay.map((v,k)=>v*hw[k]),b=P.length/3;
+  for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const x=c[0]+ex[0]*sx+ey[0]*sy,y=c[1]+ex[1]*sx+ey[1]*sy,z=c[2]+ex[2]*sx+ey[2]*sy;P.push(x,y,z);N.push(nx,ny,nz);
+   U.push((nx?z:x)*.34,(ny?z:y)*.34);C.push(t,t,t)}
+  /* Drehsinn so, dass die Vorderseite nach außen zeigt */
+  if((nx>0||nz<0||ny>0))I.push(b,b+2,b+1,b,b+3,b+2);else I.push(b,b+1,b+2,b,b+2,b+3)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('uv',new T3.Float32BufferAttribute(U,2));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);
+ const tx=new T3.TextureLoader().load('tex/mauer.jpg');tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const wm=new T3.Mesh(g,new T3.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.9,metalness:0,color:0xc4c8d6}));wm.castShadow=wm.receiveShadow=true;scene.add(wm)}
 {const im=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),BR.length),d=new T3.Object3D();
  BR.forEach((b,k)=>{d.position.set(b[0],b[1],b[2]);d.rotation.set(0,b[7]||0,0);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(k,d.matrix);im.setColorAt(k,b[6])});
  im.castShadow=im.receiveShadow=true;scene.add(im)}
