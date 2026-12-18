@@ -152,6 +152,8 @@ Entscheidungen des Besitzers (17.12.2026):
 ## Holzkisten (18.12.2026, Wunsch des Besitzers: detailreicher, mit Holztextur)
 - `crate()` baut jetzt eine Kiste mit Brettern (Holztextur selbst gezeichnet per Canvas in `woodTex`: Maserung, Astlöcher, Fugen, Kantenschatten), dunklem Rahmen an allen 12 Kanten, Querstrebe auf jeder Seite und dem Deckel, Nagelköpfen. Alles in einer gemeinsamen Form (`crateGeo`, 2 Materialgruppen) → wenig Zeichenaufwand. Drei Holzvarianten, Auswahl nach Position. Kostet keine Credits.
 
+- Bergfried-Tür in Mission 1 (`archDoor`, 18.12.2026, Wunsch des Besitzers): Rundbogentür als ein Stück, senkrechte Bretter mit Maserung (`doorTex`, Canvas), dunkler als vorher, Eisenbänder mit Nägeln, Ring. Vom Besitzer gelobt („sieht doch gut aus“).
+
 ## Kamera (18.12.2026)
 - Besitzer und Tochter: Beim Verschieben der Karte (Laufwege beobachten, mit der Schleuder zielen) sprang sie nach ~2 s zurück auf Ryn – sehr nervig. Jetzt bleibt die Karte nach Verschieben/Zoomen stehen, bis Ryn gut 1,5 Felder weitergelaufen ist (`manual` = Ryns Position beim Verschieben), am Seil (nicht oben) oder bei Missionsende.
 

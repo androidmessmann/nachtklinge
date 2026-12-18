@@ -190,10 +190,7 @@ const MISSIONS=[
   for(const i of[12,18]){mk(new T3.BoxGeometry(.52,.74,.08),mat(0x3b3428),i+.5,2.45,1.02);mk(new T3.PlaneGeometry(.36,.58),basic(0xffc35c),i+.5,2.45,1.07).castShadow=false}
   for(const i of[13,17]){mk(new T3.BoxGeometry(.56,1.15,.04),mat(0x2b55b8),i+.5,2.2,1.06);mk(new T3.BoxGeometry(.2,.2,.03),mat(0xe4b43c),i+.5,2.3,1.09).rotation.z=Math.PI/4;mk(new T3.CylinderGeometry(.03,.03,.7,6),mat(0x5a3a1e),i+.5,2.8,1.09).rotation.z=Math.PI/2}
   mk(new T3.BoxGeometry(1.08,1.86,.12),mat(0x5c6479),15.5,.93,1.04);
-  mk(new T3.BoxGeometry(.8,1.42,.1),mat(0xa2672f),15.5,.81,1.1);
-  mk(new T3.CircleGeometry(.4,14,0,Math.PI),new T3.MeshStandardMaterial({color:0xa2672f,roughness:.85,flatShading:true,side:T3.DoubleSide}),15.5,1.52,1.155).castShadow=false;
-  for(const y of[.45,1.15])mk(new T3.BoxGeometry(.82,.06,.04),mat(0x3a3c44,IRON),15.5,y,1.17);
-  mk(new T3.TorusGeometry(.06,.015,6,12),mat(0x3a3c44,IRON),15.75,.85,1.18);
+  archDoor(15.5,.1,1.05);
   mk(new T3.BoxGeometry(1.3,.12,.35),mat(0x7a849c),15.5,.06,1.2);
   mk(new T3.BoxGeometry(2.0,.5,.96),mat(0x6a7490),11,2.45,15.5);
   for(let k=0;k<6;k++)mk(new T3.BoxGeometry(.05,.5,.05),mat(0x3d4048,IRON),10.15+k*.34,1.95,15.5);
@@ -666,6 +663,21 @@ function woodTex(){const c=document.createElement('canvas');c.width=c.height=256
   const sh=g.createLinearGradient(0,y,0,y+64);sh.addColorStop(0,'rgba(255,230,190,.16)');sh.addColorStop(.12,'rgba(0,0,0,0)');sh.addColorStop(.85,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(30,15,5,.35)');g.fillStyle=sh;g.fillRect(0,y,256,64);
   g.fillStyle='#2e1a0c';g.fillRect(0,y,256,3)}
  const t=new T3.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+/* Rundbogentür aus senkrechten Brettern (Holzmaserung per Canvas), dunkles Eichenholz, Eisenbänder mit Nägeln, Ring (Bergfried, Mission 1) */
+function doorTex(){const c=document.createElement('canvas');c.width=256;c.height=512;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),n=5,w=256/n;
+ for(let k=0;k<n;k++){const x=k*w,l=R(.82,1.1);g.fillStyle=`rgb(${104*l|0},${62*l|0},${30*l|0})`;g.fillRect(x,0,w,512);
+  for(let m=0;m<14;m++){const xx=x+R(3,w-3),a=R(1,3),f=R(.008,.03),ph=R(0,6);g.strokeStyle=`rgba(${R(35,60)|0},${R(18,32)|0},8,${R(.25,.55)})`;g.lineWidth=R(.7,2);g.beginPath();
+   for(let y=0;y<=512;y+=10){const v=xx+Math.sin(y*f+ph)*a;y?g.lineTo(v,y):g.moveTo(v,y)}g.stroke()}
+  if(Math.random()<.6){const kx=x+R(12,w-12),ky=R(40,470);g.fillStyle='rgba(40,20,6,.8)';g.beginPath();g.ellipse(kx,ky,R(3,5),R(5,8),0,0,7);g.fill();
+   g.strokeStyle='rgba(50,26,8,.45)';g.lineWidth=1.2;for(let r=1;r<4;r++){g.beginPath();g.ellipse(kx,ky,3+r*2.5,7+r*5,0,0,7);g.stroke()}}
+  const sh=g.createLinearGradient(x,0,x+w,0);sh.addColorStop(0,'rgba(255,220,170,.12)');sh.addColorStop(.15,'rgba(0,0,0,0)');sh.addColorStop(.8,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(20,8,0,.4)');g.fillStyle=sh;g.fillRect(x,0,w,512);
+  g.fillStyle='#1a0d05';g.fillRect(x,0,3,512)}
+ const t=new T3.CanvasTexture(c);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+function archDoor(x,y,z){const W=.8,Hr=1.42,r=W/2,sh=new T3.Shape();sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,Hr);sh.absarc(0,Hr,r,0,Math.PI,false);sh.lineTo(-r,0);
+ const geo=new T3.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false,curveSegments:14}),tx=doorTex();tx.repeat.set(1/W,1/(Hr+r));tx.offset.set(.5,0);
+ const d=mk(geo,new T3.MeshStandardMaterial({map:tx,roughness:.8,metalness:0}),x,y,z);
+ const ir=mat(0x2e3036,IRON);for(const h of[.35,1.05]){mk(new T3.BoxGeometry(.82,.07,.03),ir,x,y+h,z+.115);for(const o of[-.3,-.1,.1,.3])mk(new T3.BoxGeometry(.035,.035,.02),mat(0x55585f,IRON),x+o,y+h,z+.135)}
+ mk(new T3.TorusGeometry(.06,.015,6,12),ir,x+.25,y+.75,z+.13);mk(new T3.BoxGeometry(.05,.05,.02),ir,x+.25,y+.82,z+.12);return d}
 function crateGeo(){if(CRATE)return CRATE;const parts=[[],[]],M4=T3.Matrix4,add=(geo,m,k)=>{geo=geo.index?geo.toNonIndexed():geo;geo.applyMatrix4(m);parts[k].push(geo)};
  add(new T3.BoxGeometry(.92,.92,.92),new M4(),0);
  const at=(x,y,z,rx=0,ry=0,rz=0)=>new M4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),new T3.Vector3(1,1,1));
