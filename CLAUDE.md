@@ -104,6 +104,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - Startbild ist `img/dorf.jpg`; Mission 4 „Der Turm“ steht als „kommt bald“ in der Liste.
 - **Erster Test des Besitzers (17.12.2026):** im 2. Versuch geschafft. Erster Eindruck: „das Dorf ist total hell“, aber Fackellöschen macht gut Dunkelheit. Hohe Fackeln mit der Schleuder gelöscht – „dann ist es easy“. Vorschlag Laternenwache an der Sperre wurde **abgelehnt – Mission 3 bleibt so (abgenommen 17.12.2026)**: Der Besitzer hat den 2. Versuch sehr vorsichtig gespielt und Laufwege lange beobachtet; er hält sie deshalb nicht für zu leicht. Idee Laternenwache für später aufheben (z. B. Mission 4/5).
 
+- **Feinschliff (18.12.2026):** Besitzer: In der Werkstatt erkennt man zu wenig Schmiede, der Amboss sah merkwürdig aus; Tochter hatte nicht gelesen, dass die Schleuder in der Truhe liegt, und wurde mehrmals an den hohen Fackeln erwischt. Jetzt:
+  - Neues Kartenzeichen **M = Esse** (statt Kiste bei 22,12; gleiche Regeln wie Kiste): gemauerter Herd mit glühender Kohle, Rauchfang, Kamin mit Rauch, Blasebalg, Funken (`forge`/`forgeUpd`). **Nur Optik, kein Spiel-Licht** – Schwierigkeit unverändert.
+  - Amboss neu (`anvilGeo`): Seitenprofil als Form ausgezogen (Füße, Taille, Bahn, spitzes Horn), auf Holzklotz, quer zur Kamera, Hammer obenauf.
+  - `smithy()` in `decor`: Werkzeugbrett (Hämmer, Zangen, Hufeisen) an der Nordmauer, Schild mit goldenem Amboss am Eingang.
+  - Truhe: goldene Lichtsäule + aufsteigendes Funkeln, pulsierender Schein (`chestUpd`), bis sie geöffnet ist. **Goldener Pfeil am Bildrand** (`#chestArrow`), solange die Truhe nicht im Bild ist. Beim Start Hinweis „Zuerst die Schleuder holen …“. Kommt Ryn ohne Schleuder näher als 6 Felder an eine hohe Fackel: „Halt! Ohne Schleuder …“ (einmal je Annäherung, `S.slingWarn`).
+
 ## Mission 4 „Der Turm“ (17.12.2026, entschärft und abgenommen am 18.12.2026)
 - Karte 24×20 aus `tools/turmkarte.py`. Ryn allein (`solo`), Schleuder ab Start (`sling`, keine Truhe). Ein- und Ausgang: Mauerloch (E) im Südwesten. Ziel: Grundriss der Burg oben auf dem Wachturm (`S.got`, danach zurück zum Mauerloch).
 - Neue Kartenzeichen: Z hoher Turm (Höhe 6, `WH.Z`), L Kletterstelle am Turmfuß. `wallTorch(x,z,y,out)` = Wandfackel in beliebiger Höhe (nur mit Wasserkugel löschbar); Fackeln haben jetzt `fy` = Flammenhöhe (Zielpunkt der Wasserkugel).

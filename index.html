@@ -26,6 +26,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px;border:1px solid rgba(239,230,210,.22);background:rgba(9,12,24,.84);display:inline-grid;place-items:center}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
+#chestArrow{position:fixed;z-index:2;width:0;height:0;border-top:20px solid transparent;border-bottom:20px solid transparent;border-left:40px solid #ffd36b;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 10px rgba(255,200,80,.95));pointer-events:none;animation:arrowPulse 1s ease-in-out infinite}
+@keyframes arrowPulse{50%{opacity:.55}}
 #doorb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
 #stone,#water{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
@@ -82,6 +84,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </div>
 </div>
 <button id="doorb" hidden>Tür schließen</button>
+<div id="chestArrow" hidden aria-hidden="true"></div>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
   <div id="ammo" hidden>
@@ -273,7 +276,7 @@ const MISSIONS=[
 "YY,,,,,,,,,,,XXX,Tp,BXXX,Y",
 "YY,XXX,,,W,ppXXX,,p,,,,,,Y",
 "YY,XXX,B,,pp,C,,,,plllll,Y",
-"YY,XXX,,,p,,ppppp,p,N,ClBY",
+"YY,XXX,,,p,,ppppp,p,N,MlBY",
 "YY,,,C,,p,,,T,,,,pp,,,Ql,Y",
 "YY,,,,,p,,,,,,,,R,,,,R,l,Y",
 "YYB,,,pXXX,,,,XXXT,lllll,Y",
@@ -297,7 +300,8 @@ const MISSIONS=[
  decor(){
   for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>17&&x<21&&z<0)continue;
    const a=Math.round(x*4),b=Math.round(z*4);if(rnd(a,b,80)<.2)continue;tree(x+(rnd(a,b,81)-.5)*.6,z+(rnd(a,b,82)-.5)*.6,.75+rnd(a,b,83)*.4)}
-  for(let z=-8;z<0;z++)BR.push([19,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(19,z)*.2)])}},
+  for(let z=-8;z<0;z++)BR.push([19,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(19,z)*.2)]);
+  smithy(21.2,11.88,19.2,11.5)}},
 {name:'Der Turm',img:'img/turm.jpg',outImg:'img/burg_innen.jpg',
  story:'Endlich sagt Ryn die Wahrheit: Sie will das Sternendiadem aus der Schatzkammer des Vogts – hinter Brams eigenem Meisterschloss. Wo die Schatzkammer liegt, zeigt nur der Grundriss der Burg. Und der liegt oben auf dem Wachturm.',
  text:'Schlüpf durch das Mauerloch in den Vorhof, klettere an der Turmwand hoch und hol den Grundriss. Am Seil kannst du dich weder verstecken noch fliehen: Lösch vorher die Wandfackeln mit der Schleuder und achte auf die Wache auf dem Gerüst. Dann zurück zum Mauerloch.',
@@ -403,8 +407,8 @@ const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:6,w:1.2,b:1.3,d:1.2};
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbht'.includes(c)};
-const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwb'.includes(c)};
+const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtM'.includes(c)};
+const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbM'.includes(c)};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -521,7 +525,15 @@ function chest(i,j){const g=new T3.Group();g.position.set(i+.5,.1,j+.5);g.rotati
  for(const x of[-.26,.26])mk(new T3.BoxGeometry(.05,.44,.5),mat(0x3d3f46,IRON),x,.22,0,g);
  mk(new T3.BoxGeometry(.1,.12,.03),mat(0xc9a43a,IRON),0,.36,.26,g);
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));gl.position.set(0,.6,0);gl.scale.set(1.6,1.6,1);g.add(gl);
- CHEST={x:i+.5,z:j+.5,lid,glow:gl}}
+ /* Lichtsäule und Funkeln: Die Truhe soll man schon von Weitem sehen (Testspielerin hatte die Schleuder übersehen) */
+ const bm=new T3.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.22,blending:T3.AdditiveBlending,depthWrite:false,fog:false,side:T3.DoubleSide});
+ const beam=new T3.Mesh(new T3.CylinderGeometry(.16,.3,4.2,10,1,true),bm);beam.position.set(i+.5,2.2,j+.5);scene.add(beam);
+ const sg=new T3.BufferGeometry();sg.setAttribute('position',new T3.BufferAttribute(new Float32Array(24),3));
+ const sp=new T3.Points(sg,new T3.PointsMaterial({map:glowTex,color:0xfff0a0,size:7*renderer.getPixelRatio(),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false}));scene.add(sp);
+ CHEST={x:i+.5,z:j+.5,lid,glow:gl,beam,sp,sg}}
+function chestUpd(){if(!CHEST)return;const C=CHEST,on=!S.sling;C.beam.visible=C.sp.visible=on;if(!on)return;
+ const f=.5+.5*Math.sin(AT*3);C.glow.material.opacity=.6+.35*f;C.glow.scale.setScalar(1.6+.5*f);C.beam.material.opacity=.12+.14*f;
+ const a=C.sg.attributes.position.array;for(let k=0;k<8;k++){const p=(AT*.45+k/8)%1,r=.35-.2*p;a[k*3]=C.x+Math.cos(k*2.4+p*4)*r;a[k*3+1]=.4+p*2.6;a[k*3+2]=C.z+Math.sin(k*2.4+p*4)*r}C.sg.attributes.position.needsUpdate=true}
 /* Wachturm (V): Holzgerüst mit Plattform in 1,25 Höhe – die Wache oben ist für Ryn nicht erreichbar */
 const TOWER_H=1.25;
 function tower(i,j){const x=i+.5,z=j+.5,w=mat(0x5a3d22),d=mat(0x6b4a2a);
@@ -555,9 +567,58 @@ function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75,fog:false}));gl.position.set(0,.3,0);gl.scale.set(1.7,1.7,1);q.add(gl);
  const mark=new T3.Mesh(new T3.RingGeometry(.3,.4,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.5,depthWrite:false,fog:false}));mark.rotation.x=-Math.PI/2;mark.renderOrder=3;mark.position.set(i+.5,.17,j+.5);scene.add(mark);
  CLIMB={i,j,x:i+.5,z:j+.5,fx,fz,h,top,d,rope,item:q,mark}}
-function anvil(i,j){const x=i+.5,z=j+.5;mk(new T3.CylinderGeometry(.2,.26,.5,8),mat(0x5a3d22),x,.35,z);
- const a=mk(new T3.BoxGeometry(.62,.2,.26),mat(0x3a3c44,IRON),x,.7,z);a.rotation.y=.4;
- const h=mk(new T3.ConeGeometry(.12,.3,6),mat(0x3a3c44,IRON),x+Math.cos(.4)*.42,.72,z-Math.sin(.4)*.42);h.rotation.z=-Math.PI/2;h.rotation.y=.4}
+/* Amboss: Seitenansicht (Füße, Taille, Bahn, spitzes Horn, Ende) als Profil ausgezogen, Horn läuft auch in der Breite spitz zu.
+   Steht auf einem Holzklotz, quer zur Kamera, damit man die typische Form sofort erkennt. Hammer liegt obenauf. */
+let ANVG=null;
+function anvilGeo(){if(ANVG)return ANVG;const P=[[-.24,0],[.24,0],[.24,.04],[.13,.09],[.11,.18],[.3,.24],[.3,.33],[-.2,.33],[-.32,.325],[-.42,.31],[-.48,.298],[-.41,.284],[-.3,.262],[-.2,.236],[-.11,.18],[-.13,.09],[-.24,.04]],sh=new T3.Shape();
+ P.forEach(([x,y],k)=>k?sh.lineTo(x,y):sh.moveTo(x,y));const g=new T3.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1,steps:1});g.translate(0,0,-.1);
+ const p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);if(x<-.2)p.setZ(k,p.getZ(k)*(1-Math.min(1,(-.2-x)/.28)*.8))}g.computeVertexNormals();return ANVG=g}
+function anvil(i,j){const x=i+.5,z=j+.5,g=new T3.Group();g.position.set(x,0,z);g.rotation.y=Math.PI/4+.15;scene.add(g);
+ mk(new T3.CylinderGeometry(.21,.25,.5,9),mat(0x6b4524),0,.35,0,g);for(const y of[.2,.5])mk(new T3.TorusGeometry(.225,.018,4,12),mat(0x3d3f46,IRON),0,y,0,g).rotation.x=Math.PI/2;
+ mk(anvilGeo(),mat(0x4a4d57,{metalness:.55,roughness:.35,emissive:0x15161a}),0,.6,0,g);
+ mk(new T3.BoxGeometry(.5,.012,.2),mat(0x9aa0ad,{metalness:.7,roughness:.25}),.05,.937,0,g);/* blanke Bahn */
+ const hm=new T3.Group();hm.position.set(.12,.97,.03);hm.rotation.y=.5;g.add(hm);
+ mk(new T3.CylinderGeometry(.018,.022,.36,5),mat(0x7a5030),0,0,0,hm).rotation.z=Math.PI/2;mk(new T3.BoxGeometry(.07,.07,.13),mat(0x3d3f46,IRON),.17,.01,0,hm)}
+/* Esse (M): gemauerter Herd mit glühender Kohle, Rauchfang und Kamin, Blasebalg daneben. Nur Optik – gibt kein Spiel-Licht,
+   damit sich die Schwierigkeit der Werkstatt nicht ändert. */
+/* Werkzeugbrett an der Nordmauer der Werkstatt und Schild mit Amboss am Eingang (Mission 3) */
+function smithy(bx,bz,sx,sz){const w=mat(0x6b4524),ir=mat(0x8a8f9c,{metalness:.5,roughness:.35,emissive:0x2a1a10});
+ for(const o of[-.62,.62])mk(new T3.BoxGeometry(.08,1.5,.08),w,bx+o,.75,bz);mk(new T3.BoxGeometry(1.4,.75,.05),mat(0xa07a50,{emissive:0x3a1c08}),bx,1.05,bz);
+ for(let k=0;k<3;k++){const x=bx-.45+k*.3;mk(new T3.CylinderGeometry(.022,.026,.4,5),mat(0x4a3220),x,1.0,bz+.06);mk(new T3.BoxGeometry(.17,.08,.08),ir,x,1.22,bz+.06)}
+ for(const o of[.28,.46]){mk(new T3.BoxGeometry(.025,.42,.025),ir,bx+o-.03,1.02,bz+.06).rotation.z=.1;mk(new T3.BoxGeometry(.025,.42,.025),ir,bx+o+.03,1.02,bz+.06).rotation.z=-.1}
+ for(let k=0;k<3;k++)mk(new T3.TorusGeometry(.06,.016,4,10,Math.PI*1.4),ir,bx+.62-.13*k,.9,bz+.07).rotation.z=-Math.PI*.2;
+ /* Schild: Pfosten mit Ausleger, Brett mit goldenem Amboss und Hammer */
+ mk(new T3.BoxGeometry(.1,2.1,.1),w,sx,1.05,sz);mk(new T3.BoxGeometry(.75,.07,.07),w,sx-.36,1.95,sz);
+ const cvs=document.createElement('canvas');cvs.width=128;cvs.height=96;const c=cvs.getContext('2d');c.fillStyle='#3b2616';c.fillRect(0,0,128,96);c.strokeStyle='#c9a43a';c.lineWidth=5;c.strokeRect(4,4,120,88);
+ c.fillStyle='#e8c45a';c.beginPath();[[22,40],[96,40],[96,50],[84,54],[74,58],[80,72],[90,72],[90,80],[40,80],[40,72],[50,72],[56,58],[44,54],[30,50],[16,46]].forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();
+ c.save();c.translate(70,26);c.rotate(-.5);c.fillRect(-26,-3,40,6);c.fillRect(10,-10,14,20);c.restore();
+ const tx=new T3.CanvasTexture(cvs),sm=new T3.MeshStandardMaterial({map:tx,roughness:.8,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.45});
+ for(const dx of[-.08,.08])mk(new T3.CylinderGeometry(.008,.008,.22,4),ir,sx-.6+dx,1.82,sz);
+ const b=new T3.Mesh(new T3.BoxGeometry(.62,.46,.04),[w,w,w,w,sm,sm]);b.position.set(sx-.6,1.48,sz);b.rotation.y=Math.PI/4;b.castShadow=true;scene.add(b)}
+let FORGE=null;
+function forge(i,j){const x=i+.5,z=j+.5,g=new T3.Group();g.position.set(x,0,z);scene.add(g);const st=mat(0x9a8676,{emissive:0x3a1a08}),st2=mat(0x6e5e54,{emissive:0x2a1206});
+ mk(new T3.BoxGeometry(.86,.62,.8),st,0,.41,-.04,g);for(let k=0;k<4;k++)mk(new T3.BoxGeometry(.9,.05,.84),k%2?st2:st,0,.14+k*.16,-.04,g);
+ mk(new T3.BoxGeometry(.9,.08,.84),st2,0,.76,-.04,g);
+ mk(new T3.BoxGeometry(.6,.04,.52),mat(0x241612),0,.8,-.02,g);
+ const coal=new T3.MeshBasicMaterial({color:0xff6a1f,fog:false}),hot=new T3.MeshBasicMaterial({color:0xffc060,fog:false});
+ for(let k=0;k<10;k++){const c=mk(new T3.DodecahedronGeometry(.055+rnd(i,j,k)*.03,0),k%3?coal:hot,(rnd(i,j,k+20)-.5)*.46,.83,(rnd(i,j,k+40)-.5)*.38-.02,g);c.castShadow=false}
+ for(const sx of[-.36,.36])mk(new T3.BoxGeometry(.08,.9,.08),mat(0x4a3220),sx,1.24,-.38,g);
+ const hood=mk(new T3.CylinderGeometry(.17,.5,.5,4,1),mat(0x8a5a3a,{emissive:0x4a1e08}),0,1.68,-.2,g);hood.rotation.y=Math.PI/4;
+ mk(new T3.BoxGeometry(.32,1.35,.32),mat(0x8a5a3a,{emissive:0x24100a}),0,2.55,-.24,g);for(let k=0;k<5;k++)mk(new T3.BoxGeometry(.34,.035,.34),mat(0x5a3a28),0,2.0+k*.25,-.24,g);mk(new T3.BoxGeometry(.42,.08,.42),mat(0x3d3f46),0,3.24,-.24,g);
+ /* Blasebalg an der Seite zur Mauer */
+ const b=new T3.Group();b.position.set(.52,.62,.12);b.rotation.set(0,-.3,.35);g.add(b);
+ mk(new T3.BoxGeometry(.06,.04,.42),mat(0x6b4524),0,.09,0,b);mk(new T3.BoxGeometry(.06,.04,.42),mat(0x6b4524),0,-.09,0,b);
+ mk(new T3.CylinderGeometry(.13,.04,.36,6),mat(0x5a3418),0,0,.02,b).rotation.x=Math.PI/2;
+ mk(new T3.CylinderGeometry(.02,.02,.2,5),mat(0x3d3f46,IRON),0,0,-.3,b).rotation.x=Math.PI/2;
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xff7a2a,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8,fog:false}));gl.position.set(x,1.05,z);gl.scale.set(2.2,1.6,1);scene.add(gl);
+ const smoke=[0,1,2,3].map(()=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0x9aa0ae,transparent:true,opacity:0,depthWrite:false}));scene.add(s);return s});
+ const sg=new T3.BufferGeometry();sg.setAttribute('position',new T3.BufferAttribute(new Float32Array(18),3));
+ scene.add(new T3.Points(sg,new T3.PointsMaterial({map:glowTex,color:0xffa040,size:5*renderer.getPixelRatio(),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false})));
+ FORGE={x,z:z-.02,coal,hot,gl,smoke,sg,cx:x,cz:z-.24}}
+function forgeUpd(){if(!FORGE)return;const F=FORGE,f=.85+.15*Math.sin(AT*2.3)+.06*Math.sin(AT*7.1);
+ F.coal.color.setRGB(1,.3+.12*f,.08);F.gl.material.opacity=.55+.3*f;
+ F.smoke.forEach((s,k)=>{const p=(AT*.18+k/4)%1;s.position.set(F.cx+Math.sin(p*5+k)*.15+p*.4,3.3+p*1.8,F.cz-p*.2);s.material.opacity=(1-p)*.3*Math.min(1,p*5);s.scale.setScalar(.35+p*.8)});
+ const a=F.sg.attributes.position.array;for(let k=0;k<6;k++){const p=(AT*.6+k/6)%1;a[k*3]=F.x+Math.sin(p*8+k*2)*.18;a[k*3+1]=.85+p*.8;a[k*3+2]=F.z+Math.cos(p*6+k)*.14-.05}F.sg.attributes.position.needsUpdate=true}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
 
 /* ---------- Burg innen ---------- */
@@ -631,10 +692,10 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
  if(WH[c]){wallTile(i,j,WH[c]);continue}
- if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNV'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else stones(i,j);
+ if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNVM'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
- else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
+ else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='M')forge(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
  else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j)}
 if(M.decor)M.decor();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -953,6 +1014,11 @@ function reset(){
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
  setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
 function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||S.got)?1:0]}
+/* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
+function chestArrow(){const el=$('chestArrow');if(!CHEST||S.sling||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(CHEST.x,.6,CHEST.z),m=44;
+ const inside=px>r.left+m&&px<r.right-m&&py>r.top+m+40&&py<r.bottom-m-50;if(inside){el.hidden=true;return}
+ const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
+ el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 function toast(m){setHint(m,true);toastT=4.5}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
@@ -1039,7 +1105,9 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
   else if(it.k==='climb'){if(Math.hypot(CLIMB.x-R.x,CLIMB.z-R.z)<.35){startClimb(false);return}else if(!R.path.length)R.intent=null}}
  if(CAGE&&!bram.freed&&Math.hypot(gate.i+.5-R.x,gate.j+.5-R.z)<1.5){gate.open=true;sfx('creak',gate.i+.5,gate.j+.5);bram.freed=true;bram.sit=false;S.trail=[{x:R.x,z:R.z}];bram.ti=0;setObj();toast(M.freeMsg);if(R.intent&&R.intent.k==='free'){R.intent=null;R.path=[]}}
  /* Truhe in Brams Werkstatt: Ryn öffnet sie im Vorbeigehen und hat ab dann die Schleuder */
- if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;ammoShow();setObj();toast(M.slingMsg)}
+ if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;$('chestArrow').hidden=true;ammoShow();setObj();toast(M.slingMsg)}
+ /* Ohne Schleuder zur Sperre: rechtzeitig warnen (die Turmwachen sehen Ryn an den hohen Fackeln sofort) */
+ if(CHEST&&!S.sling){const near=torches.some(t=>t.high&&t.lit&&Math.hypot(t.x-R.x,t.z-R.z)<6);if(near&&!S.slingWarn){S.slingWarn=true;toast('Halt! Ohne Schleuder kommst du an den hohen Fackeln nicht vorbei. Hol sie zuerst aus Brams Truhe – folge dem goldenen Pfeil.')}else if(!near&&!torches.some(t=>t.high&&Math.hypot(t.x-R.x,t.z-R.z)<8))S.slingWarn=false}
  stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
  R.running=R.run&&R.moving;R.hid='Bv'.includes(tile(R.x|0,R.z|0));
  /* Schreibtisch des Vogts: Notizen im Vorbeigehen einstecken */
@@ -1269,7 +1337,7 @@ $('pause').addEventListener('click',openPause);
 $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
-$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false});
+$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false;if(CHEST&&!S.sling&&S.t<1)toast('Zuerst die Schleuder holen: Der goldene Pfeil zeigt dir den Weg zu Brams Truhe.')});
 /* Texte der aktuellen Mission */
 document.title='Nachtklinge – '+M.name;cv.setAttribute('aria-label','Spielfeld: '+M.name+' bei Nacht in 3D');
 $('objn').textContent=$('bh').textContent=M.name;$('bs').textContent='Nachtklinge · Mission '+MI;$('ps').textContent=M.name;
@@ -1346,6 +1414,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!manual){const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
  target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=!ryn.cl||ryn.cl.ph==='top';
  if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
+ forgeUpd();chestUpd();chestArrow();
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}

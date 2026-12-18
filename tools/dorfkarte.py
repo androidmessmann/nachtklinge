@@ -37,10 +37,10 @@ path([(19, 4), (19, 5), (18, 6), (18, 13)])
 for (x0, z0, w, d) in [(3, 5, 4, 3), (10, 5, 3, 3), (3, 10, 3, 3), (13, 9, 3, 2), (7, 15, 3, 3), (14, 15, 3, 3), (21, 8, 3, 2)]:
     rect(x0, z0, w, d, 'X')
 
-# Werkstatt: niedrige Mauer an drei Seiten, offen nach Westen; Truhe Q, Amboss N, Kiste, Löschfass
+# Werkstatt: niedrige Mauer an drei Seiten, offen nach Westen; Truhe Q, Amboss N, Esse M (Schmiedefeuer mit Kamin), Löschfass
 for i in range(19, 24): put(i, 11, 'l'); put(i, 15, 'l')
 for j in range(11, 16): put(23, j, 'l')
-put(22, 13, 'Q'); put(22, 12, 'C'); put(21, 14, 'R'); put(20, 12, 'N')
+put(22, 13, 'Q'); put(22, 12, 'M'); put(21, 14, 'R'); put(20, 12, 'N')
 
 # Brunnen, Fackeln, Deckung
 put(9, 10, 'W')
@@ -55,7 +55,7 @@ put(3, 18, 'S')
 # Wachtürme links und rechts der Sperre (V): Wachen dort sind nicht erreichbar
 put(13, 7, 'V'); put(24, 7, 'V')
 
-def walk(c): return c not in 'YXlTWCRQUNVIF#'
+def walk(c): return c not in 'YXlTWCRQUNVIFM#'
 def bfs(s):
     seen = {s}; q = deque([s])
     while q:
