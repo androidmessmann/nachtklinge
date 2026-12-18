@@ -97,7 +97,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     </dl>
     <p class="tip">Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Fackeln verlängern den Kegel – gelöschte Fackeln verkürzen ihn. In Büschen bist du unsichtbar. Bewusstlose Wachen werden von anderen gefunden.</p>
     <div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p>
-    <button class="alt" data-snd>Ton: an</button>
+    <div class="diff snd"><button class="alt" data-snd>Ton: an</button><button class="alt" data-mus>Musik: an</button></div>
     <button id="go">Mission starten</button>
     <button class="alt" data-menu>Alle Missionen</button>
   </div>
@@ -106,7 +106,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="card"><h1>Nachtklinge</h1><p class="sub">Die Missionen</p><div id="mlist"></div><button id="menuX" class="alt">Zurück</button></div>
 </div>
 <div class="modal" id="pausem" hidden>
-  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><button class="alt" data-snd>Ton: an</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
+  <div class="card"><h1>Pause</h1><p class="sub" id="ps"></p><button id="resume">Weiter</button><button id="restart" class="alt">Mission neu starten</button><div class="diff snd"><button class="alt" data-snd>Ton: an</button><button class="alt" data-mus>Musik: an</button></div><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
 </div>
 <div class="modal" id="endm" hidden>
   <div class="card"><h1 id="eh">Entkommen!</h1><p class="sub" id="es"></p><div class="style" id="style"></div><p id="sdesc"></p><p class="small" id="estat"></p><img id="eimg" class="tafel mid" alt="" hidden><p class="story" id="eout" hidden></p><button id="next" hidden></button><button id="again">Nochmal spielen</button><button class="alt" data-menu>Alle Missionen</button><div class="diff"><button data-d="easy">Entspannt</button><button data-d="normal">Normal</button></div><p class="small diffd"></p></div>
@@ -930,15 +930,26 @@ function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s
 /* ---------- Ton ---------- */
 /* Alle Geräusche entstehen direkt im Browser (Web Audio) – keine Tondateien. Der Browser erlaubt Ton erst nach dem ersten Tippen.
    Ein Geräusch an einer Stelle der Karte wird mit der Entfernung zu Ryn leiser und links/rechts verteilt. Schalter: localStorage nk-snd. */
-let AC=null,MASTER=null,NOISE=null,SNDON=true;
-try{SNDON=localStorage.getItem('nk-snd')!=='off'}catch(_){}
+let AC=null,MASTER=null,NOISE=null,SNDON=true,MUSON=true;
+try{SNDON=localStorage.getItem('nk-snd')!=='off';MUSON=localStorage.getItem('nk-mus')!=='off'}catch(_){}
 function audioInit(){if(AC){if(AC.state==='suspended'&&!paused)AC.resume();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{AC=new C()}catch(_){return}
  MASTER=AC.createGain();MASTER.gain.value=SNDON?.9:0;const comp=AC.createDynamicsCompressor();MASTER.connect(comp);comp.connect(AC.destination);
- const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;ambStart()}
+ const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=b;ambStart();musLoad()}
 addEventListener('pointerdown',audioInit,true);addEventListener('keydown',audioInit,true);
 function setSnd(on){SNDON=on;try{localStorage.setItem('nk-snd',on?'on':'off')}catch(_){}if(MASTER)MASTER.gain.value=on?.9:0;
  document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=on?'Ton: an':'Ton: aus')}
+/* Hintergrundmusik (ton/musik_nacht.mp3, Higgsfield/ElevenLabs Music, Job 39bfbf13…): wird erst nach dem ersten Tippen geladen,
+   läuft leise als Endlosschleife – das Ende blendet 4 s lang in den nächsten Durchlauf über, damit keine Naht zu hören ist */
+const MUS={buf:null,g:null,next:0,len:0,X:4,vol:.32};
+function musLoad(){fetch('ton/musik_nacht.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{
+ const d=b.getChannelData(0);let e=d.length-1;while(e>0&&Math.abs(d[e])<.004)e--;let s0=0;while(s0<e&&Math.abs(d[s0])<.004)s0++;
+ MUS.buf=b;MUS.off=s0/b.sampleRate;MUS.len=(e-s0)/b.sampleRate;MUS.g=AC.createGain();MUS.g.gain.value=MUSON?MUS.vol:0;MUS.g.connect(MASTER);MUS.next=AC.currentTime+.3}).catch(()=>{})}
+function musTick(){if(!MUS.buf||AC.state!=='running')return;const now=AC.currentTime;if(now<MUS.next-1)return;
+ const t=Math.max(now+.05,MUS.next),X=MUS.X,L=MUS.len,s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUS.buf;s.connect(g);g.connect(MUS.g);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+X);g.gain.setValueAtTime(1,t+L-X);g.gain.linearRampToValueAtTime(0,t+L);s.start(t,MUS.off,L);MUS.next=t+L-X}
+function setMus(on){MUSON=on;try{localStorage.setItem('nk-mus',on?'on':'off')}catch(_){}if(MUS.g)MUS.g.gain.value=on?MUS.vol:0;
+ document.querySelectorAll('[data-mus]').forEach(b=>b.textContent=on?'Musik: an':'Musik: aus')}
 function sOut(x,z,v){if(!AC||!SNDON||AC.state!=='running')return null;let g=v,pan=0;
  if(x!==undefined){const d=Math.hypot(x-ryn.x,z-ryn.z);g*=Math.max(0,1-d/14);if(g<.01)return null;const[sx]=scr(x,0,z);pan=clamp(sx/(cv.clientWidth||innerWidth)*2-1,-1,1)*.7}
  const gn=AC.createGain();gn.gain.value=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;gn.connect(p);p.connect(MASTER)}else gn.connect(MASTER);return gn}
@@ -971,7 +982,7 @@ function sfx(k,x,z,v,a,b){if(!AC)return;const o=sOut(x,z,v==null?1:v);if(!o)retu
 function ambStart(){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;const g=AC.createGain();g.gain.value=.07;
  const l=AC.createOscillator();l.frequency.value=.06;const lg=AC.createGain();lg.gain.value=170;l.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(MASTER);s.start();l.start()}
 const AMB={px:null,pz:0,acc:0,rope:0};
-function ambTick(dt){if(!AC||!SNDON||paused||AC.state!=='running')return;const R=ryn;
+function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!SNDON)return;const R=ryn;
  /* Ryns Schritte: Gras/Erde leise, Pflaster etwas lauter, Rennen deutlich lauter */
  if(AMB.px!==null&&!R.cl){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
  AMB.px=R.x;AMB.pz=R.z;
@@ -1080,13 +1091,14 @@ function openMenu(){menuFrom=['brief','pausem','endm'].find(id=>!$(id).hidden)||
 function closeMenu(){$('menu').hidden=true;if(menuFrom)$(menuFrom).hidden=false}
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openMenu));
 document.querySelectorAll('[data-snd]').forEach(b=>b.addEventListener('click',()=>{audioInit();setSnd(!SNDON)}));setSnd(SNDON);
+document.querySelectorAll('[data-mus]').forEach(b=>b.addEventListener('click',()=>{audioInit();setMus(!MUSON)}));setMus(MUSON);
 $('menuX').addEventListener('click',closeMenu);
 $('next').addEventListener('click',()=>goMission(MI+1));
 /* Schwierigkeit: Wahl auf Start-, Pause- und Endkarte, im Browser gemerkt */
 function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')}catch(_){}
- document.querySelectorAll('.diff button').forEach(b=>b.classList.toggle('on',(b.dataset.d==='easy')===e));
+ document.querySelectorAll('.diff:not(.snd) button').forEach(b=>b.classList.toggle('on',(b.dataset.d==='easy')===e));
  document.querySelectorAll('.diffd').forEach(p=>p.textContent=e?'Wachen brauchen länger, um dich zu entdecken, und geben schneller auf. Gut für Kinder und zum Kennenlernen.':'Vorne im Sichtkegel bist du sofort entdeckt.')}
-document.querySelectorAll('.diff button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.d==='easy')));
+document.querySelectorAll('.diff:not(.snd) button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.d==='easy')));
 setDiff(EASY);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(e.key==='q'||e.key==='Q')ammoBtn('stone');else if(e.key==='e'||e.key==='E')ammoBtn('water')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()});
@@ -1128,7 +1140,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
- get aim(){return aim},CLIMB,sfx,SFX,audioInit,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
+ get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 reset();$('load').remove();$('brief').hidden=false;requestAnimationFrame(frame);
