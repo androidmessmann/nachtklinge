@@ -592,9 +592,9 @@ function wallTorch(x,z,y,out){const ox=x+out[0]*.18,oz=z+out[1]*.18,t={i:x|0,j:z
    Oben liegt der Köcher mit dem Grundriss. Seil und Haken erscheinen erst beim ersten Klettern. */
 let CLIMB=null;
 function climbSpot(i,j){const dirs=[[0,-1],[-1,0],[1,0],[0,1]],d=dirs.find(([a,b])=>tile(i+a,j+b)==='Z')||[0,-1],h=M.towerRoom?M.towerRoom.sill:WH.Z,
-  fx=i+.5+d[0]*.36,fz=j+.5+d[1]*.36,rope=new T3.Group();scene.add(rope);rope.visible=false;
- mk(new T3.CylinderGeometry(.025,.025,h,5),mat(0xc9b48a),fx+d[0]*.1,h/2,fz+d[1]*.1,rope);
- const hook=mk(new T3.TorusGeometry(.1,.025,4,8,Math.PI),mat(0x3d3f46,IRON),fx+d[0]*.15,h+.1,fz+d[1]*.15,rope);hook.rotation.y=Math.atan2(d[0],d[1]);
+  fx=i+.5+d[0]*.1,fz=j+.5+d[1]*.1,rope=new T3.Group();/* Ryn hängt 0,4 vor der Wand (sonst steckt der vorgebeugte Oberkörper in der Mauer), Seil dicht an der Wand */scene.add(rope);rope.visible=false;
+ mk(new T3.CylinderGeometry(.025,.025,h,5),mat(0xc9b48a),fx+d[0]*.35,h/2,fz+d[1]*.35,rope);
+ const hook=mk(new T3.TorusGeometry(.1,.025,4,8,Math.PI),mat(0x3d3f46,IRON),fx+d[0]*.4,h+.1,fz+d[1]*.4,rope);hook.rotation.y=Math.atan2(d[0],d[1]);
  const top={x:i+.5+d[0]*1.1,z:j+.5+d[1]*1.1},q=new T3.Group();q.position.set(top.x+d[0]*.35,h+.1,top.z+d[1]*.35);q.rotation.y=.6;scene.add(q);
  const tube=mk(new T3.CylinderGeometry(.09,.09,.62,8),mat(0x6b3f22),0,.09,0,q);tube.rotation.z=Math.PI/2;
  for(const s of[-.31,.31])mk(new T3.CylinderGeometry(.1,.1,.04,8),mat(0xc9a43a,IRON),s,.09,0,q).rotation.z=Math.PI/2;
