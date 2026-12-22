@@ -145,8 +145,8 @@ Entscheidungen des Besitzers (17.12.2026):
   - Schloss etwas gnädiger: Toleranz 0,085; zurückfallende Stifte nur noch bei Meisterschlössern ab 4 Stiften (für spätere Missionen).
 - **Dritter Test (18.12.2026): im 1. Versuch, „finde es aber ok“** (Ritter im Gang musste diesmal umgangen werden). Tür von innen schließen klappte nicht – vermutlich wurde der Knopf am Handy aus der vollen unteren Leiste gedrückt bzw. die Tür selbst angetippt. Jetzt: **offene, geknackte Tür antippen = Ryn stellt sich auf ihrer Seite davor und schließt sie**; Knopf „Tür schließen/öffnen“ groß und mittig über der unteren Leiste; Hinweis, wenn Ryn selbst in der Tür steht. Mission 5 damit vom Besitzer als ok eingestuft (leicht, aber in Ordnung).
 
-## Mission 6 „Das Burgfest“ (22.12.2026, ROHFASSUNG – 1. Test 22./23.12.2026: zu schwer, entschärft, Nachtest offen)
-- Konzept vom Besitzer angenommen („Ja, Rohfassung bauen“). Mit `beta:true` freigeschaltet = „Vorschau“ in Missionsliste, Hauptmenü und auf der Schlusstafel von Akt 1 (`#actnext`). Mission 7 „Die Kaserne“ steht als „kommt bald“. **Keine Credits ausgegeben**; noch keine Bildtafel.
+## Mission 6 „Das Burgfest“ (22.12.2026; 23.12.2026 mit Bildtafel und echten Figuren fertig gebaut – Nachtest auf Normal offen)
+- Konzept vom Besitzer angenommen („Ja, Rohfassung bauen“). Mit `beta:true` freigeschaltet = „Vorschau“ in Missionsliste, Hauptmenü und auf der Schlusstafel von Akt 1 (`#actnext`). Mission 7 „Die Kaserne“ steht als „kommt bald“. `beta:true` bleibt, bis der Besitzer sie abgenommen hat.
 - Karte 28×19 aus `tools/festkarte.py`. Runde: Küche (Start SW) → Gesindestube (Kleiderschrank `k`) → verkleidet durch den Festsaal → Dienergang (N) → Vorhang `(15,3)` genau hinter dem Rednerplatz → zurück durch den Dienergang → Riegeltür `(4,3)`, nur von Norden zu öffnen → Stube → Küche. Zweiter Weg: Aufgang zum Podium am Kamin, oder Galerie im Osten (Ritter). Neue Zeichen: `k` Kleiderschrank, `g` Geländer. Vorhänge `v` sind in dieser Mission auch blickdichte Durchgänge.
 - Alles Festliche steht im Block „Burgfest (Mission 6)“ und in `fest:{…}` der Mission (hall, forbid, ward, stops, lines, guests).
 - **Verkleidung** (`S.disg`, `masked`): Wachen und Gäste beachten Ryn nicht, außer sie rennt, steht in einem verbotenen Bereich (rot schraffiert, `forb`), drückt gerade den Schlüssel oder wurde eben erkannt (`S.blown`, 10 s). Verkleidet keine Schleuder, kein Knüppel, kein Fackellöschen. Runder Knopf `#dress` = an-/ablegen, nur unbeobachtet. Ohne Kleid im Saal schreien Gäste (`festCall`). Nach dem Abdruck ist das Kleid weg (jemand vermisst es) → Rückweg ungesehen.
@@ -160,7 +160,18 @@ Entscheidungen des Besitzers (17.12.2026):
   - Stubenwache geht nur noch östlich vom Tisch auf und ab, Küchenposten schaut 6,5 von 12 s nach Süden, Dienergang-Wache dreht sich nur alle 11 s um.
   - Messung vorher → nachher: Nische–Tür–Versteck 55 → 80 %, Versteck–Küchenvorhang 48 → 100 %, Küchenvorhang–Schrank 45 → 100 %; Küche (Start, Ausgang) und Dienergang unverändert 50–60 %. Lehre: viele Abschnitte hintereinander summieren sich – ruhige Strecken einplanen.
   - Idee, noch nicht entschieden: Zwischenspeicher nach dem Wachsabdruck.
-- Offen: Rückmeldung eines Freundes – beim Ausschalten fehlt eine Schlagbewegung. Vorschlag (vom Besitzer noch nicht entschieden): kurzer, leiser Schlag, ca. 8 Credits; **kein Ninja-Salto** (Besitzer findet, das passt nicht).
+- **Besitzer (23.12.2026):** „darf ruhig auch mal was kniffliger sein“ → Schwierigkeit bleibt, **kein Zwischenspeicher**. Freigabe für Bildtafel, 3D-Modelle und Schlag.
+- **Bildtafel** `img/fest.jpg` (Job 65445345…). Nur ein Schlüssel im Bild (Lehre aus Mission 5).
+- **Echte Figuren (23.12.2026, zusammen 158 Credits, danach 309 übrig):** `vogt.glb` (Konzept eb2ec6ed…, Modell 32f20667…, Clip Talk_Passionately), `magd.glb` = Ryn verkleidet (65ddc10c… / b5eb72b6…, Walking_Woman), `dame.glb` (20e7b20a… / d3b590b8…, Talk_with_Hands_Open), `herr.glb` (40e65ce4… / 02111070…, Talk_with_Right_Hand_Open). Die `bakeFig`-Figuren bleiben als Ersatz, bis die Modelle geladen sind.
+  - Gäste: grünes Gewand wird je Gast in der Textur umgefärbt (`tintMap`: nur grüne Pixel) → aus 2 Modellen 10 verschiedene Gäste. Für weitere Figuren wieder ein kräftiges Grün im Konzeptbild verwenden.
+  - `restFrom`: Ruhehaltung aus dem stillen Ende des Rede-Clips. Der normale „Idle“ hat breite Beine und sieht unter langen Gewändern krumm aus.
+  - `tools/retarget.py` überträgt vorhandene Clips auf neue Figuren (spart je 8 Credits): Vogt-Gehen von Bram, Magd-Rennen von Ryn, Magd-Stehen von der Dame.
+  - Tablett der Magd (`trayArms`), beim Wachsabdruck weg; Schlüssel des Vogts ist ein eigenes goldenes Teil hinten am Gürtel.
+  - `tools/figurenschau.js`: im Testmodus laden, dann `shot(x,z,zoom)` / `freeze` / `air` für Nahaufnahmen.
+
+## Knüppelschlag (23.12.2026, Idee eines Freundes, vom Besitzer gewünscht; alle Missionen)
+- Ryn holt mit einem kurzen Holzknüppel aus und schlägt einmal zu (`blowUpd`, 0,62 s), ohne eigenen Clip und **ohne Credits**: Arm per `aimBone`, leichte Drehung des Oberkörpers. Kein Ninja-Salto.
+- Spielregeln unverändert: Wache zählt sofort als ausgeschaltet, sackt aber erst beim Treffer zusammen (`hitAt`, `fell(g)`, 0,2 s), dann auch der dumpfe Schlag.
 
 ## Hände der Wachen (18.12.2026)
 - Besitzer: Hand der Wachen „wie eine Gummihand ab Handgelenk, hängt immer nach unten“. Das Meshy-Skelett hat 24 Knochen, **keine Fingerknochen** – die Hand ist ein Block am Handgelenk (`RightHand`/`LeftHand`), die Clips knicken ihn schlaff ab. Lösung ohne Credits: `wristFix` setzt das Handgelenk jedes Bild in die Grundstellung (gerade Verlängerung des Unterarms), rechts ganz, links zu 75 % (nicht bei Laternenwachen).

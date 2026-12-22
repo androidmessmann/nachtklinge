@@ -441,7 +441,7 @@ const MISSIONS=[
  actEnd:1,
  decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
 /* Mission 6 (Rohfassung): Verkleidung als Dienstmagd, Fest mit Gästen, Wachsabdruck hinter dem Rücken des Vogts. Karte: tools/festkarte.py */
-{name:'Das Burgfest',beta:true,
+{name:'Das Burgfest',beta:true,img:'img/fest.jpg',
  story:'Laternen in allen Fenstern, Musik bis auf den Hof: Der Vogt feiert. Bram gibt Ryn eine kleine Dose mit warmem Wachs. „Einmal kräftig drücken, dann habe ich die Form. Aber der Schlüssel hängt an seinem Gürtel – du musst ganz nah heran.“',
  text:'Hol dir in der Gesindestube das Kleid einer Dienstmagd. Verkleidet darfst du mitten durch den Festsaal gehen – solange du nicht rennst und nicht dorthin gehst, wo Mägde nichts zu suchen haben (rot markiert). Der Vogt wandert zwischen Tafel, Kamin und Podium. Hält er eine Rede, schauen alle nur auf ihn: deine Gelegenheit, dich hinter seinen Rücken zu schleichen. Neu ab jetzt: Bewusstlose Wachen kommen nach einer Weile wieder zu sich und schlagen Alarm.',
  obj:['Hol das Kleid aus dem Schrank in der Gesindestube','Drück den Schlüssel des Vogts ins Wachs – von hinten, während er redet','Zurück zur Küchentür im Südwesten – ohne Kleid, also ungesehen'],
@@ -1340,7 +1340,7 @@ function useModel(e,gl,h,silCol){const m=T3.SkeletonUtils?T3.SkeletonUtils.clone
   if(silM&&o.isSkinnedMesh){const q=new T3.SkinnedMesh(o.geometry,silM);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.bind(o.skeleton,o.bindMatrix);q.renderOrder=20;q.visible=false;q.frustumCulled=false;o.parent.add(q);sils.push(q)}}
  const u=e.g.userData;u.rig.b.visible=false;if(silM){u.sils=sils;u.mats=mats}u.model=m;e.g.add(m);
  e.mixer=new T3.AnimationMixer(m);e.acts={};e.w={};e.spd={};e.cur=null;
- m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand'){e.hand=o;e.handRest=o.quaternion.clone()}if(o.name==='LeftHand'){e.lHand=o;e.lHandRest=o.quaternion.clone()}if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o}});
+ m.traverse(o=>{if(o.isBone){if(o.name==='LeftFoot')e.foot=o;if(o.name==='RightHand'){e.hand=o;e.handRest=o.quaternion.clone()}if(o.name==='LeftHand'){e.lHand=o;e.lHandRest=o.quaternion.clone()}if(o.name==='Hips')e.hips=o;if(o.name==='RightArm')e.rArm=o;if(o.name==='RightForeArm')e.rFore=o;if(o.name==='LeftArm')e.lArm=o;if(o.name==='LeftForeArm')e.lFore=o}});
  /* Mitte der rechten Hand im Knochenraum: Durchschnitt aller Oberflächenpunkte, die vor allem an der Hand hängen – dort steckt der Speer */
  if(e.hand){let sk=null;m.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hi=sk?sk.skeleton.bones.indexOf(e.hand):-1;
   if(hi>=0&&sk.geometry.userData.handOff)e.handOff=sk.geometry.userData.handOff.clone();/* Handpunkte evtl. schon zur Faust zusammengezogen */
@@ -1378,8 +1378,10 @@ function addFists(e){const m=e.g.userData.model;let sk=null;m.traverse(o=>{if(o.
    const f=new T3.Mesh(src.geometry,fm);f.castShadow=true;f.matrixAutoUpdate=false;f.matrix.makeBasis(F.X,F.Y,F.Z).scale(new T3.Vector3(F.L*.9,F.L*.9,F.L*.9));b.add(f);(e.fists||(e.fists=[])).push(f);
    /* Speer sitzt jetzt mitten in der Faust (zwischen Handballen und eingerollten Fingern) */
    if(b===e.hand)e.handOff=F.Y.clone().multiplyScalar(F.L*.9*.36).addScaledVector(F.Z,-F.L*.9*.05)}})}
-function loadChar(e,f,h,sil,clips){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);if(e.def&&e.def.knight)knightLook(e);if(/wache\.glb$/.test(f))addFists(e);addClip(e,'walk',gl.animations[0]);
+function loadChar(e,f,h,sil,clips,first='walk',then){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);if(then)then(e);if(e.def&&e.def.knight)knightLook(e);if(/wache\.glb$/.test(f))addFists(e);addClip(e,first,gl.animations[0]);if(first==='talk')restFrom(e,first,.72,.97);
  for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{})}).catch(err=>console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err))}
+/* Ruhehaltung aus dem stillen Ende eines Rede-Clips schneiden (vor und zurück abgespielt) – passt genau zur Figur und kostet keine Credits */
+function restFrom(e,k,from,to){const c=e.acts[k].getClip(),r=T3.AnimationUtils.subclip(c,c.name+'_ruhe',Math.round(from*c.duration*30),Math.round(to*c.duration*30),30);addClip(e,'idle',r);e.acts.idle.setLoop(T3.LoopPingPong,Infinity)}
 /* Bewegung überblenden; sp = gewünschtes Tempo je Clip, daraus die Abspielgeschwindigkeit */
 function animChar(e,dt,want,sp){const A=e.acts,W=e.w,k=Math.min(1,dt*8);if(!A[want])want='walk';
  if(want!==e.cur){const a=A[want];if(a&&a.loop===T3.LoopOnce){a.reset();a.play()}e.cur=want}
@@ -1410,8 +1412,23 @@ function spearArm(g){if(!g.rArm||!g.rFore||!g.hand||(g.w.down||0)>.3)return;g.g.
 /* Speer der Modell-Wachen: steckt in der rechten Faust, bleibt aber aufrecht (bei Alarm gesenkt, bewusstlos am Boden) */
 function spearUpd(g){if(!g.hand)return;if(!g.spear){const sp=new T3.Group();mk(new T3.CylinderGeometry(.018,.018,1.9,5),mat(0x6e4826),0,.3,0,sp);mk(new T3.ConeGeometry(.045,.2,6),mat(0xd5d9e0,{metalness:.55,roughness:.35}),0,1.35,0,sp);scene.add(sp);g.spear=sp}
  const s=g.spear;s.rotation.order='YXZ';s.rotation.y=g.a;
- if(g.down){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
+ if(fell(g)){s.position.set(g.x+Math.cos(g.a)*.35,.14,g.z-Math.sin(g.a)*.35);s.rotation.x=Math.PI/2}
  else{if(g.handOff)s.position.copy(g.handOff).applyMatrix4(g.hand.matrixWorld);else s.position.setFromMatrixPosition(g.hand.matrixWorld);s.rotation.x+=((g.state==='alert'?1.25:.06)-s.rotation.x)*.2}}
+/* Knüppelschlag: Ryn zieht einen kurzen Holzknüppel, holt aus und schlägt einmal zu (Arm per Knochen-Ausrichtung, kein eigener Clip).
+   Die Wache gilt sofort als ausgeschaltet (Spielregeln unverändert), sackt aber erst zusammen, wenn der Knüppel trifft. */
+const HIT=.2,BLOW=.62,K_ARM=[[-.45,.8,-.25],[-.05,.6,1]],K_FORE=[[-.15,.75,-.65],[.12,.02,1]],K_CLUB=[[.1,.55,-.85],[.1,-.3,1]],_u=new T3.Vector3(),_q0=new T3.Quaternion();
+const clubM=c=>new T3.MeshStandardMaterial({color:c,roughness:.8,emissive:c,emissiveIntensity:.25,stencilWrite:true,stencilRef:1,stencilFunc:T3.AlwaysStencilFunc,stencilZPass:T3.ReplaceStencilOp}),club=new T3.Group();mk(new T3.CylinderGeometry(.034,.022,.4,8),clubM(0x8f6034),0,.13,0,club);mk(new T3.CylinderGeometry(.026,.026,.1,8),clubM(0x2a1c14),0,-.03,0,club);club.visible=false;scene.add(club);
+const blowV=(P,k)=>_u.set(P[0][0]+(P[1][0]-P[0][0])*k,P[0][1]+(P[1][1]-P[0][1])*k,P[0][2]+(P[1][2]-P[0][2])*k).normalize();
+function softAim(b,c,dir,g,w){_q0.copy(b.quaternion);aimBone(b,c,dir,g);if(w<1){b.quaternion.copy(_q0.slerp(b.quaternion,w));b.updateMatrixWorld(true)}}
+function blowUpd(e,dt){const m=e.g.userData.model;if(!e.blow){club.visible=false;return}e.blow+=dt;const t=e.blow,off=t>=BLOW;
+ const w=clamp(Math.min(t/.09,(BLOW-t)/.2),0,1),k=clamp((t-.11)/(HIT-.11),0,1),s=k*k*(3-2*k);
+ if(m){m.rotation.y=off?0:w*(-.4+.75*s);m.rotation.x=off?0:w*(-.06+.24*s);m.position.z=off?0:w*(.16*s-.04)}
+ if(off){e.blow=0;club.visible=false;return}if(!e.rArm||!e.rFore||!e.hand)return;
+ e.g.updateMatrixWorld(true);softAim(e.rArm,e.rFore,blowV(K_ARM,s),e.g,w);softAim(e.rFore,e.hand,blowV(K_FORE,s),e.g,w);
+ club.visible=t>.03&&t<BLOW-.08;if(e.handOff)club.position.copy(e.handOff).applyMatrix4(e.hand.matrixWorld);else club.position.setFromMatrixPosition(e.hand.matrixWorld);
+ club.quaternion.setFromUnitVectors(UP,blowV(K_CLUB,s).applyQuaternion(e.g.quaternion))}
+const UP=new T3.Vector3(0,1,0);
+const fell=g=>g.down&&!g.hitAt;/* getroffen und schon am Zusammensacken */
 {const m=new T3.Mesh(new T3.RingGeometry(.3,.38,32),new T3.MeshBasicMaterial({color:0xcbb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.08;m.renderOrder=3;ryn.g.add(m);ryn.ring=m}
 const guards=GUARDS.map((d,k)=>({def:d,seed:k*1.7,g:makeGuard(),c1:coneMesh(),c2:coneMesh(),y0:d.tower?TOWER_H:0}));
 /* Laterne: Gehäuse mit warmem Licht, hängt an der linken Hand (Speer ist rechts) */
@@ -1429,10 +1446,24 @@ for(const g of guards)if(g.def.knight){const s=new T3.Sprite(new T3.SpriteMateri
 function knightLook(e){e.g.userData.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){const m=o.material.clone();m.color=new T3.Color(0xd4dbe8);m.emissiveIntensity=.3;m.metalness=.15;m.roughness=.45;o.material=m}})}
 if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',g.def.knight?1.64:1.5,FOREST?0xffa888:0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
 const GUESTS=[],VOGT=FEST?{x:0,z:0,a:0,ta:0,path:[],ph:0}:null;let MAID=null,FORB=null;
-if(FEST){FEST.guests.forEach(([x,z,a,k,c],n)=>{const m=k==='d'?lady(c):lord(c);m.position.set(x,.1,z);m.scale.setScalar(.98+rnd(n,3)*.08);scene.add(m);GUESTS.push({x,z,a,ba:a,m,seed:n*1.9})});
- VOGT.m=vogtFig();VOGT.m.scale.setScalar(1.08);scene.add(VOGT.m);VOGT.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));VOGT.lab.scale.set(.6,.6,1);VOGT.lab.renderOrder=30;scene.add(VOGT.lab);
- VOGT.kg=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));VOGT.kg.scale.set(.6,.6,1);VOGT.kg.position.set(.1,.76,-.4);VOGT.m.add(VOGT.kg);
- MAID=maid();MAID.visible=false;ryn.g.add(MAID);
+/* Echte Modelle für Mission 6. Gäste: je ein Modell für Damen und Herren; das grüne Gewand wird je Gast umgefärbt (Farbton in der Textur). */
+const rigG=b=>{const g=new T3.Group();g.add(b);g.userData={rig:{b}};return g},TINT={};
+function tintMap(map,c){const key=map.uuid+c;if(TINT[key])return TINT[key];const im=map.image,cv2=document.createElement('canvas');cv2.width=im.width;cv2.height=im.height;const g=cv2.getContext('2d');g.drawImage(im,0,0);
+ const I=g.getImageData(0,0,cv2.width,cv2.height),D=I.data,h={};new T3.Color(c).getHSL(h);const o=new T3.Color(),q={};
+ for(let k=0;k<D.length;k+=4){const r=D[k],gr=D[k+1],b=D[k+2];if(gr<=r*1.12||gr<b*1.04)continue;o.setRGB(r/255,gr/255,b/255).getHSL(q);o.setHSL(h.h,Math.min(1,h.s*(.75+q.s*.4)),Math.min(.8,q.l*(.75+h.l*1.1)));D[k]=o.r*255;D[k+1]=o.g*255;D[k+2]=o.b*255}
+ g.putImageData(I,0,0);const t=new T3.CanvasTexture(cv2);t.flipY=map.flipY;t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.encoding=T3.LinearEncoding;return TINT[key]=t}
+const tinted=c=>e=>e.g.userData.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.map){const m=o.material.clone();m.map=m.emissiveMap=tintMap(m.map,c);o.material=m}});
+let MD=null;
+const vogtKey=()=>bakeFig(p=>{p(new T3.TorusGeometry(.055,.014,5,12),0xffd75e,0,.1,0);p(new T3.BoxGeometry(.024,.17,.024),0xffd75e,0,-.03,0);p(new T3.BoxGeometry(.07,.024,.024),0xffd75e,.025,-.095,0);p(new T3.BoxGeometry(.05,.024,.024),0xffd75e,.018,-.05,0);p(new T3.BoxGeometry(.03,.1,.02),0x3a2418,0,.17,0)});
+if(FEST){FEST.guests.forEach(([x,z,a,k,c],n)=>{const g=rigG(k==='d'?lady(c):lord(c)),e={x,z,a,ba:a,g,seed:n*1.9};g.position.set(x,.1,z);g.scale.setScalar(.98+rnd(n,3)*.08);scene.add(g);GUESTS.push(e);
+  if(T3.SkeletonUtils)loadChar(e,k==='d'?'models/dame.glb':'models/herr.glb',k==='d'?1.46:1.55,0,[],'talk',tinted(c))});
+ VOGT.g=rigG(vogtFig());VOGT.g.scale.setScalar(1.08);scene.add(VOGT.g);VOGT.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));VOGT.lab.scale.set(.6,.6,1);VOGT.lab.renderOrder=30;scene.add(VOGT.lab);
+ VOGT.kg=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));VOGT.kg.scale.set(.6,.6,1);VOGT.kg.position.set(.1,.76,-.4);VOGT.g.add(VOGT.kg);
+ VOGT.key=vogtKey();VOGT.key.visible=false;VOGT.key.position.set(.06,.74,-.27);VOGT.g.add(VOGT.key);
+ loadChar(VOGT,'models/vogt.glb',1.58,0,[['walk','models/vogt_walk.glb']],'talk',()=>VOGT.key.visible=true);
+ MAID=rigG(maid());MAID.visible=false;ryn.g.add(MAID);MD={g:MAID};
+ MD.tray=bakeFig(p=>{p(CY(.23,.21,.025,14),0xb9a06a,0,0,0);for(const[x,z]of[[-.09,-.04],[.08,-.06],[0,.08]])p(CY(.035,.025,.1,7),0xd9b44a,x,.06,z)});MD.tray.material=Object.assign(MD.tray.material.clone(),{stencilWrite:true,stencilRef:1,stencilFunc:T3.AlwaysStencilFunc,stencilZPass:T3.ReplaceStencilOp});/* Umriss scheint sonst durchs Tablett */MD.tray.visible=false;MD.tray.position.set(0,.88,.4);MAID.add(MD.tray);
+ loadChar(MD,'models/magd.glb',1.42,0xcbb8ff,[['idle','models/magd_idle.glb'],['run','models/magd_run.glb']],'walk',()=>MD.tray.visible=true);
  FORB=new T3.Group();scene.add(FORB);/* schräg schraffiert, damit es auch auf dem roten Teppich auffällt */
  const ht=canvasTex(g=>{g.fillStyle='rgba(255,40,30,.28)';g.fillRect(0,0,64,64);g.strokeStyle='rgba(255,90,70,.95)';g.lineWidth=7;for(const o of[-64,-32,0,32,64]){g.beginPath();g.moveTo(o-4,68);g.lineTo(o+68,-4);g.stroke()}});ht.wrapS=ht.wrapT=T3.RepeatWrapping;
  const fm=new T3.MeshBasicMaterial({map:ht,transparent:true,opacity:.42,depthWrite:false,fog:false});for(const[i,j,w,h]of FEST.forbid){const pg=new T3.PlaneGeometry(w,h),pu=pg.attributes.uv;for(let k=0;k<4;k++)pu.setXY(k,pu.getX(k)*w,pu.getY(k)*h);const p=new T3.Mesh(pg,fm);p.rotation.x=-Math.PI/2;p.position.set(i+w/2,.14,j+h/2);p.renderOrder=1;FORB.add(p)}}
@@ -1474,18 +1505,23 @@ function wakeTick(g,dt){if(!M.wake)return;g.downT-=dt;if(g.downT>0)return;Object
 /* Kleid an- und ablegen – nur, wenn gerade niemand zuschaut */
 function swapDress(){if(!S.dress||paused||S.over)return;if(guards.some(g=>!g.down&&seesRaw(g,ryn))||!ryn.hid&&inR(FEST.hall,ryn.x,ryn.z)){toast('Nicht hier – jemand könnte zusehen.');return}S.disg=!S.disg;setAim(false);sfx('step',undefined,undefined,.9,false,true);ammoShow();toast(S.disg?'Verkleidet als Magd.':'Kleid abgelegt – jetzt hast du die Hände frei, aber jeder erkennt dich.')}
 function pressBtn(){const b=$('press'),on=!!FEST&&!S.over&&!S.got&&(S.press||behind()&&!ryn.moving);b.hidden=!on;if(!on)return;const p=Math.round(S.imp*100);b.textContent=S.press?'Loslassen · '+p+' %':S.imp>0?'Weiter drücken · '+p+' %':'Schlüssel ins Wachs drücken';b.style.background=`linear-gradient(90deg,rgba(200,150,40,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}
+/* Magd trägt das Tablett: beide Unterarme nach vorn, wie beim Speerarm der Wachen */
+const T_UP=[new T3.Vector3(-.22,-1,.22),new T3.Vector3(.22,-1,.22)],T_FO=[new T3.Vector3(.16,.12,1),new T3.Vector3(-.16,.12,1)];
+function trayArms(){if(!MD.rArm||!MD.lArm)return;ryn.g.updateMatrixWorld(true);aimBone(MD.rArm,MD.rFore,T_UP[0],ryn.g);aimBone(MD.rFore,MD.hand,T_FO[0],ryn.g);aimBone(MD.lArm,MD.lFore,T_UP[1],ryn.g);aimBone(MD.lFore,MD.lHand,T_FO[1],ryn.g);
+ MD.hand.quaternion.copy(MD.handRest);MD.lHand.quaternion.copy(MD.lHandRest);MAID.updateMatrixWorld(true);_p.setFromMatrixPosition(MD.hand.matrixWorld);_c.setFromMatrixPosition(MD.lHand.matrixWorld);_p.add(_c).multiplyScalar(.5);MAID.worldToLocal(_p);MD.tray.position.set(0,_p.y+.06,_p.z+.1)}
 function festDraw(dt){if(!FEST)return;const V=VOGT,u=ryn.g.userData;MAID.visible=S.disg;if(u.model)u.model.visible=!S.disg;else u.rig.b.visible=!S.disg;FORB.visible=S.disg;
  const walkP=(o,m,sp)=>{o.fp=(o.fp||0)+(o.moving?dt*sp:0);m.rotation.z=o.moving?Math.sin(o.fp)*.035:0;return o.moving?Math.abs(Math.cos(o.fp))*.03:0};
- if(S.disg)MAID.position.y=walkP(ryn,MAID,ryn.running?13:9);
- V.m.position.set(V.x,.1+walkP(V,V.m,7),V.z);V.m.rotation.y=V.a;if(speaking()&&!V.look)V.m.rotation.x=Math.sin(AT*3.1)*.03;else V.m.rotation.x=0;
+ if(S.disg){if(MD.mixer){const sil=(occluded(ryn.x,ryn.z)||ryn.hid);u.sils&&MAID.userData.sils.forEach(s=>s.visible=sil);animChar(MD,dt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?SNEAK:0,run:RUN});MD.tray.visible=!S.press;/* beim Abdruck hat sie die Hände am Schlüssel */trayArms()}else MAID.position.y=walkP(ryn,MAID,ryn.running?13:9)}
+ V.g.position.set(V.x,.1,V.z);V.g.rotation.y=V.a;
+ if(V.mixer)animChar(V,dt,V.moving?'walk':speaking()&&!V.look?'talk':'idle',{walk:V.moving?1.15:0});else{V.g.position.y+=walkP(V,V.g,7);V.g.rotation.x=speaking()&&!V.look?Math.sin(AT*3.1)*.03:0}
  const k=V.warn||V.look?'?':speaking()?'rede':null;V.lab.visible=!!k;if(k&&V.lab.material.map!==TEX[k]){V.lab.material.map=TEX[k];V.lab.material.needsUpdate=true}V.lab.position.set(V.x,2.2+Math.sin(AT*4)*.04,V.z);V.kg.visible=!S.got;V.kg.material.opacity=.45+.3*Math.sin(AT*4);
- for(const q of GUESTS){q.m.rotation.y=q.a;q.m.rotation.z=Math.sin(AT*1.3+q.seed)*.02;q.m.position.y=.1+Math.abs(Math.sin(AT*1.1+q.seed))*.008}
+ for(const q of GUESTS){q.g.rotation.y=q.a;if(q.mixer)animChar(q,dt,!speaking()&&Math.sin(AT*.35+q.seed*2.3)>.1?'talk':'idle',{});else{q.g.rotation.z=Math.sin(AT*1.3+q.seed)*.02;q.g.position.y=.1+Math.abs(Math.sin(AT*1.1+q.seed))*.008}}
  if(!S.dress&&!S.got)WARD.glow.material.opacity=.5+.3*Math.sin(AT*3);pressBtn()}
 function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
- Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
+ Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false,blow:0});
  Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
- guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,found:false,last:null,rp:0,lost:0,timer:0,sus:false,bt:0,backT:0})});
+ guards.forEach(g=>{const d=g.def,p=d.post||d.wp[0];g.g.userData.b.rotation.x=0;Object.assign(g,{x:p[0],z:p[1],a:d.a||0,ta:d.a||0,base:d.a||0,path:[],ph:0,moving:false,wi:0,wait:1.2,state:'patrol',meter:0,down:false,hitAt:0,found:false,last:null,rp:0,lost:0,timer:0,sus:false,bt:0,backT:0})});
  for(const s of S.proj||[])scene.remove(s.m);
  S={t:0,alarm:false,spotted:0,kos:0,doused:0,stones:3,water:3,sling:SLING&&!CHEST,got:false,proj:[],slow:0,over:false,trail:bram.freed?[{x:ryn.x,z:ryn.z}]:[],nt:0,exitHint:false,koHint:false,mark:null};
  if(SOLO)Object.assign(bram,{x:-30,z:-30,freed:false,sit:false});
@@ -1533,7 +1569,7 @@ function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait
 function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  toast('Die Wache auf dem Gerüst ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');
  for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
-function knock(g){g.downT=M.wake||0;sfx('thud',g.x,g.z);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
+function knock(g){g.downT=M.wake||0;g.hitAt=AT+HIT;ryn.blow=.001;ryn.a=ryn.ta=Math.atan2(g.x-ryn.x,g.z-ryn.z);sfx('whoosh',ryn.x,ryn.z,.6);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 function upGuard(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
@@ -1883,7 +1919,8 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
- for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ blowUpd(ryn,rdt);
+ for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
@@ -1910,7 +1947,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={VOGT,GUESTS,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={VOGT,GUESTS,get MD(){return MD},knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
