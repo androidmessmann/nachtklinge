@@ -456,7 +456,7 @@ const MISSIONS=[
 "#..........................w",
 "#..........................w",
 "#wwwdwwwww.wwwwvwwwwwwww.www",
-"#......Rw..g~~~~~~~.F.w....w",
+"v......Rw..g~~~~~~~.F.w....w",
 "#.k.....w..g~~~~~~~...w.~..w",
 "#.......w..gggggggg...w.~.Cw",
 "#C.tt..vw..w...~...w..w.~..w",
@@ -472,16 +472,16 @@ const MISSIONS=[
 "#.Rv...CwT.....~.....Twv...w",
 "wwwwwwwwwwwwwwwwwwwwwwwwwwww"],
  guards:[
-  /* Gesindestube: Runde um den Tisch, dreht sich alle 6 s um */
-  {back:6,wp:[[5.5,8.5],[2.5,8.5],[2.5,6.5],[5.5,6.5]]},
-  /* Küche: Posten an der Saaltür – Küche West 3 s, Durchgang Nord 3 s, Süden 5 s */
-  {post:[7.5,13.5],a:-Math.PI/2,amp:.15,seq:[[-1.5,3],[-2.8,3],[-.3,5]]},
+  /* Gesindestube: geht nur östlich vom Tisch auf und ab – die Westseite bleibt der ruhige Weg (nach dem 1. Test entschärft) */
+  {wp:[[6.5,8.5],[6.5,5.5]]},
+  /* Küche: Posten an der Saaltür – Küche West 3 s, Durchgang Nord 2,5 s, Süden 6,5 s */
+  {post:[7.5,13.5],a:-Math.PI/2,amp:.15,seq:[[-1.5,3],[-2.8,2.5],[-.3,6.5]]},
   /* Festsaal: Posten am Aufgang zum Podium – Podium 5 s, Saal 3 s, Westen 3 s */
   {hall:true,post:[20.5,7.5],a:-2.2,amp:.12,seq:[[-2.3,5],[0,3],[-1.57,3]]},
   /* Festsaal: Runde an der Westseite, kommt am Durchgang zum Dienergang vorbei */
   {hall:true,back:6,wp:[[10.5,6.5],[10.5,15.5],[17.5,15.5],[10.5,15.5]]},
   /* Dienergang hinter dem Podium */
-  {back:7,wp:[[25.5,1.5],[2.5,1.5]]},
+  {back:11,wp:[[25.5,1.5],[2.5,1.5]]},
   /* Galerie im Osten: Ritter */
   {knight:true,back:8,wp:[[24.5,16.5],[24.5,4.5]]}],
  fest:{hall:[9,4,13,14],
@@ -1446,7 +1446,7 @@ const behind=()=>{const V=VOGT;if(!V||V.path.length)return false;const dx=ryn.x-
 function festReset(){if(!FEST)return;const s=FEST.stops[0];Object.assign(VOGT,{x:s.x,z:s.z,a:s.a,ta:s.a,path:[],s:0,t:0,k:s.k,n:0,warn:false,look:false});Object.assign(S,{disg:false,dress:false,blown:0,press:false,imp:0,vm:0,gm:0,gcd:0});WARD.item.visible=WARD.glow.visible=true;GUESTS.forEach(q=>q.a=q.ba)}
 function festCall(msg,r){S.spotted++;S.alarm=true;S.press=false;S.blown=10;sfx('alarm');toast(msg);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-ryn.x,g.z-ryn.z)<r)investigate(g,ryn.x,ryn.z)}
-function upFest(dt){if(!FEST||S.over)return;const V=VOGT,R=ryn,F=FEST,ez=EASY?.5:1;S.blown=Math.max(0,S.blown-dt);S.gcd=Math.max(0,S.gcd-dt);
+function upFest(dt){if(!FEST||S.over)return;const V=VOGT,R=ryn,F=FEST,ez=EASY?.5:1;S.blown=Math.max(0,S.blown-dt);S.gcd=Math.max(0,S.gcd-dt);doorAuto();
  if(guards.some(g=>g.state==='alert'))S.blown=Math.max(S.blown,6);
  /* Runde des Vogts */
  if(V.path.length){V.moving=true;const end=stepPath(V,1.15,dt);turn(V,V.ta,5,dt);if(end){V.t=0;V.k=F.stops[V.s].k;V.moving=false;if(V.k==='rede'){sfx('glas',V.x,V.z,1.6);toast('Der Vogt: '+F.lines[V.n%F.lines.length]);V.n++}}}
@@ -1698,16 +1698,19 @@ function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!S
    sie gehen nachsehen. Wer drinnen ist, schließt sie also besser hinter sich (Knopf „Tür schließen“). */
 function setDoor(D,open){if(!open&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6){toast('Du stehst in der Tür – geh einen Schritt zur Seite.');return}
  if(!open&&guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8))return;
- D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6)}
+ D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6);
+ /* Burgfest: Ryn huscht nach dem Öffnen gleich hindurch und zieht die Tür hinter sich zu (doorAuto) – der Besitzer scheiterte hier ständig am Schließen */
+ if(open&&FEST&&D.bar){D.ot=S.t;D.from=inside(D);const k=D.from?-1:1;ryn.path=path(ryn.x,ryn.z,D.i+D.bar[0]*k+.5,D.j+D.bar[1]*k+.5)||[];ryn.intent=null;ryn.run=false}}
+function doorAuto(){for(const k in DOORS){const D=DOORS[k];if(D.bar&&D.open&&!!inside(D)!==D.from&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)>.7)setDoor(D,false)}}
 /* von innen verriegelte Tür: von drinnen Riegel zurückschieben (Fluchtweg), von draußen nichts zu machen */
 const inside=D=>D.bar&&(ryn.x-D.i-.5)*D.bar[0]+(ryn.z-D.j-.5)*D.bar[1]>.3;
-function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast('Riegel zurückgeschoben – die Tür ist offen.')}
+function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast(FEST?'Riegel zurück – Ryn huscht hindurch und zieht die Tür leise hinter sich zu.':'Riegel zurückgeschoben – die Tür ist offen.')}
 /* nur wenn die Riegelseite wirklich nah ist – sonst liefe Ryn auf einem langen Umweg los */
 function walkable_inside(D){const p=path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5);return !!p&&p.length<13}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
 function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
-function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk)continue;
+function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||FEST&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
  const cx=D.i+.5,cz=D.j+.5,d=Math.hypot(cx-g.x,cz-g.z);if(d>7||d<.4)continue;const an=Math.atan2(cx-g.x,cz-g.z);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)+.15)continue;if(ray(g.x,g.z,an,d)<d-.6)continue;
  D.chk=true;const sd=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).sort((p,q)=>Math.hypot(D.i+q[0]+.5-g.x,D.j+q[1]+.5-g.z)-Math.hypot(D.i+p[0]+.5-g.x,D.j+p[1]+.5-g.z))[0];
  if(!sd)continue;let tx=D.i+sd[0]*2+.5,tz=D.j+sd[1]*2+.5;if(!walk(tx|0,tz|0)){tx=D.i+sd[0]+.5;tz=D.j+sd[1]+.5}

@@ -26,6 +26,7 @@ put(2, 5, 'k'); put(1, 7, 'C'); put(1, 8, 'C'); put(7, 4, 'R'); put(7, 7, 'v')
 put(3, 7, 't'); put(4, 7, 't')
 put(1, 12, 'F'); put(4, 13, 't'); put(4, 14, 't'); put(1, 13, 'R'); put(7, 17, 'C'); put(7, 11, 'R'); put(2, 17, 'R')
 put(3, 17, 'v')
+put(0, 4, 'v')                                    # Versteck gleich neben der Riegeltür (Rückweg)
 # Festsaal x 9–21, z 4–17
 rect(12, 4, 7, 2, '~')                            # Podium
 rect(11, 6, 8, 1, 'g'); put(11, 4, 'g'); put(11, 5, 'g')  # Geländer: Aufgang nur im Osten beim Kamin (19,5)
@@ -51,7 +52,7 @@ def reach(src, door=False, ban=()):
                 seen.add((x, y)); q.append((x, y))
     return seen
 r = reach((1, 16))
-for p in [(3, 10), (3, 5), (12, 8), (15, 4), (15, 3), (10, 3), (24, 3), (4, 2), (24, 9), (7, 0), (19, 0), (7, 7), (3, 17), (27, 9)]: assert p in r, p
+for p in [(0, 4), (3, 10), (3, 5), (12, 8), (15, 4), (15, 3), (10, 3), (24, 3), (4, 2), (24, 9), (7, 0), (19, 0), (7, 7), (3, 17), (27, 9)]: assert p in r, p
 assert (15, 4) not in reach((1, 16), ban={(8, 14)}), 'ohne Saal darf niemand zum Podium kommen'
 assert (1, 16) in reach((4, 2), True, ban={(10, 3), (24, 3), (15, 3)}), 'Rueckweg durch die Riegeltuer'
 for row in g: print('"' + ''.join(row) + '",')

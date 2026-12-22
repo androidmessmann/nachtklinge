@@ -145,7 +145,7 @@ Entscheidungen des Besitzers (17.12.2026):
   - Schloss etwas gnädiger: Toleranz 0,085; zurückfallende Stifte nur noch bei Meisterschlössern ab 4 Stiften (für spätere Missionen).
 - **Dritter Test (18.12.2026): im 1. Versuch, „finde es aber ok“** (Ritter im Gang musste diesmal umgangen werden). Tür von innen schließen klappte nicht – vermutlich wurde der Knopf am Handy aus der vollen unteren Leiste gedrückt bzw. die Tür selbst angetippt. Jetzt: **offene, geknackte Tür antippen = Ryn stellt sich auf ihrer Seite davor und schließt sie**; Knopf „Tür schließen/öffnen“ groß und mittig über der unteren Leiste; Hinweis, wenn Ryn selbst in der Tür steht. Mission 5 damit vom Besitzer als ok eingestuft (leicht, aber in Ordnung).
 
-## Mission 6 „Das Burgfest“ (22.12.2026, ROHFASSUNG – noch nicht vom Besitzer getestet)
+## Mission 6 „Das Burgfest“ (22.12.2026, ROHFASSUNG – 1. Test 22./23.12.2026: zu schwer, entschärft, Nachtest offen)
 - Konzept vom Besitzer angenommen („Ja, Rohfassung bauen“). Mit `beta:true` freigeschaltet = „Vorschau“ in Missionsliste, Hauptmenü und auf der Schlusstafel von Akt 1 (`#actnext`). Mission 7 „Die Kaserne“ steht als „kommt bald“. **Keine Credits ausgegeben**; noch keine Bildtafel.
 - Karte 28×19 aus `tools/festkarte.py`. Runde: Küche (Start SW) → Gesindestube (Kleiderschrank `k`) → verkleidet durch den Festsaal → Dienergang (N) → Vorhang `(15,3)` genau hinter dem Rednerplatz → zurück durch den Dienergang → Riegeltür `(4,3)`, nur von Norden zu öffnen → Stube → Küche. Zweiter Weg: Aufgang zum Podium am Kamin, oder Galerie im Osten (Ritter). Neue Zeichen: `k` Kleiderschrank, `g` Geländer. Vorhänge `v` sind in dieser Mission auch blickdichte Durchgänge.
 - Alles Festliche steht im Block „Burgfest (Mission 6)“ und in `fest:{…}` der Mission (hall, forbid, ward, stops, lines, guests).
@@ -155,6 +155,11 @@ Entscheidungen des Besitzers (17.12.2026):
 - Geschichte: Der Vogt nennt in der ersten Rede die frühere Besitzerin des Diadems, **Liora**; Ryn kennt den Namen (Andeutung, wer sie ist, bleibt offen).
 - Figuren (Gäste, Vogt, Magd) = `bakeFig`: einfache Formen, je ein Netz mit Eckfarben → nur ein Zeichenaufruf je Figur. Zeichenaufrufe gesamt ~100. Ersatz durch echte Modelle (Vogt, 2 Gäste, Verkleidung; grob 150–200 Credits) erst, wenn die Mission Spaß macht.
 - Messung (Startzeitpunkte über 60 s, blind losgelaufen): je Abschnitt 40–70 % gut, nächstes gutes Fenster nach wenigen Sekunden. Erste Fassung war am Anfang zu hart (Küche) → Vorhang-Durchgang `(3,10)`, Posten schaut 5 von 11 s nach Süden. Podium war ohne Geländer in 94 % einfach überquerbar.
+- **Erster Test des Besitzers (22./23.12.2026, spät abends):** Normal etwa 15–20 Versuche, „an irgendwelchen Kleinigkeiten“, sehr oft an der offenen Riegeltür zur Gesindestube (bekam sie nicht zu, Wache sofort alarmiert). Entspannt im 2. Versuch geschafft. Daraufhin:
+  - Riegeltür: Ryn huscht nach dem Öffnen von selbst hindurch und zieht sie hinter sich zu (`doorAuto`, nur Mission 6); in den ersten 3 s fällt sie niemandem auf. Neues Versteck `(0,4)` gleich neben der Tür.
+  - Stubenwache geht nur noch östlich vom Tisch auf und ab, Küchenposten schaut 6,5 von 12 s nach Süden, Dienergang-Wache dreht sich nur alle 11 s um.
+  - Messung vorher → nachher: Nische–Tür–Versteck 55 → 80 %, Versteck–Küchenvorhang 48 → 100 %, Küchenvorhang–Schrank 45 → 100 %; Küche (Start, Ausgang) und Dienergang unverändert 50–60 %. Lehre: viele Abschnitte hintereinander summieren sich – ruhige Strecken einplanen.
+  - Idee, noch nicht entschieden: Zwischenspeicher nach dem Wachsabdruck.
 - Offen: Rückmeldung eines Freundes – beim Ausschalten fehlt eine Schlagbewegung. Vorschlag (vom Besitzer noch nicht entschieden): kurzer, leiser Schlag, ca. 8 Credits; **kein Ninja-Salto** (Besitzer findet, das passt nicht).
 
 ## Hände der Wachen (18.12.2026)
