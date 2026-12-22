@@ -180,7 +180,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <p class="story">Ryn legt den Finger auf die Schatzkammer. „Dort liegt das Sternendiadem. Es gehörte einmal jemandem, den ich kannte.“ Mehr sagt sie nicht.</p>
     <p class="story">Bram streicht über das Pergament. „In drei Tagen gibt der Vogt sein Burgfest. Alle Tore offen, Hunderte Gäste … und der Vogt mitten unter ihnen.“</p>
     <p class="teaser"><b>Akt 2 · Der Coup</b>Ein Wachsabdruck vom Schlüssel des Vogts, ein Dienstplan, ein vergessener Kanal unter der Burg – Teil für Teil für den großen Einbruch.</p>
-    <button id="actnext">Weiter: Das Burgfest (Vorschau)</button><button id="actroll" class="alt">Abspann</button><button class="alt" data-home>Hauptmenü</button>
+    <button id="actnext">Weiter: Das Burgfest</button><button id="actroll" class="alt">Abspann</button><button class="alt" data-home>Hauptmenü</button>
   </div>
 </div>
 <div id="roll" hidden>
@@ -440,8 +440,8 @@ const MISSIONS=[
  /* Wandfackeln im Gang (nur mit Wasserkugel zu löschen) */
  actEnd:1,
  decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
-/* Mission 6 (Rohfassung): Verkleidung als Dienstmagd, Fest mit Gästen, Wachsabdruck hinter dem Rücken des Vogts. Karte: tools/festkarte.py */
-{name:'Das Burgfest',beta:true,img:'img/fest.jpg',
+/* Mission 6: Verkleidung als Dienstmagd, Fest mit Gästen, Wachsabdruck hinter dem Rücken des Vogts. Karte: tools/festkarte.py */
+{name:'Das Burgfest',img:'img/fest.jpg',
  story:'Laternen in allen Fenstern, Musik bis auf den Hof: Der Vogt feiert. Bram gibt Ryn eine kleine Dose mit warmem Wachs. „Einmal kräftig drücken, dann habe ich die Form. Aber der Schlüssel hängt an seinem Gürtel – du musst ganz nah heran.“',
  text:'Hol dir in der Gesindestube das Kleid einer Dienstmagd. Verkleidet darfst du mitten durch den Festsaal gehen – solange du nicht rennst und nicht dorthin gehst, wo Mägde nichts zu suchen haben (rot markiert). Der Vogt wandert zwischen Tafel, Kamin und Podium. Hält er eine Rede, schauen alle nur auf ihn: deine Gelegenheit, dich hinter seinen Rücken zu schleichen. Neu ab jetzt: Bewusstlose Wachen kommen nach einer Weile wieder zu sich und schlagen Alarm.',
  obj:['Hol das Kleid aus dem Schrank in der Gesindestube','Drück den Schlüssel des Vogts ins Wachs – von hinten, während er redet','Zurück zur Küchentür im Südwesten – ohne Kleid, also ungesehen'],
@@ -1963,7 +1963,7 @@ const CREDITS=[['h2','Nachtklinge'],['p','Akt 1 · Die Flucht'],
  ['h3','Schriften'],['p','Cinzel & Alegreya Sans<small>SIL Open Font License</small>'],
  ['h3','3D-Technik'],['p','three.js<small>MIT-Lizenz</small>'],
  ['h3','Mit Dank an'],['p','alle, die Ryn durch die Nacht begleitet haben'],
- ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>die erste Mission ist schon als Vorschau spielbar</small>']];
+ ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>die erste Mission ist schon spielbar</small>']];
 function openRoll(){const r=$('rollin');r.innerHTML='';for(const[t,h]of CREDITS){const e=document.createElement(t);e.innerHTML=h;r.appendChild(e)}
  $('rollx').hidden=false;$('rollend').hidden=true;r.style.animation='none';void r.offsetWidth;r.style.animation='';$('roll').hidden=false}
 $('rollin').addEventListener('animationend',()=>{$('rollend').hidden=false;$('rollx').hidden=true});
