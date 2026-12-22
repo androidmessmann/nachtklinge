@@ -174,6 +174,18 @@ Entscheidungen des Besitzers (17.12.2026):
 - Ryn holt mit einem kurzen Holzknüppel aus und schlägt einmal zu (`blowUpd`, 0,62 s), ohne eigenen Clip und **ohne Credits**: Arm per `aimBone`, leichte Drehung des Oberkörpers. Kein Ninja-Salto.
 - Spielregeln unverändert: Wache zählt sofort als ausgeschaltet, sackt aber erst beim Treffer zusammen (`hitAt`, `fell(g)`, 0,2 s), dann auch der dumpfe Schlag.
 
+## Mission 7 „Die Kaserne“ (KONZEPT vom 23.12.2026 – vom Besitzer noch nicht abgenommen, nichts gebaut)
+- **Neue Idee: Geräusche und Schlafende.** Knarrende Dielen im Schlafsaal, zwei Schnarcher überdecken im Takt jedes Geräusch (sichtbar: Kreis + große „Z“, auch ohne Ton spielbar). Halbwach („?“) → stehen bleiben, schläft wieder ein; zweites Geräusch → wach, Alarm.
+- **Versteck: leeres Bett** unter der Decke. Hauptmann geht mit Laterne in festem Takt durch die Reihen.
+- **Plan nur abschreiben, nicht stehlen**, sonst ändert der Hauptmann ihn. Abschreiben in Etappen, Fortschritt bleibt. Deshalb Vorschlag: **kein Niederschlagen** in dieser Mission (offene Frage an den Besitzer).
+- Räume: Hof/Waschküche → Schlafsaal → Wachstube mit Würfelspielern (jubeln im Takt = zweite Geräuschdeckung) → Hauptmannsstube; zurück durch die Waffenkammer (Rüstungsständer scheppern beim Rennen). Etwa 4 heikle Abschnitte statt 7 wie in Mission 6; Ziel 3–5 Versuche.
+- Geschichte: Im Plan steht „Zelle unter der Burg – nur der Vogt selbst“. Führt zu Mission 8 „Die Kanäle“, Andeutung Liora (offen).
+- Kosten grob bis 25 Credits (Bildtafel, Schlafbewegung, Reserve); Soldaten = vorhandene Wache.
+
+## Veröffentlichung (Plan des Besitzers, 23.12.2026)
+- Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
+- Google Play: 25 $ einmalig; neues privates Konto braucht einen geschlossenen Test mit mind. 12 angemeldeten Testern über 14 Tage am Stück und Zugriff auf ein Android-Gerät. Besitzer spielt auf einem iPhone 16 Pro → **auf einem einfachen Android-Handy testen**, bevor veröffentlicht wird (Festsaal lief auf dem iPhone flüssig).
+
 ## Hände der Wachen (18.12.2026)
 - Besitzer: Hand der Wachen „wie eine Gummihand ab Handgelenk, hängt immer nach unten“. Das Meshy-Skelett hat 24 Knochen, **keine Fingerknochen** – die Hand ist ein Block am Handgelenk (`RightHand`/`LeftHand`), die Clips knicken ihn schlaff ab. Lösung ohne Credits: `wristFix` setzt das Handgelenk jedes Bild in die Grundstellung (gerade Verlängerung des Unterarms), rechts ganz, links zu 75 % (nicht bei Laternenwachen).
 - **Fäuste (18.12.2026, auf Wunsch des Besitzers):** In Blender untersucht – die Hand ist ein Klumpen mit Fingerstummeln (211 Punkte), Fingerknochen hätten nichts gebracht. Stattdessen: `tools/faust.py` baut in Blender eine Low-Poly-Faust → `models/faust.glb` (84 KB; Handlänge 1, Handgelenk y=0, Finger +y, Daumen −x, Handfläche −z). Im Spiel (`addFists`/`fistFrame`): Punkte der Klumpenhand werden aufs Handgelenk zusammengezogen (unsichtbar), die Faust hängt am Handknochen, Ausrichtung aus den Handpunkten berechnet (Länge, Breitenachse, Daumenseite), Größe 0,9 × Handlänge. Hautfarbe 0xc98a6e, beim Ritter Rüstungsfarbe. Speer sitzt mitten in der rechten Faust (`handOff`). Gilt für alle Wachen (geteilte Geometrie, nur einmal umgebaut).
