@@ -18,8 +18,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .chip{background:rgba(9,12,24,.8);border:1px solid rgba(239,230,210,.16);border-radius:12px;padding:7px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #obj b{font:700 15px/1.2 Cinzel,serif;display:block}
 #obj span{font-size:14px;opacity:.88}
-.row{display:flex;gap:8px;align-items:flex-start}
-#st{font:700 15px/1.6 Cinzel,serif;opacity:.9}
+.row{display:flex;gap:8px;align-items:flex-start;flex:none}
+#st{font:700 15px/1.6 Cinzel,serif;opacity:.9;white-space:nowrap}
 #st.bad{color:#ff6a60;opacity:1}#st.good{color:#c9b8ff;opacity:1}
 #hint{font-size:14px;max-width:min(62vw,420px)}
 #hint.msg{border-color:rgba(210,59,63,.75)}
@@ -28,11 +28,12 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
 #chestArrow{position:fixed;z-index:2;width:0;height:0;border-top:20px solid transparent;border-bottom:20px solid transparent;border-left:40px solid #ffd36b;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 10px rgba(255,200,80,.95));pointer-events:none;animation:arrowPulse 1s ease-in-out infinite}
 @keyframes arrowPulse{50%{opacity:.55}}
-#doorb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
-#stone,#water{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
+#doorb,#press{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
+#press{min-height:58px;border-color:#f3dc9a;box-shadow:0 0 16px rgba(243,220,154,.45);text-shadow:0 1px 3px #000}
+#stone,#water,#dress{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
 #stone span,#water span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
-#stone small,#water small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
+#stone small,#water small,#dress small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
 /* Schloss-Minispiel: verdeckt die Umgebung, die Welt läuft weiter; roter Rand = jemand kommt näher */
@@ -110,12 +111,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </div>
 </div>
 <button id="doorb" hidden>Tür schließen</button>
+<button id="press" hidden>Schlüssel ins Wachs drücken</button>
 <div id="chestArrow" hidden aria-hidden="true"></div>
 <div id="bot" class="hud">
   <div class="chip" id="hint">Tippen: schleichen · Doppeltipp: rennen</div>
   <div id="ammo" hidden>
   <button id="stone" aria-label="Stein schleudern"><svg width="34" height="26" viewBox="0 0 34 26"><ellipse cx="17" cy="15" rx="14" ry="9" fill="#8d8a86"/><ellipse cx="13" cy="11" rx="6" ry="3" fill="#c3bfb8"/><ellipse cx="17" cy="15" rx="14" ry="9" fill="none" stroke="#3c3a38" stroke-width="2"/></svg><span id="sc">3</span><small>Stein</small></button>
   <button id="water" aria-label="Wasser-Tonkugel schleudern"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="16" r="11" fill="#b5653a" stroke="#4a2a18" stroke-width="2"/><path d="M15 9c3 4 4.5 6 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1.5-4 4.5-8z" fill="#7fc4ff"/></svg><span id="wc">3</span><small>Wasser</small></button>
+  <button id="dress" hidden aria-label="Kleid an- oder ablegen"><svg width="30" height="32" viewBox="0 0 30 32"><path d="M10 2l5 3 5-3 3 6-4 2v4l7 16H4l7-16v-4L7 8z" fill="#5b78ad" stroke="#1c2740" stroke-width="1.6"/><path d="M12 14h6l3 13H9z" fill="#f2eee4"/></svg><small>Ablegen</small></button>
   </div>
 </div>
 
@@ -136,6 +139,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt class="pick">Tür antippen</dt><dd class="pick">Schloss mit dem Dietrich knacken – dabei siehst du nichts von der Umgebung. Offene Türen fallen den Wachen auf: Knopf „Tür schließen“</dd>
       <dt class="knight">Ritter (Schild)</dt><dd class="knight">nicht auszuschalten – wer es versucht, wird gepackt; man hört ihn klirren</dd>
       <dt class="rug">Teppich · Vorhang</dt><dd class="rug">auf Teppich lautlos rennen · hinter Vorhängen versteckt</dd>
+      <dt class="fest">Kleid</dt><dd class="fest">verkleidet beachtet dich niemand – außer du rennst oder betrittst rote Bereiche. Mit dem runden Knopf an- und ablegen</dd>
+      <dt class="fest">Hinter dem Vogt</dt><dd class="fest">Knopf „Schlüssel ins Wachs drücken“. Erscheint ein ? über ihm, dreht er sich gleich um: loslassen!</dd>
       <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
       <dt class="sling">Wasserkugel (E)</dt><dd class="sling">auf eine Fackel schießen – sie geht aus, auch hoch oben</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
@@ -174,8 +179,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <p class="story">In Brams Werkstatt breiten die beiden den Grundriss aus. Die Notizen des Vogts verraten den Rest: Die Schatzkammer hat zwei Schlösser. Das eine hat Bram selbst geschmiedet. Das andere öffnet nur der Schlüssel, den der Vogt Tag und Nacht am Gürtel trägt.</p>
     <p class="story">Ryn legt den Finger auf die Schatzkammer. „Dort liegt das Sternendiadem. Es gehörte einmal jemandem, den ich kannte.“ Mehr sagt sie nicht.</p>
     <p class="story">Bram streicht über das Pergament. „In drei Tagen gibt der Vogt sein Burgfest. Alle Tore offen, Hunderte Gäste … und der Vogt mitten unter ihnen.“</p>
-    <p class="teaser"><b>Akt 2 · Der Coup</b>Ein Wachsabdruck vom Schlüssel des Vogts, ein Dienstplan, ein vergessener Kanal unter der Burg – Teil für Teil für den großen Einbruch. Kommt bald.</p>
-    <button id="actroll">Abspann</button><button class="alt" data-home>Hauptmenü</button>
+    <p class="teaser"><b>Akt 2 · Der Coup</b>Ein Wachsabdruck vom Schlüssel des Vogts, ein Dienstplan, ein vergessener Kanal unter der Burg – Teil für Teil für den großen Einbruch.</p>
+    <button id="actnext">Weiter: Das Burgfest (Vorschau)</button><button id="actroll" class="alt">Abspann</button><button class="alt" data-home>Hauptmenü</button>
   </div>
 </div>
 <div id="roll" hidden>
@@ -435,7 +440,62 @@ const MISSIONS=[
  /* Wandfackeln im Gang (nur mit Wasserkugel zu löschen) */
  actEnd:1,
  decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
-{name:'Das Burgfest',soon:true,text:'Unter den Gästen des Vogts: ein Wachsabdruck von seinem Schlüssel.'}
+/* Mission 6 (Rohfassung): Verkleidung als Dienstmagd, Fest mit Gästen, Wachsabdruck hinter dem Rücken des Vogts. Karte: tools/festkarte.py */
+{name:'Das Burgfest',beta:true,
+ story:'Laternen in allen Fenstern, Musik bis auf den Hof: Der Vogt feiert. Bram gibt Ryn eine kleine Dose mit warmem Wachs. „Einmal kräftig drücken, dann habe ich die Form. Aber der Schlüssel hängt an seinem Gürtel – du musst ganz nah heran.“',
+ text:'Hol dir in der Gesindestube das Kleid einer Dienstmagd. Verkleidet darfst du mitten durch den Festsaal gehen – solange du nicht rennst und nicht dorthin gehst, wo Mägde nichts zu suchen haben (rot markiert). Der Vogt wandert zwischen Tafel, Kamin und Podium. Hält er eine Rede, schauen alle nur auf ihn: deine Gelegenheit, dich hinter seinen Rücken zu schleichen. Neu ab jetzt: Bewusstlose Wachen kommen nach einer Weile wieder zu sich und schlagen Alarm.',
+ obj:['Hol das Kleid aus dem Schrank in der Gesindestube','Drück den Schlüssel des Vogts ins Wachs – von hinten, während er redet','Zurück zur Küchentür im Südwesten – ohne Kleid, also ungesehen'],
+ gotMsg:'Der Abdruck sitzt! Jemand vermisst schon das Kleid – Ryn streift es ab. Ab jetzt darf dich niemand mehr sehen.',
+ exitHint:'Erst den Wachsabdruck vom Schlüssel des Vogts holen.',
+ win:'Ryn hat den Abdruck. Brams Hammer wartet schon.',
+ outro:'Bram hält das Wachs ins Licht. „Ein sauberer Abdruck. Drei Nächte, dann habe ich den Schlüssel.“ Ryn hört kaum zu. „Er hat einen Namen genannt, Bram. Liora.“ – „Kanntest du sie?“ – „Ja“, sagt Ryn nur.',
+ sling:true,solo:true,ff:[-60,-60,1,1],wake:45,/* Bewusstlose wachen nach 45 s auf */
+ locks:{'4,3':{bar:[0,-1]}},/* Dienergang → Gesindestube: nur von Norden zu entriegeln (Rückweg) */
+ map:[
+"#######v###########v#######w",
+"#..........................w",
+"#..........................w",
+"#wwwdwwwww.wwwwvwwwwwwww.www",
+"#......Rw..g~~~~~~~.F.w....w",
+"#.k.....w..g~~~~~~~...w.~..w",
+"#.......w..gggggggg...w.~.Cw",
+"#C.tt..vw..w...~...w..w.~..w",
+"#C......w......~......w.~..w",
+"#.......w.............w.~..v",
+"#wwvww.ww....ttttt....w.~..w",
+"#......Rw....ttttt....w.~.Cw",
+"#F......w.............w.~..w",
+"#R..t...w......~........~..w",
+"#...t..........~......w.~..w",
+"E.......w..w...~...w..w.~.Cw",
+"ES......w......~......w.~..w",
+"#.Rv...CwT.....~.....Twv...w",
+"wwwwwwwwwwwwwwwwwwwwwwwwwwww"],
+ guards:[
+  /* Gesindestube: Runde um den Tisch, dreht sich alle 6 s um */
+  {back:6,wp:[[5.5,8.5],[2.5,8.5],[2.5,6.5],[5.5,6.5]]},
+  /* Küche: Posten an der Saaltür – Küche West 3 s, Durchgang Nord 3 s, Süden 5 s */
+  {post:[7.5,13.5],a:-Math.PI/2,amp:.15,seq:[[-1.5,3],[-2.8,3],[-.3,5]]},
+  /* Festsaal: Posten am Aufgang zum Podium – Podium 5 s, Saal 3 s, Westen 3 s */
+  {hall:true,post:[20.5,7.5],a:-2.2,amp:.12,seq:[[-2.3,5],[0,3],[-1.57,3]]},
+  /* Festsaal: Runde an der Westseite, kommt am Durchgang zum Dienergang vorbei */
+  {hall:true,back:6,wp:[[10.5,6.5],[10.5,15.5],[17.5,15.5],[10.5,15.5]]},
+  /* Dienergang hinter dem Podium */
+  {back:7,wp:[[25.5,1.5],[2.5,1.5]]},
+  /* Galerie im Osten: Ritter */
+  {knight:true,back:8,wp:[[24.5,16.5],[24.5,4.5]]}],
+ fest:{hall:[9,4,13,14],
+  /* hier hat eine Magd nichts zu suchen */
+  forbid:[[1,1,26,2],[10,3,1,1],[15,3,1,1],[24,3,1,1],[12,4,7,2],[23,4,4,14]],
+  ward:[2,5],
+  /* Runde des Vogts: Tafel → Kamin → Podium (Rede). seq: Saal 5 s, dreht sich zum Weinbecher 2,6 s, Saal 5 s */
+  stops:[{k:'tafel',x:15.5,z:9.5,a:0,dur:9},{k:'kamin',x:20.5,z:5.5,a:Math.PI,dur:7},{k:'rede',x:15.5,z:5.5,a:0,dur:12.6,seq:[[0,5],[2.35,2.6],[0,5]]}],
+  lines:['„Das Sternendiadem! Einst trug es eine gewisse Liora. Heute gehört es mir – und der Schlüssel hängt an meinem Gürtel!“','„Noch nie war diese Burg so sicher wie heute!“','„Esst, trinkt – die Steuern habt ihr ja schon bezahlt!“'],
+  /* Gäste: x, z, Blickrichtung, Art (d = Dame, h = Herr), Farbe */
+  guests:[[13.5,12.5,Math.PI,'d',0x9a3a5a],[16.5,12.5,Math.PI,'h',0x3a6a5a],[18.5,10.5,-Math.PI/2,'d',0xb8862f],[12.5,9.5,.9,'h',0x5a4a8a],
+   [10.5,11.5,.8,'h',0x8a5a2a],[11.5,12.5,-2.3,'d',0x3f7a8c],[20.5,11.5,-.3,'d',0x7a4a9a],[20.5,13.5,Math.PI-.2,'h',0x7a3030],[17.5,7.5,-2.4,'h',0x47658f],[13.5,7.5,2.4,'d',0xc06a4a]]},
+ decor(){wallTorch(12.5,1,1.6,[0,1]);wallTorch(22.5,1,1.6,[0,1]);festDecor()}},
+{name:'Die Kaserne',soon:true,text:'Der Dienstplan der Wachen – gut verwahrt zwischen lauter Soldaten.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -457,8 +517,9 @@ const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const walk=(i,j)=>{const c=tile(i,j);return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtM'.includes(c)};
-const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbM'.includes(c)};
+const FEST=M.fest||null,BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
+const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkg'.includes(c)};
+const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbM'.includes(c)||FEST&&c==='v'};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -496,7 +557,7 @@ const mix=(a,b,t,f=1)=>new T3.Color(a).lerp(new T3.Color(b),t).multiplyScalar(f)
 function canvasTex(draw){const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));return new T3.CanvasTexture(c)}
 const glowTex=canvasTex(g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 const labelTex=(t,c)=>canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle=c;g.font='bold 40px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,32,35)});
-const TEX={'!':labelTex('!','#ff5a50'),'?':labelTex('?','#ffd36b'),'z':labelTex('z','#cbb8ff')};
+const TEX={rede:labelTex('“','#ffd36b'),'!':labelTex('!','#ff5a50'),'?':labelTex('?','#ffd36b'),'z':labelTex('z','#cbb8ff')};
 /* Schild-Zeichen über dem Ritter: „den kann man nicht niederschlagen“ */
 TEX.shield=canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.beginPath();g.moveTo(32,10);g.lineTo(50,16);g.lineTo(48,36);g.quadraticCurveTo(44,50,32,56);g.quadraticCurveTo(20,50,16,36);g.lineTo(14,16);g.closePath();
  g.fillStyle='#c9ced8';g.fill();g.lineWidth=3;g.strokeStyle='#6b7385';g.stroke();g.fillStyle='#7a1e24';g.fillRect(29,16,6,34);g.fillRect(20,26,24,6)});
@@ -753,6 +814,60 @@ function forgeUpd(){if(!FORGE)return;const F=FORGE,f=.85+.15*Math.sin(AT*2.3)+.0
  const a=F.sg.attributes.position.array;for(let k=0;k<6;k++){const p=(AT*.6+k/6)%1;a[k*3]=F.x+Math.sin(p*8+k*2)*.18;a[k*3+1]=.85+p*.8;a[k*3+2]=F.z+Math.cos(p*6+k)*.14-.05}F.sg.attributes.position.needsUpdate=true}
 function bush(i,j){for(let k=0;k<5;k++){const r=.25+rnd(i,j,k)*.14;FOL.push([i+.5+(rnd(i,j,k+3)-.5)*.5,r*.85+(k===4?.28:0),j+.5+(rnd(i,j,k+6)-.5)*.5,r,k%2?0x3d8c43:0x4fa653])}}
 
+
+/* ---------- Burgfest (Mission 6) ---------- */
+/* Figuren aus einfachen Formen, zu je einem Netz mit Eckfarben zusammengefasst (ein Zeichenaufruf je Figur – leicht fürs Handy) */
+let FIGM=null;
+function bakeFig(build){const G=new T3.Group();build((geo,c,x,y,z,rx=0,rz=0)=>{const o=new T3.Mesh(geo,mat(c));o.position.set(x,y,z);o.rotation.set(rx,0,rz);G.add(o);return o});G.updateMatrixWorld(true);
+ const P=[],C=[];G.traverse(o=>{if(!o.isMesh)return;const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),a=g.attributes.position,c=o.material.color;for(let k=0;k<a.count;k++){P.push(a.getX(k),a.getY(k),a.getZ(k));C.push(c.r,c.g,c.b)}});
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.computeVertexNormals();
+ FIGM=FIGM||new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,emissive:0x221a18});const m=new T3.Mesh(g,FIGM);m.castShadow=m.receiveShadow=true;return m}
+const CY=(a,b,h,n=9)=>new T3.CylinderGeometry(a,b,h,n),SPH=(r,a=9,b=7)=>new T3.SphereGeometry(r,a,b),SKIN=0xe0ab82;
+function dress(p,c,hair,o={}){const d=col(c,.72).getHex(),l=col(c,1.25).getHex();
+ p(CY(.13,.35,.84,11),c,0,.44,0);p(CY(.352,.37,.07,11),o.hem||l,0,.05,0);p(CY(.165,.125,.3),d,0,1,0);p(CY(.135,.135,.05),o.belt||0xc9a43a,0,.86,0);p(SPH(.165),d,0,1.12,0).scale.y=.45;
+ p(CY(.045,.05,.1,7),SKIN,0,1.21,0);p(SPH(.125),SKIN,0,1.35,0);p(SPH(.142),hair,0,1.385,-.035);if(!o.cap)p(SPH(.075),hair,0,1.44,-.15);
+ for(const q of[-1,1]){p(CY(.05,.06,.24,7),c,q*.18,1.02,.05,-.45,q*.15);p(CY(.036,.045,.24,7),o.cap?0xf0ece0:c,q*.15,.93,.2,-1.35);p(SPH(.042,6,5),SKIN,q*.13,.95,.32);p(SPH(.018,5,4),0x1a1410,q*.045,1.36,.117)}}
+const lady=c=>bakeFig(p=>dress(p,c,[0x5a3018,0x2a1c14,0xc08a3a,0x8a3a1a][c%4]));
+/* Ryn als Dienstmagd: dunkelblaues Kleid, weiße Schürze und Haube, Tablett mit Bechern */
+const maid=()=>bakeFig(p=>{dress(p,0x3f5680,0xe8dcb0,{cap:1,belt:0xf0ece0,hem:0x2c3c5c});p(new T3.BoxGeometry(.3,.62,.03),0xf2eee4,0,.5,.235,-.26);p(new T3.BoxGeometry(.18,.22,.03),0xf2eee4,0,1,.155);
+ p(SPH(.15,10,6),0xf6f2ea,0,1.43,-.03).scale.y=.75;p(new T3.TorusGeometry(.128,.022,5,14),0xffffff,0,1.42,0,1.35);
+ p(CY(.23,.21,.025,14),0xb9a06a,0,.985,.4);for(const[x,z]of[[-.09,.36],[.08,.34],[.0,.48]])p(CY(.035,.025,.1,7),0xd9b44a,x,1.045,z)});
+const lord=(c,o={})=>bakeFig(p=>{const d=col(c,.68).getHex(),hr=o.hair||[0x3a2418,0x6a4a2a,0x8a8078][c%3];
+ for(const q of[-1,1]){p(CY(.07,.06,.4,7),0x2e2a34,q*.09,.24,0);p(new T3.BoxGeometry(.11,.08,.22),0x2a2018,q*.09,.05,.03)}
+ p(CY(.18,.27,o.long?.86:.56,10),c,0,o.long?.5:.62,0);p(CY(.21,.17,.36),d,0,1.02,0);p(CY(.185,.185,.05,10),0x3a2818,0,.86,0);p(new T3.BoxGeometry(.06,.05,.03),0xe0b040,0,.86,.185);
+ p(SPH(.215),o.collar||c,0,1.2,0).scale.y=.42;p(CY(.06,.065,.1,7),SKIN,0,1.29,0);p(SPH(.135),SKIN,0,1.43,0);p(SPH(.142),hr,0,1.46,-.035);p(new T3.ConeGeometry(.075,.15,6),hr,0,1.32,.085,Math.PI+.3);
+ if(!o.crown){p(CY(.17,.15,.06,10),d,0,1.555,0);p(SPH(.12,8,5),d,0,1.57,0).scale.y=.6}
+ for(const q of[-1,1]){p(CY(.062,.07,.27,7),c,q*.235,1.06,.03,-.25,q*.14);p(CY(.045,.055,.25,7),d,q*.22,.93,.17,-1.25);p(SPH(.05,6,5),SKIN,q*.2,.96,.3);p(SPH(.02,5,4),0x1a1410,q*.05,1.44,.125)}
+ if(o.extra)o.extra(p)});
+/* Der Vogt: weinroter Mantel, Pelzkragen, Goldkette, Reif – und der Schlüssel hinten am Gürtel */
+const vogtFig=()=>lord(0x8a1f2c,{long:1,hair:0x4a4a50,collar:0xf0ece2,crown:1,extra(p){p(CY(.2,.36,1.02,11),0x5e1420,0,.6,-.09);p(new T3.TorusGeometry(.205,.055,6,14),0xf4efe4,0,1.2,0,Math.PI/2);
+ p(new T3.TorusGeometry(.15,.016,5,16),0xe8bf4a,0,1.09,.09,.5);p(CY(.045,.045,.02,8),0xe8bf4a,0,.98,.225,Math.PI/2);p(CY(.15,.14,.07,10),0xe8bf4a,0,1.545,0);for(let k=0;k<6;k++){const a=k/6*6.283;p(new T3.ConeGeometry(.03,.07,4),0xe8bf4a,Math.sin(a)*.135,1.61,Math.cos(a)*.135)}
+ p(new T3.TorusGeometry(.055,.014,5,12),0xffd75e,.1,.86,-.36);p(new T3.BoxGeometry(.024,.17,.024),0xffd75e,.1,.73,-.36);p(new T3.BoxGeometry(.07,.024,.024),0xffd75e,.125,.665,-.36)}});
+/* Geländer (g) um das Podium: Holzpfosten mit Goldknauf und Handlauf zu den Nachbarn */
+function railing(i,j){const x=i+.5,z=j+.5,w=woodMat(0x7a5638),n=(a,b)=>tile(i+a,j+b)==='g';mk(new T3.BoxGeometry(.1,.62,.1),w,x,.4,z);mk(new T3.SphereGeometry(.07,8,6),mat(0xc9a43a,IRON),x,.75,z);
+ for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(n(a,b))for(const y of[.6,.3])mk(new T3.BoxGeometry(a?.5:.06,.06,b?.5:.06),w,x+a*.25,y,z+b*.25)}
+/* Kleiderschrank mit dem Kleid (k), leuchtet, bis Ryn es genommen hat */
+let WARD=null;
+function wardrobe(i,j){const x=i+.5,z=j+.32,g=new T3.Group();g.position.set(x,.1,z);scene.add(g);const w=woodMat(0x7a5638),d=woodMat(0x553a26);
+ mk(new T3.BoxGeometry(.94,1.5,.08),d,0,.75,-.24,g);for(const q of[-1,1])mk(new T3.BoxGeometry(.07,1.5,.52),w,q*.44,.75,0,g);mk(new T3.BoxGeometry(1,.09,.6),w,0,1.53,0,g);mk(new T3.BoxGeometry(.9,.07,.5),w,0,.05,0,g);
+ for(const q of[-1,1]){const t=new T3.Group();t.position.set(q*.44,.75,.26);t.rotation.y=q*1.9;g.add(t);mk(new T3.BoxGeometry(.44,1.4,.05),w,-q*.22,0,0,t)}
+ const it=bakeFig(p=>{p(CY(.1,.24,.7,9),0x3f5680,0,.55,0);p(CY(.13,.1,.28),0x34486c,0,1.02,0);p(new T3.BoxGeometry(.22,.5,.03),0xf2eee4,0,.52,.17,-.2)});g.add(it);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));gl.position.set(0,.85,.4);gl.scale.set(1.8,2.2,1);g.add(gl);WARD={x:i+.5,z:j+.5,item:it,glow:gl}}
+/* Festschmuck: Kaminhaube, Tafel mit Kerzen, Schalen und Bechern, Weintischchen auf dem Podium, Banner */
+function festDecor(){const st=mat(0x8d8fa0),st2=mat(0x6d7084);
+ mk(new T3.BoxGeometry(1.2,2.0,.3),st,20.5,1.05,3.72);for(const q of[-1,1])mk(new T3.BoxGeometry(.2,1.1,.5),st2,20.5+q*.55,.6,4.1);mk(new T3.BoxGeometry(1.42,.14,.62),st2,20.5,1.2,4.06);mk(new T3.BoxGeometry(.9,.8,.4),st,20.5,1.65,3.95);
+ const cl=mat(0x9c9486),red=mat(0x5e1622);mk(new T3.BoxGeometry(5.06,.03,1.5),cl,15.5,.795,11);mk(new T3.BoxGeometry(5.08,.035,.42),red,15.5,.8,11);
+ const T=bakeFig(p=>{for(let k=0;k<9;k++){const x=13.3+k*.55;for(const z of[10.42,11.58]){p(CY(.12,.1,.02,10),0xc8ccd6,x,.825,z);p(CY(.035,.025,.1,7),0xd9b44a,x+.17,.87,z)}}
+  for(const x of[13.9,15.5,17.1]){p(CY(.2,.12,.09,10),0x9a7a3a,x+.55,.86,11);for(let k=0;k<6;k++)p(SPH(.055,6,5),[0xb8322a,0x6a9a3a,0x7a3a8a][k%3],x+.55+Math.sin(k)*.1,.93,11+Math.cos(k)*.1);
+   p(CY(.03,.08,.22,7),0xd9b44a,x,.92,11);for(const q of[-.1,0,.1])p(CY(.016,.016,.13,5),0xf4ecd8,x+q,1.09,11)}
+  p(SPH(.17,9,6),0xa8622a,16.35,.93,11.02).scale.set(1.3,.7,1)});scene.add(T);
+ for(const x of[13.9,15.5,17.1])for(const q of[-.1,0,.1]){const f=mk(new T3.ConeGeometry(.018,.06,5),basic(0xffd070),x+q,1.18,11);f.castShadow=false}
+ for(const x of[13.9,15.5,17.1]){const g=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffb050,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6,fog:false}));g.position.set(x,1.2,11);g.scale.set(1.5,1.5,1);scene.add(g)}
+ const pl=new T3.PointLight(0xffb868,1.5,12,1);pl.position.set(15.5,3.4,10);scene.add(pl);
+ /* Weinbecher des Vogts: Tischchen schräg hinter dem Rednerplatz */
+ scene.add(bakeFig(p=>{p(CY(.2,.2,.04,10),0x7a5638,16.7,.78,4.3);p(CY(.04,.05,.66,6),0x5a3c28,16.7,.44,4.3);p(CY(.17,.19,.04,9),0x5a3c28,16.7,.12,4.3);p(CY(.06,.08,.2,8),0x8a5a3a,16.62,.9,4.26);p(CY(.045,.03,.12,8),0xe8bf4a,16.8,.86,4.36)}));
+ for(const x of[5.5,9.5,16.5,25.5])banner(x,1.98,1.0,.5,1)}
+
 /* ---------- Burg innen ---------- */
 /* Teppich: rot mit goldener Kante; darauf rennt Ryn lautlos */
 function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+a,j+b)!=='~';BR.push([x,.105,z,1.001,.03,1.001,col(0x7a1e24,.85+rnd(i,j,90)*.12)]);
@@ -949,7 +1064,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
  else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='M')forge(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
- else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j)}
+ else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j);else if(c==='k')wardrobe(i,j);else if(c==='g')railing(i,j)}
 if(M.decor)M.decor();
 sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -1313,6 +1428,59 @@ for(const g of guards)if(g.def.knight){const s=new T3.Sprite(new T3.SpriteMateri
 /* Ritter: gleiche Figur, etwas größer, in blanker Rüstung (eigene Materialien, damit die anderen Wachen blau bleiben) */
 function knightLook(e){e.g.userData.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){const m=o.material.clone();m.color=new T3.Color(0xd4dbe8);m.emissiveIntensity=.3;m.metalness=.15;m.roughness=.45;o.material=m}})}
 if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',g.def.knight?1.64:1.5,FOREST?0xffa888:0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
+const GUESTS=[],VOGT=FEST?{x:0,z:0,a:0,ta:0,path:[],ph:0}:null;let MAID=null,FORB=null;
+if(FEST){FEST.guests.forEach(([x,z,a,k,c],n)=>{const m=k==='d'?lady(c):lord(c);m.position.set(x,.1,z);m.scale.setScalar(.98+rnd(n,3)*.08);scene.add(m);GUESTS.push({x,z,a,ba:a,m,seed:n*1.9})});
+ VOGT.m=vogtFig();VOGT.m.scale.setScalar(1.08);scene.add(VOGT.m);VOGT.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));VOGT.lab.scale.set(.6,.6,1);VOGT.lab.renderOrder=30;scene.add(VOGT.lab);
+ VOGT.kg=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd36b,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7,fog:false}));VOGT.kg.scale.set(.6,.6,1);VOGT.kg.position.set(.1,.76,-.4);VOGT.m.add(VOGT.kg);
+ MAID=maid();MAID.visible=false;ryn.g.add(MAID);
+ FORB=new T3.Group();scene.add(FORB);/* schräg schraffiert, damit es auch auf dem roten Teppich auffällt */
+ const ht=canvasTex(g=>{g.fillStyle='rgba(255,40,30,.28)';g.fillRect(0,0,64,64);g.strokeStyle='rgba(255,90,70,.95)';g.lineWidth=7;for(const o of[-64,-32,0,32,64]){g.beginPath();g.moveTo(o-4,68);g.lineTo(o+68,-4);g.stroke()}});ht.wrapS=ht.wrapT=T3.RepeatWrapping;
+ const fm=new T3.MeshBasicMaterial({map:ht,transparent:true,opacity:.42,depthWrite:false,fog:false});for(const[i,j,w,h]of FEST.forbid){const pg=new T3.PlaneGeometry(w,h),pu=pg.attributes.uv;for(let k=0;k<4;k++)pu.setXY(k,pu.getX(k)*w,pu.getY(k)*h);const p=new T3.Mesh(pg,fm);p.rotation.x=-Math.PI/2;p.position.set(i+w/2,.14,j+h/2);p.renderOrder=1;FORB.add(p)}}
+const inR=([i,j,w,h],x,z)=>x>=i&&x<i+w&&z>=j&&z<j+h,forb=(x,z)=>!!FEST&&FEST.forbid.some(r=>inR(r,x,z));
+const speaking=()=>!!FEST&&VOGT.k==='rede'&&!VOGT.path.length;
+/* Der Vogt steht zwischen dem Betrachter und Ryn: Wer von vorn schaut, sieht nicht, was hinter seinem Rücken geschieht */
+function shield(o){const V=VOGT;if(!V||V.path.length)return false;const rx=ryn.x-V.x,rz=ryn.z-V.z,d=Math.hypot(rx,rz);if(d>1.6||d<.05)return false;const gx=o.x-V.x,gz=o.z-V.z,e=Math.hypot(gx,gz)||1;return(rx*gx+rz*gz)/(d*e)<-.25}
+/* Verkleidet fällt Ryn nicht auf – außer sie rennt, steht im Verbotenen, drückt gerade den Schlüssel oder wurde eben erkannt */
+const masked=g=>shield(g)||S.disg&&!(S.blown>0)&&!ryn.running&&!S.press&&!forb(ryn.x,ryn.z);
+const behind=()=>{const V=VOGT;if(!V||V.path.length)return false;const dx=ryn.x-V.x,dz=ryn.z-V.z,d=Math.hypot(dx,dz);return d<1.3&&(dx*Math.sin(V.a)+dz*Math.cos(V.a))/(d||1)<-.4};
+function festReset(){if(!FEST)return;const s=FEST.stops[0];Object.assign(VOGT,{x:s.x,z:s.z,a:s.a,ta:s.a,path:[],s:0,t:0,k:s.k,n:0,warn:false,look:false});Object.assign(S,{disg:false,dress:false,blown:0,press:false,imp:0,vm:0,gm:0,gcd:0});WARD.item.visible=WARD.glow.visible=true;GUESTS.forEach(q=>q.a=q.ba)}
+function festCall(msg,r){S.spotted++;S.alarm=true;S.press=false;S.blown=10;sfx('alarm');toast(msg);if(!guards.some(o=>o.state==='alert'))S.slow=1;
+ for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-ryn.x,g.z-ryn.z)<r)investigate(g,ryn.x,ryn.z)}
+function upFest(dt){if(!FEST||S.over)return;const V=VOGT,R=ryn,F=FEST,ez=EASY?.5:1;S.blown=Math.max(0,S.blown-dt);S.gcd=Math.max(0,S.gcd-dt);
+ if(guards.some(g=>g.state==='alert'))S.blown=Math.max(S.blown,6);
+ /* Runde des Vogts */
+ if(V.path.length){V.moving=true;const end=stepPath(V,1.15,dt);turn(V,V.ta,5,dt);if(end){V.t=0;V.k=F.stops[V.s].k;V.moving=false;if(V.k==='rede'){sfx('glas',V.x,V.z,1.6);toast('Der Vogt: '+F.lines[V.n%F.lines.length]);V.n++}}}
+ else{const st=F.stops[V.s];V.t+=dt;V.moving=false;let a=st.a;V.look=V.warn=false;
+  if(st.seq){let t=V.t;for(let k=0;k<st.seq.length;k++){const[b,d]=st.seq[k];if(t<d||k===st.seq.length-1){a=b;V.look=k===1;if(k===0&&d-t<1.1)V.warn=true;break}t-=d}
+   if(V.n===1&&V.t>=5&&!S.liora){S.liora=true;toast('Liora … Ryn stockt der Atem. Diesen Namen kennt sie.')}}
+  turn(V,a,3.2,dt);if(V.t>=st.dur){V.s=(V.s+1)%F.stops.length;const n=F.stops[V.s];V.path=path(V.x,V.z,n.x,n.z)||[];V.k='';if(!V.path.length)V.t=0}}
+ for(const q of GUESTS){const a=speaking()?Math.atan2(V.x-q.x,V.z-q.z):q.ba+Math.sin(S.t*.6+q.seed)*.25;turn(q,a,2.5,dt)}
+ /* Kleid im Vorbeigehen nehmen und anziehen */
+ if(!S.dress&&!S.got&&Math.hypot(WARD.x-R.x,WARD.z-R.z)<1.35){S.dress=S.disg=true;WARD.item.visible=WARD.glow.visible=false;setAim(false);sfx('chime',undefined,undefined,.8);ammoShow();setObj();toast('Verkleidet! Geh ruhig – nicht rennen und die roten Bereiche meiden. Schleuder und Knüppel bleiben unter der Schürze.')}
+ /* Wachsabdruck: läuft, solange Ryn still hinter dem Vogt steht; Unterbrechen kostet nichts */
+ if(S.press){if(V.path.length||R.moving||Math.hypot(R.x-V.x,R.z-V.z)>1.3)S.press=false;else{S.imp=Math.min(1,S.imp+dt/(EASY?4.5:6.8));R.ta=Math.atan2(V.x-R.x,V.z-R.z);turn(R,R.ta,10,dt)
+  if(S.imp>=1){S.press=false;S.got=true;S.disg=S.dress=false;sfx('chime',undefined,undefined,.9);ammoShow();setObj();toast(M.gotMsg)}}}
+ /* Dreht sich der Vogt zu Ryn um: beim Drücken sofort ertappt, sonst schöpft er langsam Verdacht */
+ const dx=R.x-V.x,dz=R.z-V.z,dv=Math.hypot(dx,dz),vs=dv<3&&!R.hid&&Math.abs(wrap(Math.atan2(dx,dz)-V.a))<.9&&(S.press||!S.disg||forb(R.x,R.z))&&ray(V.x,V.z,Math.atan2(dx,dz),dv)>=dv-.1;
+ S.vm=vs&&!S.gcd?S.vm+dt*(S.press?3:.4)*ez:Math.max(0,S.vm-.5*dt);
+ if(S.vm>=1){S.vm=0;S.gcd=8;festCall('„Was treibst du da hinter meinem Rücken?“ – der Vogt ruft die Wachen!',12);return}
+ /* Gäste: ohne Kleid im Saal oder beim Griff nach dem Schlüssel schreit jemand auf */
+ let gs=false;if(!R.hid&&inR(F.hall,R.x,R.z)&&(!S.disg||S.press))for(const q of GUESTS){const gx=R.x-q.x,gz=R.z-q.z,d=Math.hypot(gx,gz),an=Math.atan2(gx,gz);if(d>5||shield(q)||S.press&&S.disg&&Math.abs(wrap(an-q.a))>1)continue;if(ray(q.x,q.z,an,d)>=d-.1){gs=true;break}}
+ S.gm=gs&&!S.gcd?S.gm+dt/1.1*ez:Math.max(0,S.gm-.5*dt);
+ if(S.gm>=1){S.gm=0;S.gcd=8;festCall(S.disg?'Ein Gast ruft: „Die Magd greift nach dem Schlüssel!“':'Ein Gast schreit auf: „Eine Diebin im Saal!“ – die Wachen kommen.',12)}}
+/* Bewusstlose kommen ab Mission 6 nach M.wake Sekunden wieder zu sich (die letzten 8 s regen sie sich sichtbar) */
+function wakeTick(g,dt){if(!M.wake)return;g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
+ toast('Eine Wache ist wieder zu sich gekommen und schlägt Alarm!');for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.x,g.z)}
+/* Kleid an- und ablegen – nur, wenn gerade niemand zuschaut */
+function swapDress(){if(!S.dress||paused||S.over)return;if(guards.some(g=>!g.down&&seesRaw(g,ryn))||!ryn.hid&&inR(FEST.hall,ryn.x,ryn.z)){toast('Nicht hier – jemand könnte zusehen.');return}S.disg=!S.disg;setAim(false);sfx('step',undefined,undefined,.9,false,true);ammoShow();toast(S.disg?'Verkleidet als Magd.':'Kleid abgelegt – jetzt hast du die Hände frei, aber jeder erkennt dich.')}
+function pressBtn(){const b=$('press'),on=!!FEST&&!S.over&&!S.got&&(S.press||behind()&&!ryn.moving);b.hidden=!on;if(!on)return;const p=Math.round(S.imp*100);b.textContent=S.press?'Loslassen · '+p+' %':S.imp>0?'Weiter drücken · '+p+' %':'Schlüssel ins Wachs drücken';b.style.background=`linear-gradient(90deg,rgba(200,150,40,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}
+function festDraw(dt){if(!FEST)return;const V=VOGT,u=ryn.g.userData;MAID.visible=S.disg;if(u.model)u.model.visible=!S.disg;else u.rig.b.visible=!S.disg;FORB.visible=S.disg;
+ const walkP=(o,m,sp)=>{o.fp=(o.fp||0)+(o.moving?dt*sp:0);m.rotation.z=o.moving?Math.sin(o.fp)*.035:0;return o.moving?Math.abs(Math.cos(o.fp))*.03:0};
+ if(S.disg)MAID.position.y=walkP(ryn,MAID,ryn.running?13:9);
+ V.m.position.set(V.x,.1+walkP(V,V.m,7),V.z);V.m.rotation.y=V.a;if(speaking()&&!V.look)V.m.rotation.x=Math.sin(AT*3.1)*.03;else V.m.rotation.x=0;
+ const k=V.warn||V.look?'?':speaking()?'rede':null;V.lab.visible=!!k;if(k&&V.lab.material.map!==TEX[k]){V.lab.material.map=TEX[k];V.lab.material.needsUpdate=true}V.lab.position.set(V.x,2.2+Math.sin(AT*4)*.04,V.z);V.kg.visible=!S.got;V.kg.material.opacity=.45+.3*Math.sin(AT*4);
+ for(const q of GUESTS){q.m.rotation.y=q.a;q.m.rotation.z=Math.sin(AT*1.3+q.seed)*.02;q.m.position.y=.1+Math.abs(Math.sin(AT*1.1+q.seed))*.008}
+ if(!S.dress&&!S.got)WARD.glow.material.opacity=.5+.3*Math.sin(AT*3);pressBtn()}
 function reset(){
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false});
@@ -1324,10 +1492,10 @@ function reset(){
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
  closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
- setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=M.obj[(CAGE&&bram.freed||S.got)?1:0]}
+ festReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+function setObj(){$('objt').textContent=M.obj[FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
 /* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
-function chestArrow(){const el=$('chestArrow');if(!CHEST||S.sling||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(CHEST.x,.6,CHEST.z),m=44;
+function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:null;if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
  const inside=px>r.left+m&&px<r.right-m&&py>r.top+m+40&&py<r.bottom-m-50;if(inside){el.hidden=true;return}
  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
  el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
@@ -1352,7 +1520,8 @@ const vk=()=>(S.alarm?1.15:1)*(EASY?.85:1);
 function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.length){const p=o.path[0],dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<1e-4){o.path.shift();continue}o.ta=Math.atan2(dx,dz);
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
-function sees(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
+const sees=(g,o,body)=>FEST&&o===ryn&&!body&&masked(g)?0:seesRaw(g,o,body);
+function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA))return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
  if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
@@ -1364,15 +1533,15 @@ function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait
 function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  toast('Die Wache auf dem Gerüst ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');
  for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
-function knock(g){sfx('thud',g.x,g.z);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
+function knock(g){g.downT=M.wake||0;sfx('thud',g.x,g.z);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
-function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
+function upGuard(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;sfx('horn');finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
  doorNotice(g);
- for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
+ for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;b.downT=Math.min(b.downT,8);/* Kollegen rütteln ihn wach */sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
   for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<.7){finish(false,o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
@@ -1381,6 +1550,8 @@ function upGuard(g,dt){if(g.down||S.over)return;const D=g.def,sp=(g.state==='ale
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
  if(g.state==='investigate'){if(stepPath(g,sp,dt)){g.state='look';g.timer=3;g.base=g.a}else turn(g,g.ta,7,dt);return}
  if(g.state==='look'){g.timer-=dt;g.moving=false;turn(g,g.base+Math.sin((4-g.timer)*2.2)*1.1,4,dt);if(g.timer<=0){g.state='patrol';g.wait=0;const w=D.post||D.wp[g.wi];g.path=path(g.x,g.z,w[0],w[1])||[]}return}
+ /* Rede des Vogts: Die Wachen im Saal bleiben stehen und schauen zum Podium */
+ if(D.hall&&speaking()){g.moving=false;turn(g,Math.atan2(VOGT.x-g.x,VOGT.z-g.z),3,dt);g.base=g.a;return}
  /* Begleiter eines Suchtrupps: folgt dem Anführer mit gut einem Feld Abstand und schaut dabei auf ihn –
     wer den Anführer niederschlägt, steht dem Begleiter direkt vor Augen */
  if(D.follow!==undefined){const L=guards[D.follow],dd=Math.hypot(L.x-g.x,L.z-g.z);
@@ -1493,6 +1664,7 @@ const SFX={
  lose(o,t){tone(o,t,1.3,'triangle',220,104,.24);tone(o,t+.05,1.3,'sine',165,78,.2);nz(o,t,.45,'lowpass',220,1,.6)},
  win(o,t){[392,494,587,784].forEach((f,i)=>tone(o,t+i*.13,1.5-i*.12,'triangle',f,0,.13,.02))},
  chime(o,t){[880,1319,1760].forEach((f,i)=>tone(o,t+i*.09,1.1,'sine',f,0,.1))},
+ glas(o,t){[0,.16,.32].forEach(d=>{tone(o,t+d,.5,'sine',2637,0,.12);tone(o,t+d,.35,'sine',3951,0,.05)})},
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
  rope(o,t){nz(o,t,.2,'bandpass',800,5,.2)},
@@ -1530,7 +1702,8 @@ function setDoor(D,open){if(!open&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6){toa
 /* von innen verriegelte Tür: von drinnen Riegel zurückschieben (Fluchtweg), von draußen nichts zu machen */
 const inside=D=>D.bar&&(ryn.x-D.i-.5)*D.bar[0]+(ryn.z-D.j-.5)*D.bar[1]>.3;
 function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast('Riegel zurückgeschoben – die Tür ist offen.')}
-function walkable_inside(D){return !!path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5)}
+/* nur wenn die Riegelseite wirklich nah ist – sonst liefe Ryn auf einem langen Umweg los */
+function walkable_inside(D){const p=path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5);return !!p&&p.length<13}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
 function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
@@ -1583,7 +1756,7 @@ function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;
 
 /* ---------- hud ---------- */
 let hudCache={};
-function hud(){const al=guards.some(g=>g.state==='alert'),st=al?'Entdeckt!':ryn.hid?'Versteckt':S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al?'bad':ryn.hid?'good':'';
+function hud(){const al=guards.some(g=>g.state==='alert'),fb=S.disg&&forb(ryn.x,ryn.z)&&!ryn.hid,st=al?'Entdeckt!':ryn.hid?'Versteckt':S.disg?(S.blown>0?'Kleid erkannt!':fb?'Hier verboten!':ryn.running?'Rennen fällt auf!':'Verkleidet'):S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al?'bad':ryn.hid?'good':S.disg?(fb||S.blown>0||ryn.running?'bad':'good'):'';
  if(hudCache.st!==st){hudCache.st=st;$('st').textContent=st}if(hudCache.cl!==cl){hudCache.cl=cl;$('st').className=cl}
  const sc=S.stones+'/'+S.water;if(hudCache.sc!==sc){hudCache.sc=sc;$('sc').textContent=S.stones;$('wc').textContent=S.water;$('stone').style.opacity=S.stones?1:.45;$('water').style.opacity=S.water?1:.45}}
 
@@ -1611,7 +1784,9 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
+ if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
  for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
+  if(S.disg)break;/* verkleidet: einfach vorbeigehen */
   if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
   if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;
   ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z,0xff5a4a);return}}
@@ -1625,7 +1800,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);/* auch geknackte, geschlossene Türen: hingehen und öffnen */
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
- for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
+ if(!S.disg)for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
  const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
@@ -1641,16 +1816,16 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.d
 /* Schleuder erst ab der Mission, die sie freischaltet (M.sling); sonst ist der Knopf versteckt */
 /* Zwei Munitionsknöpfe; in Missionen mit Truhe erscheinen sie erst, wenn Ryn die Schleuder gefunden hat */
 function setAim(k){aim=k;$('stone').classList.toggle('on',k==='stone');$('water').classList.toggle('on',k==='water')}
-function ammoShow(){$('ammo').hidden=!(SLING&&S.sling)}
-function ammoBtn(k){if(!SLING||!S.sling||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
+function ammoShow(){const a=SLING&&S.sling&&!S.disg;$('stone').hidden=$('water').hidden=!a;$('dress').hidden=!S.dress;$('dress').lastChild.textContent=S.disg?'Ablegen':'Anziehen';$('ammo').hidden=!a&&!S.dress}
+function ammoBtn(k){if(!SLING||!S.sling||S.disg||paused||S.over||ryn.cl&&ryn.cl.ph!=='top')return;if((k==='stone'?S.stones:S.water)<=0){toast(k==='stone'?'Keine Steine mehr.':'Keine Wasser-Tonkugeln mehr.');return}
  if(aim===k){setAim(false);setHint(DEF);return}setAim(k);toast(k==='stone'?'Stein: Tippe auf eine Stelle im roten Kreis – dort macht es Lärm.':'Wasser-Tonkugel: Tippe auf eine Fackel im roten Kreis.')}
-$('stone').addEventListener('click',()=>ammoBtn('stone'));$('water').addEventListener('click',()=>ammoBtn('water'));
+$('stone').addEventListener('click',()=>ammoBtn('stone'));$('dress').addEventListener('click',swapDress);$('press').addEventListener('click',e=>{e.stopPropagation();if(S.press)S.press=false;else if(behind()&&!ryn.moving)S.press=true});$('water').addEventListener('click',()=>ammoBtn('water'));
 function openPause(){if(paused||S.over)return;paused=true;$('pausem').hidden=false;$('resume').focus({preventScroll:true})}
 $('pause').addEventListener('click',openPause);
 $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
-$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false;if(CHEST&&!S.sling&&S.t<1)toast('Zuerst die Schleuder holen: Der goldene Pfeil zeigt dir den Weg zu Brams Truhe.')});
+$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false;if(FEST&&S.t<1)toast('Zuerst das Kleid holen: Der goldene Pfeil zeigt dir den Weg zur Gesindestube.');if(CHEST&&!S.sling&&S.t<1)toast('Zuerst die Schleuder holen: Der goldene Pfeil zeigt dir den Weg zu Brams Truhe.')});
 /* Texte der aktuellen Mission */
 document.title='Nachtklinge – '+M.name;cv.setAttribute('aria-label','Spielfeld: '+M.name+' bei Nacht in 3D');
 $('objn').textContent=$('bh').textContent=M.name;$('bs').textContent='Nachtklinge · Mission '+MI;$('ps').textContent=M.name;
@@ -1661,14 +1836,15 @@ if(M.outImg)$('eimg').src=M.outImg;
 document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
 document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
 document.querySelectorAll('.climb').forEach(e=>e.hidden=!CLIMB);
-document.querySelectorAll('.pick').forEach(e=>e.hidden=!Object.keys(DOORS).length);
+document.querySelectorAll('.pick').forEach(e=>e.hidden=!Object.values(DOORS).some(D=>!D.bar));
+document.querySelectorAll('.fest').forEach(e=>e.hidden=!FEST);
 document.querySelectorAll('.knight').forEach(e=>e.hidden=!GUARDS.some(d=>d.knight));
 document.querySelectorAll('.rug').forEach(e=>e.hidden=!MAP.some(r=>r.includes('~')));
 /* Missionsübersicht: geschafft ✓, gesperrt, kommt bald; Wechsel lädt die Seite mit der anderen Karte neu */
 let menuFrom=null;
 function openMenu(){menuFrom=['titlem','brief','pausem','endm'].find(id=>!$(id).hidden)||null;if(menuFrom)$(menuFrom).hidden=true;
  $('mlist').innerHTML='';MISSIONS.forEach((m,k)=>{const n=k+1,b=document.createElement('button');b.className='mis'+(n===MI?' cur':'');
-  const st=m.soon?'kommt bald':!unlocked(n)?'gesperrt':DONE[n]?'geschafft ✓':n===MI?'gerade gewählt':'bereit';
+  const st=m.soon?'kommt bald':!unlocked(n)?'gesperrt':DONE[n]?'geschafft ✓':n===MI?'gerade gewählt':m.beta?'Vorschau':'bereit';
   b.innerHTML='<span></span><small></small>';b.firstChild.textContent=n+' · '+m.name;b.lastChild.textContent=st;b.disabled=!playable(n);
   b.addEventListener('click',()=>{if(n===MI){closeMenu()}else goMission(n)});$('mlist').appendChild(b)});
  $('menu').hidden=false}
@@ -1699,12 +1875,12 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused)lockTick(rdt);
  doorBtn();
- if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
+ if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
- pose(ryn,rdt);pose(bram,rdt);
+ pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
- for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?'z':g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ for(const g of guards){pose(g,rdt);if(g.mixer){animChar(g,rdt,g.down?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
@@ -1731,10 +1907,10 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={VOGT,GUESTS,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
- step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
+ step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 /* ---------- Hauptmenü und Abspann ----------
    Ohne ?m= in der Adresse (frischer Aufruf) erscheint das Hauptmenü. „Weiterspielen“ führt zur ersten noch nicht geschafften Mission. */
 const CREDIT_NAME='Messmann';
@@ -1747,26 +1923,27 @@ const CREDITS=[['h2','Nachtklinge'],['p','Akt 1 · Die Flucht'],
  ['h3','Schriften'],['p','Cinzel & Alegreya Sans<small>SIL Open Font License</small>'],
  ['h3','3D-Technik'],['p','three.js<small>MIT-Lizenz</small>'],
  ['h3','Mit Dank an'],['p','alle, die Ryn durch die Nacht begleitet haben'],
- ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>kommt bald</small>']];
+ ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>die erste Mission ist schon als Vorschau spielbar</small>']];
 function openRoll(){const r=$('rollin');r.innerHTML='';for(const[t,h]of CREDITS){const e=document.createElement(t);e.innerHTML=h;r.appendChild(e)}
  $('rollx').hidden=false;$('rollend').hidden=true;r.style.animation='none';void r.offsetWidth;r.style.animation='';$('roll').hidden=false}
 $('rollin').addEventListener('animationend',()=>{$('rollend').hidden=false;$('rollx').hidden=true});
 $('rollx').addEventListener('click',()=>{for(const a of $('rollin').getAnimations())a.playbackRate=4;$('rollx').hidden=true});
 $('rollagain').addEventListener('click',openRoll);
 function openAct(){$('actm').hidden=false;$('actm').scrollTop=0}
+$('actnext').addEventListener('click',()=>goMission(6));
 $('actroll').addEventListener('click',()=>{$('actm').hidden=true;openRoll()});
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{location.href=location.pathname+location.hash}));
 $('tcred').addEventListener('click',openRoll);
 $('tact').addEventListener('click',()=>{$('titlem').hidden=true;openAct()});
 const inAct=MISSIONS.filter(m=>!m.soon).length,firstOpen=MISSIONS.findIndex((m,k)=>!m.soon&&!DONE[k+1])+1;
 {const done=Object.keys(DONE).filter(k=>DONE[k]).length,b=$('tcont'),d=$('tcontd');
- if(!firstOpen){b.textContent='Akt 1 geschafft ✓';d.textContent='Akt 2 kommt bald – bis dahin: jede Mission nochmal, mit anderem Weg?'}
- else{const m=MISSIONS[firstOpen-1];b.textContent=done?'Weiterspielen':'Spiel beginnen';d.textContent='Mission '+firstOpen+' · '+m.name}
+ if(!firstOpen){b.textContent='Alles geschafft ✓';d.textContent='Die nächste Mission kommt bald – bis dahin: jede Mission nochmal, mit anderem Weg?'}
+ else{const m=MISSIONS[firstOpen-1];b.textContent=done?'Weiterspielen':'Spiel beginnen';d.textContent='Mission '+firstOpen+' · '+m.name+(m.beta?' (Vorschau)':'')}
  $('tact').hidden=!MISSIONS.some((m,k)=>m.actEnd&&DONE[k+1]);
  b.addEventListener('click',()=>{audioInit();if(!firstOpen){openMenu();return}if(firstOpen===MI){$('titlem').hidden=true;$('brief').hidden=false;document.title='Nachtklinge – '+M.name}else goMission(firstOpen)})}
 const TITLE=!new URLSearchParams(location.search).get('m');
 if(TITLE)document.title='Nachtklinge';
-reset();$('load').remove();$(TITLE?'titlem':'brief').hidden=false;requestAnimationFrame(frame);
+reset();$('load').remove();$(TITLE?'titlem':'brief').hidden=false;$('brief').firstElementChild.scrollTop=0;requestAnimationFrame(frame);
 }
 }
 </script>
