@@ -662,7 +662,9 @@ const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
 if(M.zh)WH.Z=M.zh;
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
-const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
+/* halbhohe Mauer vor der Stallgasse (Mission 9), damit man den Heuwagen samt Rädern sieht; Sichtlinien bleiben wie bei jeder Wand */
+const whAt=(i,j)=>DUO&&j===5&&i<14&&tile(i,j)==='w'?.45:WH[tile(i,j)];
+const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(whAt(i,j)||0);
 const KAN=M.canal||null,KS={low:false,gop:false,k:1};let MOV=0;/* MOV: wer sucht gerade einen Weg? 0 Ryn, 1 Wache, 2 Wache auf Jagd (darf bei Niedrigwasser in den Kanal) */
 const FEST=M.fest||null,BARR=M.barracks||null,AUTOD=!!(FEST||BARR),BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
 const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;if(DUO){if(c==='q'||(j===3||j===4)&&Math.abs(i+.5-DU.cart)<.9)return false;if(c==='j')return DU.hook||DU.g>.7}if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
@@ -1124,9 +1126,15 @@ function duoBuild(){
   const g=new T3.Group();g.position.set(x-1,.1,2.94);scene.add(g);g.add(bakeFig(p=>{for(const y of[.3,.62,.94])p(new T3.BoxGeometry(1.96,.13,.07),y===.62?0x7a5634:0x8a6440,1,y,0);for(const s of[.06,1.94])p(new T3.BoxGeometry(.12,1.12,.12),0x5a3d22,s,.56,0);p(new T3.BoxGeometry(.09,1.05,.05),0x5a3d22,1,.6,.05,0,1.02)}));
   const bolt=bakeFig(p=>{p(new T3.BoxGeometry(.5,.09,.09),0xd8dde8,0,0,0);p(CY(.03,.03,.16,6),0xe8bf4a,.12,.06,.05,Math.PI/2)});bolt.position.set(1.7,.8,.1);g.add(bolt);
   LAT.push({x,z:3.5,fx:x+.5,h,g,bolt,gl:gspr(0xffd98a,x+.7,.95,3.1,1.5),p:0,done:false,seed:a})}
- CART=new T3.Group();CART.add(bakeFig(p=>{p(new T3.BoxGeometry(.92,.1,1.86),0x6a4a2c,0,.5,0);for(const s of[-1,1]){p(new T3.BoxGeometry(.08,.62,1.86),0x8a6440,s*.44,.86,0);p(new T3.BoxGeometry(.92,.62,.08),0x7a5634,0,.86,s*.92);for(const e of[-1,1])p(new T3.BoxGeometry(.1,.95,.1),0x5a3d22,s*.44,.9,e*.9)}p(new T3.BoxGeometry(.07,.07,1.3),0xa07a48,-.62,.95,0);for(const s of[-1,1])p(new T3.BoxGeometry(.3,.06,.06),0xa07a48,-.52,.95,s*.55);
-   hayHeap(p,0,.95,-.4,.36,.5,9,91);hayHeap(p,0,.95,.4,.36,.5,9,92)}));{const h=hayMesh(.5,.75,3);h.scale.z=1.75;h.position.y=.95;CART.add(h)}
- CART.wh=[];for(const z of[-.98,.98]){const w=bakeFig(p=>{p(new T3.TorusGeometry(.4,.055,6,16),0x4a3422,0,0,0);for(let k=0;k<4;k++)p(new T3.BoxGeometry(.05,.78,.05),0x7a5634,0,0,0,0,k*Math.PI/4);p(CY(.08,.08,.12,8),0x3a3d46,0,0,0,Math.PI/2)});w.position.set(0,.45,z);CART.add(w);CART.wh.push(w)}
+ /* Heuwagen: Leiterwagen längs zur Fahrtrichtung (+x), rote Speichenräder, hinten zwei Schiebegriffe. x = 0 liegt über DU.cart */
+ CART=new T3.Group();CART.add(bakeFig(p=>{const A=0xd09a58,B=0xa87440,C=0x6e4a28;p(new T3.BoxGeometry(1.4,.09,.86),B,.12,.6,0);
+   for(const s of[-1,1]){p(new T3.BoxGeometry(1.72,.08,.08),A,.14,1.22,s*.62);p(new T3.BoxGeometry(1.56,.08,.08),A,.12,.72,s*.47);for(let k=0;k<7;k++)p(new T3.BoxGeometry(.055,.56,.05),k%2?A:B,-.5+k*.21,.97,s*.545,s*.29);
+    p(new T3.BoxGeometry(.75,.075,.075),A,-.86,.86,s*.36,0,.12);p(new T3.BoxGeometry(.2,.1,.1),0x3a2a1c,-1.16,.82,s*.36,0,.12)}
+   p(new T3.BoxGeometry(.07,.07,.8),C,-.98,.845,0);for(const x of[-.56,.8]){p(new T3.BoxGeometry(.08,.09,1.1),C,x,.72,0);p(new T3.BoxGeometry(.07,.07,1.2),A,x,1.2,0)}for(const x of[-.3,.56])p(CY(.05,.05,1.34,8),0x3a3d46,x,.42,0,Math.PI/2);
+   hayHeap(p,-.12,1,0,.42,.62,9,91);hayHeap(p,.42,1,0,.4,.55,9,92)}));{const h=hayMesh(.5,.86,3);h.scale.x=1.5;h.position.set(.13,.72,0);CART.add(h)}
+ CART.wh=[];for(const x of[-.3,.56])for(const z of[-.68,.68]){const w=bakeFig(p=>{p(new T3.TorusGeometry(.36,.055,6,20),0xd2452f,0,0,0);p(new T3.TorusGeometry(.415,.02,5,20),0x454a56,0,0,0);for(let k=0;k<4;k++)p(new T3.BoxGeometry(.055,.72,.05),0xe8a35a,0,0,0,0,k*Math.PI/4);p(CY(.09,.09,.15,10),0x8a2a1c,0,0,0,Math.PI/2)});w.position.set(x,.42,z);CART.add(w);CART.wh.push(w)}
+ /* goldene Pfeile am Boden: „hier entlang schieben“ */
+ {const s=new T3.Shape();[[0,-.42],[.34,0],[0,.42],[-.2,.42],[.14,0],[-.2,-.42]].forEach(([a,b],k)=>k?s.lineTo(a,b):s.moveTo(a,b));const ge=new T3.ShapeGeometry(s);CART.ar=[0,1,2].map(k=>{const m=new T3.Mesh(ge,new T3.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:0,depthWrite:false,fog:false,side:T3.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(1.35+k*.48,.06,0);m.renderOrder=3;CART.add(m);return m})}
  CART.gl=gspr(0xffd98a,-.3,1.2,0,2.6,CART);scene.add(CART);CART.position.set(0,.1,4);
  const[gx,gz]=DUO.gate;GRID=bakeFig(p=>{for(let k=0;k<9;k++){p(new T3.BoxGeometry(.07,1.85,.07),0x565b68,.12+k*.22,.95,0);p(new T3.ConeGeometry(.055,.16,4),0x7a8090,.12+k*.22,-.02,0,Math.PI)}for(const y of[.45,1,1.55])p(new T3.BoxGeometry(2,.08,.09),0x454a56,1,y,0)});GRID.position.set(gx,.1,gz+.5);scene.add(GRID);
  const st=bakeFig(p=>{for(const s of[-.02,2.02])p(new T3.BoxGeometry(.12,2.6,.2),0x4a3a2a,s,1.3,0);p(new T3.BoxGeometry(2.3,.2,.26),0x5a4632,1,2.62,0)});st.position.set(gx,.1,gz+.5);scene.add(st);
@@ -1341,7 +1349,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&
  if(c==='H'){hedge(i,j);continue}
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
- if(WH[c]){wallTile(i,j,WH[c]);continue}
+ if(WH[c]){wallTile(i,j,whAt(i,j));continue}
  if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNVM'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else if(c==='_')plank(i,j);else if(!woody(i,j))stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
@@ -1881,6 +1889,7 @@ function upBoat(g,dt){const D=g.def,v=sees(g,ryn),d=Math.hypot(ryn.x-g.x,ryn.z-g
 /* Kamerafahrt zum Wassertor nach dem zweiten Rad: Die Welt hält so lange an, ein Tipp überspringt sie (Wunsch des Besitzers: Er hatte das Tor übersehen) */
 function cineTick(rdt){const c=S.cine,a=c.t;c.t+=rdt;const at=v=>a<v&&c.t>=v;
  if(DUO){if(c.k==='gate'){if(at(.8))toast('Bram hält das Gitter hoch – aber nur, solange er an der Winde steht. Ryn muss hinein und den roten Hebel umlegen!')}
+  else if(c.k==='cart'){if(at(.6)){sfx('creak',undefined,undefined,.6);toast('Ein Heuwagen! Tippe ihn mit Bram an, dann schiebt er ihn die Gasse entlang. Dahinter sieht der Ritter euch nicht.')}}
   else if(c.k==='rope'){if(at(.3))sfx('creak',undefined,undefined,.7);if(at(2.7))sfx('chime',undefined,undefined,.8)}
   else{if(at(.9)){sfx('gate');sfx('clang',18.6,7.6,.8);setObj();toast('Eingerastet! Das Gitter bleibt jetzt von allein oben. Bram kann loslassen.')}}
   if(c.t>c.end){S.cine=null;manual=0}return}
@@ -1957,7 +1966,9 @@ function duoTurn(){const k=duoStep(),r=Rm(),b=Bm();
  if(k===2)return DU.g>.7?{r:1,t:'Ryn: Leg hinter dem Gitter den roten Hebel um'}:{t:'Bram: Halt an der Winde das Fallgitter hoch'};
  if(k===3){if(r.cl)return{r:1,t:'Ryn: Kletter zur Glocke'};if(r.x<15||r.z>8)return{r:1,t:'Ryn: Schleich in den Glockenhof und versteck dich'};return guards[3].state!=='patrol'?{r:1,t:'Ryn: Jetzt am Turm hinauf!'}:{t:'Bram: Lock den Ritter mit dem Hammer vom Turm weg'}}
  return{t:M.obj[4],any:1}}
-function duoTurnUpd(){const q=duoTurn(),el=$('objt'),ls=[[LAT[0].done,'Pferd 1'],[LAT[1].done,'Pferd 2'],[S.got,'Glocke']],ky=ls.map(l=>+!!l[0]).join('');if($('duoc').dataset.k!==ky){$('duoc').dataset.k=ky;$('duoc').innerHTML=ls.map(l=>`<span class="${l[0]?'ok':''}">${l[0]?'✓':'○'} ${l[1]}</span>`).join('')}
+function duoTurnUpd(){
+ if(!S.cartSeen&&!S.cine&&duoStep()===1&&Bm().z<13&&!Bm().moving&&DU.cart<4){S.cartSeen=true;S.cine={t:0,k:'cart',x:DU.cart+.9,z:4,end:4.6}}
+const q=duoTurn(),el=$('objt'),ls=[[LAT[0].done,'Pferd 1'],[LAT[1].done,'Pferd 2'],[S.got,'Glocke']],ky=ls.map(l=>+!!l[0]).join('');if($('duoc').dataset.k!==ky){$('duoc').dataset.k=ky;$('duoc').innerHTML=ls.map(l=>`<span class="${l[0]?'ok':''}">${l[0]?'✓':'○'} ${l[1]}</span>`).join('')}
  const R0=Rm();if(R0.cl&&R0.cl.ph==='top'&&S.got&&$('hint').textContent===M.gotMsg)toastT=Math.max(toastT,1);/* Text bleibt, bis sie hinunterklettert */
  if(el.textContent!==q.t)el.textContent=q.t;const ot=!q.any&&!!q.r===!!ryn.isB&&!bram.job&&!bram.path.length;$('swap').classList.toggle('your',ot);const n=(ot?nm(bram)+' ist dran':'Zu '+nm(bram));if($('swapn').textContent!==n)$('swapn').textContent=n}
 function duoGoal(){if(S.over||S.cine)return null;const k=duoStep(),B=ryn.isB;
@@ -1980,7 +1991,7 @@ function noWay(x,z){const R=ryn,i=R.x|0,j=R.z|0,shut=!D8.some(([a,b])=>walk(i+a,
 function duoTap(sx,sy,dbl,u){const R=ryn,B=R.isB,hit=(x,y,z,r)=>{const[px,py]=scr(x,y,z);return Math.hypot(px-sx,py-sy)<r*u};R.job=null;
  const say=m=>{toast(m);return true},to=(x,z,job)=>{if(near(R,x,z,.3)&&R.path.length<1){R.job=job;return true}if(go(x,z,dbl)){R.intent=null;R.job=job;mark(x,z)}else noWay(x,z);return true};
  if(B)for(const g of guards)if(g.down&&!g.stored&&g!==S.carry&&!g.def.knight&&hit(g.x,.3,g.z,.75)){if(S.carry)return say('Einer reicht. Erst ablegen.');return to(g.x,g.z,{k:'carry',g})}
- if(hit(DU.cart,.9,4,.75)||hit(DU.cart,1.3,3.5,.55)){if(!B){const h=hideAt(sx,sy);if(h&&path(R.x,R.z,h.x,h.z))return false;/* Heuhaufen neben dem Wagen geht für Ryn vor */return say('Der Wagen ist zu schwer für Ryn. Bram kann ihn schieben.')}if(DU.cart>=DUO.cart[DUO.cart.length-1]+.45)return say('Weiter geht es nicht – dort steht der Ritter.');if(S.carry)return say('Mit einer Wache auf der Schulter geht das nicht.');if(!walk(DU.cart-1|0,4)||!go(DU.cart-1,4.5,dbl))return say('Bram kommt nicht hinter den Wagen.');R.job={k:'cart'};mark(DU.cart-1,4.5);return true}
+ if(hit(DU.cart+.1,.9,4,.75)||hit(DU.cart+.1,1.35,3.8,.6)||B&&(hit(DU.cart+.5,.4,4.6,.45)||hit(DU.cart-.3,.4,4.6,.45)||hit(DU.cart-.8,.85,4,.4))){if(!B){const h=hideAt(sx,sy);if(h&&path(R.x,R.z,h.x,h.z))return false;/* Heuhaufen neben dem Wagen geht für Ryn vor */return say('Der Wagen ist zu schwer für Ryn. Bram kann ihn schieben.')}if(DU.cart>=DUO.cart[DUO.cart.length-1]+.45)return say('Weiter geht es nicht – dort steht der Ritter.');if(S.carry)return say('Mit einer Wache auf der Schulter geht das nicht.');if(!walk(DU.cart-1|0,4)||!go(DU.cart-1,4.5,dbl))return say('Bram kommt nicht hinter den Wagen.');R.job={k:'cart'};mark(DU.cart-1,4.5);return true}
  for(const l of LAT)if(!l.done&&hit(l.x,.8,2.9,.85)){if(!walk(l.fx|0,3))return say('Hier steht der Heuwagen davor.');return to(l.fx,3.5,{k:'lat',l})}
  if(!DU.hook&&(hit(HOOK.x,1.1,HOOK.z-.4,.7)||hit(HOOK.x,.4,HOOK.z-.2,.6))){if(path(R.x,R.z,HOOK.x,HOOK.z))return to(HOOK.x,HOOK.z,{k:'hook'});return say('Der Hebel steht hinter dem Gitter. Bram muss es an der Winde hochhalten.')}
  if(!DU.hook&&DU.g<.7&&(hit(19,.8,8.5,.95)))return say(B?'Das Gitter geht mit der Winde links daneben auf.':'Zu schwer für Ryn. Bram kann es an der Winde hochhalten.');
@@ -2016,8 +2027,8 @@ function upBuddy(dt){const p=bram,R=ryn;p.moving=false;p.running=false;if(p.cl){
  if(S.follow){const v=(R.run?4.2:p.isB?2.1:2.4)*(near(R,p.x,p.z,2.6)?1:1.2);let rem=(S.carry&&p.isB?1.35:v)*dt;while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9&&near(R,p.x,p.z,1.3))break;if(!walk(q.x|0,q.z|0)){p.moving=false;break}const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}p.running=p.moving&&R.running}
  else{stepPath(p,duoSpeed(p),dt);p.running=!!p.run&&p.moving;if(!p.path.length)p.run=false}
  if(p.moving)turn(p,p.ta,12,dt);p.hid='Bxi'.includes(tile(p.x|0,p.z|0))||S.follow&&!p.moving&&R.hid&&!R.moving&&near(R,p.x,p.z,1.6)}
-function duoDraw(dt){if(!DUO)return;CART.position.x=DU.cart;for(const w of CART.wh)w.rotation.z=-DU.cart/.42;const pu=.35+.25*Math.sin(AT*3),k=duoStep(),n=LAT.findIndex(l=>!l.done);
- CART.gl.material.opacity=k===1&&DU.cart<DUO.cart[n+1]+.45?pu:0;GRID.position.y=.1+(DU.hook?1:DU.g)*1.75;WINCH.r.rotation.x=DU.g*9;WINCH.gl.material.opacity=k===2?pu:0;{const c=S.cine,on=DU.hook&&!(c&&c.k==='hook'&&c.t<.9);HOOK.a+=((on?1:HOOK.p>=1?.25:HOOK.p*.25)-HOOK.a)*Math.min(1,dt*7);HOOK.m.rotation.z=.55-HOOK.a*1.5;HOOK.pin.visible=on;HOOK.gl.material.opacity=DU.hook?0:DU.g>.7?.45+pu:.12}
+function duoDraw(dt){if(!DUO)return;CART.position.x=DU.cart;for(const w of CART.wh)w.rotation.z=-DU.cart/.42;CART.position.z=4+.02*(DU.mv?Math.sin(AT*17):0);const pu=.35+.25*Math.sin(AT*3),k=duoStep(),n=LAT.findIndex(l=>!l.done);
+ {const go=k===1&&DU.cart<DUO.cart[n+1]+.45,q=AT%2.6;CART.gl.material.opacity=go?pu*.8:0;CART.ar.forEach((m,i)=>m.material.opacity=go?.25+.65*Math.max(0,Math.sin(AT*4.5-i*1.1)):0);/* ruckelt, solange er dran ist */CART.rotation.z=go&&!DU.mv&&q<.5?Math.sin(q*25)*.025*(1-q*2):0}GRID.position.y=.1+(DU.hook?1:DU.g)*1.75;WINCH.r.rotation.x=DU.g*9;WINCH.gl.material.opacity=k===2?pu:0;{const c=S.cine,on=DU.hook&&!(c&&c.k==='hook'&&c.t<.9);HOOK.a+=((on?1:HOOK.p>=1?.25:HOOK.p*.25)-HOOK.a)*Math.min(1,dt*7);HOOK.m.rotation.z=.55-HOOK.a*1.5;HOOK.pin.visible=on;HOOK.gl.material.opacity=DU.hook?0:DU.g>.7?.45+pu:.12}
  for(const l of LAT){l.gl.material.opacity=l.done?0:pu;l.bolt.position.x=1.7-(l.done?.45:l.p*.3);l.bolt.rotation.z=l.done?-.5:0;l.h.rotation.x=(l.wh>3.5?-.12*Math.sin((5-l.wh)*4):0)+Math.sin(AT*.6+l.seed)*.012;l.h.rotation.y=Math.sin(AT*.35+l.seed)*.05}
  {const q=BELL.rope;q.p=S.got?Math.min(1,q.p+dt/2.6):0;q.g.visible=q.p>0;q.tube.geometry.setDrawRange(0,Math.floor(q.n*q.p/36)*36);for(const m of q.rb)m.visible=q.p>=m.k;BELL.rotation.z=S.got&&q.p<1?Math.sin(AT*7)*.09*(1-q.p):0}if(CLIMB&&S.got)CLIMB.rope.visible=true;for(const g of guards)if(g.spear)g.spear.visible=!g.stored&&g!==S.carry}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];

@@ -240,6 +240,8 @@ Entscheidungen des Besitzers (17.12.2026):
 
 - **Glockenseil (23.12.2026, Wunsch des Besitzers: „weiß nicht, ob man fertig ist“):** dickes helles Läuteseil mit roten Bändern läuft per Kamerafahrt (`S.cine.k='rope'`) vom Klöppel über die Ostwand und bleibt hängen. Abhakliste `#duoc` (Pferd 1, Pferd 2, Glocke) unter dem Ziel. Der Text zur Inschrift bleibt stehen, bis Ryn hinunterklettert.
 
+- **Heuwagen neu (23.12.2026, Besitzer: „nicht als Wagen erkennbar … wie ein eingebautes Stallteil“):** Leiterwagen längs zur Gasse, rote Speichenräder, Schiebegriffe. Stallmauer davor nur 0,45 hoch (`whAt`, Sichtlinien unverändert). Goldene Bodenpfeile in Fahrtrichtung (`CART.ar`) – vom Besitzer gelobt („super“), auch für andere schiebbare Dinge nehmen. Wagen ruckelt, wenn er dran ist; Kamerafahrt `S.cine.k='cart'`, sobald Bram zum ersten Mal im Stall steht. Tipps auf den Wagen 9/9 (vor dem Messen `S.cartSeen=true` setzen, sonst schluckt die Kamerafahrt die Tipps).
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.
