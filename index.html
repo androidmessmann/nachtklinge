@@ -544,11 +544,11 @@ const MISSIONS=[
 /* Mission 8: zwei Wasserstände, tauchen mit Schilfrohr, nasse Spuren, Bootswache, Zelle, Floßfahrt. Karte: tools/kanalkarte.py */
 {name:'Die Kanäle',beta:true,
  story:'„Den Kanal haben sie vor meiner Zeit zugemauert – dachte ich“, murmelt Bram über dem Grundriss. „Zwei Schleusenräder, ein Wassertor. Wenn du das aufbekommst, haben wir einen Weg hinein, an den niemand denkt.“ Ryn schneidet sich ein Schilfrohr. „Und eine Zelle, von der niemand spricht.“',
- text:'Schwimm durch den Hauptkanal in die Burg. Hältst du im tiefen Wasser still, taucht Ryn unter und atmet durch ein Schilfrohr – solange du willst. Nur direkt im Fackelschein sieht man dich auch dort. Nach dem Schwimmen hinterlässt du einige Sekunden nasse Spuren, denen Wachen folgen; am Feuer trocknest du sofort. Mit dem Schleusenrad senkst du das Wasser: Dann läufst du auf dem Grund und kommst durch den Durchlass im Osten, kannst aber nicht mehr tauchen.',
- obj:['Schwimm hinein und dreh das Schleusenrad','Geh durch den trockenen Kanal und den Durchlass im Osten zur geheimen Zelle','Dreh das zweite Rad neben der Zelle: Wasser hoch, Tor auf','Tipp auf das Floß und lass dich hinaustreiben'],
+ text:'Dein Auftrag: Öffne das alte Wassertor, damit ihr einen geheimen Weg in die Burg habt – und finde heraus, wer in der Zelle sitzt. Schwimm dazu durch den Hauptkanal hinein. Hältst du im tiefen Wasser still, taucht Ryn unter und atmet durch ein Schilfrohr – solange du willst. Nur direkt im Fackelschein sieht man dich auch dort. Nach dem Schwimmen hinterlässt du einige Sekunden nasse Spuren, denen Wachen folgen; am Feuer trocknest du sofort. Mit dem Schleusenrad senkst du das Wasser: Dann läufst du auf dem Grund und kommst durch den Durchlass im Osten, kannst aber nicht mehr tauchen.',
+ obj:['Schwimm hinein und dreh das Schleusenrad','Geh durch den trockenen Kanal und den Durchlass im Osten zur geheimen Zelle','Öffne das Wassertor: Dreh das zweite Rad neben der Zelle','Das Tor ist offen! Tipp auf das Floß und lass dich hinaustreiben'],
  gotMsg:'„Nicht heute. Erst das Diadem – er fürchtet, was es zeigt.“ Das Schloss öffnet nur der Schlüssel des Vogts. Ryn muss weiter: zum zweiten Rad.',
  exitHint:'Erst den alten Kanal öffnen.',
- win:'Der alte Kanal ist offen. Und Ryn kennt jetzt die Stimme in der Zelle.',
+ win:'Das Wassertor ist offen, der geheime Weg in die Burg ist frei. Und Ryn kennt jetzt die Stimme in der Zelle.',
  outro:'Bram legt ihr eine trockene Decke um. „Der Weg ist frei. Was hast du da unten gesehen?“ – „Eine Hand“, sagt Ryn. „Und ein Lied, das außer mir niemand kennen kann.“',
  sling:true,solo:true,ff:[-60,-60,1,1],wake:45,
  map:[
@@ -984,7 +984,7 @@ if(BARR)BARR.cheer.disc=null;
    Kanalboden liegt 0,8 unter dem Pflaster, deshalb ist der Boden unter der Karte hier aus Stücken mit Lücke gebaut. */
 const KGL=[],kGlow=(x,y,z)=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0x8fd8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,fog:false}));s.position.set(x,y,z);s.scale.set(1.8,1.6,1);scene.add(s);KGL.push(s)};/* Schein an Durchlass und Rohr, sobald sie frei sind */
 const KFL=-.8,wetT=(i,j)=>'aEou'.includes(tile(i,j))||i<0&&i>-10&&(j===KAN.river||j===KAN.river+1),WHEEL=[],KGATE=[],PRN=[];
-let WATER=null,RAFT=null,BOAT=null,REED=null,PRIM=null,CELL=null;
+let KGLOW=null,WATER=null,RAFT=null,BOAT=null,REED=null,PRIM=null,CELL=null;
 function kanTile(i,j,c){const x=i+.5,z=j+.5;
  if(c==='n'){BR.push([x,.04,z,1,.1,1,col(0x2a2f3a,.8+rnd(i,j)*.35)]);if(rnd(i,j,3)>.55)BR.push([i+.3+rnd(i,j,4)*.4,.12,j+.3+rnd(i,j,5)*.4,.4,.16,.34,col(0x3a4250,.8+rnd(i,j,6)*.3),rnd(i,j,7)*3]);return true}
  if('aEouy'.includes(c)){canalBed(i,j);
@@ -1029,6 +1029,7 @@ function kanBuild(){for(let i=-9;i<0;i++)for(const j of[KAN.river,KAN.river+1])c
  RAFT.lump=bakeFig(p=>{p(SPH(.42,10,7),0x55604e,.15,.2,0).scale.set(1.55,.75,1);p(new T3.BoxGeometry(1.3,.04,.95),0x4a5444,.15,.17,0)});RAFT.add(RAFT.lump);
  RAFT.gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xcbb8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));RAFT.gl.scale.set(2.8,2.2,1);RAFT.gl.position.y=.5;RAFT.add(RAFT.gl);scene.add(RAFT);RAFT.position.set(R[0],0,R[1]);
  REED=bakeFig(p=>{p(CY(.022,.028,.5,6),0x9aa04a,0,.12,0,.12);p(CY(.03,.03,.03,6),0xc9c06a,0,.37,.03,.12)});REED.visible=false;scene.add(REED);
+ KGLOW=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xffd98a,blending:T3.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true,opacity:0,fog:false}));KGLOW.position.set(20,.4,7.5);KGLOW.scale.set(4.6,3.2,1);scene.add(KGLOW);
  /* nasse Fußspuren: ein Sammelobjekt */
  PRIM=new T3.InstancedMesh(new T3.CircleGeometry(.11,10),new T3.MeshBasicMaterial({color:0x7fc8e8,transparent:true,opacity:.6,depthWrite:false,fog:false}),48);PRIM.frustumCulled=false;PRIM.renderOrder=1;scene.add(PRIM)}
 
@@ -1709,7 +1710,7 @@ const torchL=(x,z)=>{let L=0;for(const t of torches)if(t.lit)L=Math.max(L,1-(Mat
 const kanSpeed=R=>deep(R.x,R.z)?(R.run?2.2:1.45):R.run?RUN:SNEAK;
 function kanReset(){if(!KAN)return;KS.low=KS.gop=false;KS.k=1;PRN.length=0;Object.assign(S,{wet:0,pa:0,pn:0,lis:0,ll:0,turn:null,tn:0,lowd:false,insp:0,ride:null,hum:4,humT:0,sf:0});for(const w of WHEEL)w.p=0;
  Object.assign(ryn,{sw:false,dive:false,bed:false,raft:false,dt:0});RAFT.position.x=KAN.raft[0];RAFT.position.z=KAN.raft[1];for(const g of guards)Object.assign(g,{trk:-1,hd:-Math.PI/2,call:0})}
-const kanGoal=()=>!KAN?null:S.ride?null:KS.gop?{x:KAN.raft[0],z:KAN.raft[1]}:S.got?WHEEL.find(w=>w.second):S.lowd?CELL:WHEEL.find(w=>!w.second);
+const kanGoal=()=>!KAN||S.ride||S.cine?null:KS.gop?{x:KAN.raft[0],z:KAN.raft[1]}:S.got?WHEEL.find(w=>w.second):S.lowd?CELL:WHEEL.find(w=>!w.second);
 function kanTap(sx,sy,dbl,u){if(S.ride){toast('Leise jetzt – das Floß treibt von selbst hinaus.');return true}
  for(const w of WHEEL){const[px,py]=scr(w.x,.8,w.z);if(Math.hypot(px-sx,py-sy)>.65*u)continue;
   if(w.second&&!S.got){toast('Erst nachsehen, wer dort in der Zelle summt.');return true}
@@ -1742,7 +1743,7 @@ function upKan(dt){if(!KAN||S.over)return;const R=ryn,it=R.intent;
  if(it&&it.k==='raft'&&!R.path.length){R.intent=null;if(Math.hypot(RAFT.position.x-R.x,RAFT.position.z-R.z)<2.3){if(guards.some(g=>g.state==='alert'))toast('Nicht, solange dich jemand verfolgt!');else board()}}
  if(S.turn){const q=S.turn;if(R.moving||guards.some(g=>g.state==='alert')){S.turn=null}else{turn(R,Math.atan2(q.x-R.x,q.z-R.z),10,dt);R.ta=R.a;q.p+=dt/(EASY?3:4);S.tn-=dt;if(S.tn<=0){S.tn=1.3;sfx('creak',q.x,q.z,1.2);noise(q.x,q.z,2.4)}
   if(q.p>=1){q.p=0;S.turn=null;S.tn=0;sfx('clack',q.x,q.z);sfx('drain',q.x,q.z,.9);
-   if(q.second){KS.low=false;KS.gop=true;toast('Das Wasser steigt, das Tor hebt sich – der alte Kanal ist offen! Schnell aufs Floß.');setObj()}
+   if(q.second){KS.low=false;KS.gop=true;S.cine={t:0,x:20,z:7.5};toast('Das Wasser steigt … und irgendwo rasselt eine Kette.')}
    else{KS.low=!KS.low;if(KS.low){if(!S.lowd)S.insp=3;S.lowd=true;toast('Das Wasser sinkt! Jetzt kommst du am Grund entlang durch den Durchlass im Osten – aber tauchen geht nicht mehr.')}else toast('Das Wasser steigt wieder.');setObj()}}}}
  if(S.insp>0){S.insp-=dt;if(S.insp<=0){const g=guards[KAN.keeper],q=WHEEL.find(o=>!o.second);if(!g.down&&g.state==='patrol'){investigate(g,q.x,q.z+1);sfx('sus',g.x,g.z,.9);toast('„Wieso läuft das Wasser ab?“ – die Wache kommt zum Rad. Versteck dich!')}}}
  /* Zelle: lauschen, solange Ryn still davorsteht; Fortschritt bleibt */
@@ -1763,6 +1764,8 @@ function upBoat(g,dt){const D=g.def,v=sees(g,ryn),d=Math.hypot(ryn.x-g.x,ryn.z-g
   const s=Math.min(L,(KS.low?2.2:1.1)*dt);g.x+=dx/L*s;g.z+=dz/L*s;g.hd=Math.atan2(dx,dz);g.moving=true;turn(g,g.hd,4,dt);g.wait=0;return}
  if(KS.low){turn(g,postDir({seq:D.seq,a:0}),2.5,dt);return}
  g.wait+=dt;turn(g,g.hd+Math.sin(g.wait*1.6)*.7,3,dt);if(g.wait>3){g.wait=0;g.bt=0;g.wi=(g.wi+1)%D.wp.length}}
+/* Kamerafahrt zum Wassertor nach dem zweiten Rad: Die Welt hält so lange an, ein Tipp überspringt sie (Wunsch des Besitzers: Er hatte das Tor übersehen) */
+function cineTick(rdt){const c=S.cine,a=c.t;c.t+=rdt;const at=v=>a<v&&c.t>=v;if(at(1.5)){setObj();sfx('gate');toast('Das Wassertor ist offen – euer geheimer Weg in die Burg! Jetzt mit dem Floß hinaus.')}if(c.t>5.6){S.cine=null;manual=0}}
 /* Floßfahrt: Ryn liegt unter der Plane, niemand beachtet das treibende Floß */
 function board(){S.ride={k:0};Object.assign(ryn,{raft:true,path:[],moving:false,run:false,running:false,hid:true,bed:true,sw:false,dive:false,intent:null});S.wet=0;setAim(false);manual=0;sfx('swim',ryn.x,ryn.z);toast('Ryn kriecht unter die Plane. Das Floß treibt los …');toastT=6}
 function upRide(dt){const P=RAFT.position,q=KAN.route[S.ride.k];if(!q){finish(true);return}const dx=q[0]-P.x,dz=q[1]-P.z,L=Math.hypot(dx,dz),s=Math.min(L,1.9*dt);if(L<.02)S.ride.k++;else{P.x+=dx/L*s;P.z+=dz/L*s}
@@ -1774,7 +1777,7 @@ function kanDraw(dt){if(!KAN)return;KS.k+=clamp((KS.low?0:1)-KS.k,-dt/3.5,dt/3.5
  R.ring.position.y=R.sw?y-R.y0-.02:.08;R.ring.visible=!R.raft;
  if((R.sw&&(R.moving||AT-(R.rp||0)>1.6)||S.ride)&&AT-(R.rp||0)>.5){R.rp=AT;ringFx(R.x,R.z,R.dive?.55:.8,R.dive?1.4:1,0xbfeaf5);rings[rings.length-1].m.position.y=y+.03}
  RAFT.position.y=y+.02+Math.sin(AT*1.2)*.015*KS.k;RAFT.lump.visible=!!S.ride;RAFT.lump.scale.y=1+Math.sin(AT*2)*.03;RAFT.gl.material.opacity=KS.gop&&!S.ride?.5+.3*Math.sin(AT*3):0;if(!S.ride)RAFT.rotation.y=0;
- for(const g of KGATE)g.position.y+=((KS.gop?.75:-.95)-g.position.y)*Math.min(1,dt*1.2);
+ {const c=S.cine,up=KS.gop&&!(c&&c.t<1.5);for(const g of KGATE)g.position.y=clamp(g.position.y+(up?.68:-9)*dt,-.95,.75);KGLOW.material.opacity=c?clamp(c.t-.6,0,1)*clamp((5.6-c.t)*1.5,0,1)*(.6+.15*Math.sin(AT*4)):0}
  for(const w of WHEEL){const act=S.turn===w;w.rot+=((act?w.p*6.3:0)+(w.second?KS.gop:KS.low?1:0)*6.3-w.rot)*Math.min(1,dt*6);w.r.rotation.z=-w.rot;const on=w.second?S.got&&!KS.gop:!S.lowd;w.gl.material.opacity=on?.5+.3*Math.sin(AT*3):.1}
  for(const g of guards)if(g.def.boat){g.y0=y+.1;BOAT.position.set(g.x,y+.02,g.z);BOAT.rotation.y+=wrap((g.hd||0)-BOAT.rotation.y)*Math.min(1,dt*1.6);BOAT.rotation.z=Math.sin(AT*1.3)*.03*KS.k}
  CELL.lab.visible=S.humT>0||S.lsn;CELL.lab.position.set(CELL.x+Math.sin(AT*1.5)*.12,2.45+.12*Math.sin(AT*2),CELL.z);CELL.gl.material.opacity=S.got?.15:.35+.15*Math.sin(AT*2);
@@ -1999,6 +2002,7 @@ const SFX={
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
  swim(o,t){const f=nz(o,t,.4,'bandpass',500,1.2,.3);f.frequency.linearRampToValueAtTime(1100,t+.25);tone(o,t+.08,.12,'sine',300,520,.06,.03);tone(o,t+.2,.1,'sine',420,700,.04,.03)},
+ gate(o,t){for(let k=0;k<13;k++){const a=t+k*.18;nz(o,a,.05,'bandpass',1500+Math.random()*500,4,.3);tone(o,a,.05,'square',420+Math.random()*60,380,.035)}tone(o,t,2.3,'sawtooth',58,74,.07,.2);tone(o,t+2.4,.35,'sine',110,45,.6);nz(o,t+2.4,.2,'lowpass',420,1,.5)},
  dive(o,t){for(let k=0;k<6;k++)tone(o,t+k*.09+Math.random()*.05,.09,'sine',260+k*40,520+k*60,.09,.02)},
  drain(o,t){for(let k=0;k<26;k++){const a=t+k*.11+Math.random()*.08;tone(o,a,.12,'sine',170+Math.random()*240,330+Math.random()*320,.07,.02)}tone(o,t,.9,'sine',70,48,.3,.1)},
  /* Schlaflied aus der Zelle: eigene kleine Melodie, gesummt */
@@ -2110,7 +2114,7 @@ function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
 function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
 function hideAt(sx,sy){for(const h of HIDES){if(h.low&&!KS.low)continue;const p=h.q.map(c=>scr(...c));let s=0,ok=true;for(let k=0;k<4&&ok;k++){const a=p[k],b=p[(k+1)%4],v=Math.sign((b[0]-a[0])*(sy-a[1])-(b[1]-a[1])*(sx-a[0]));if(v&&s&&v!==s)ok=false;if(v)s=v}if(ok)return h}return null}
-function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
+function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t=Math.max(S.cine.t,5.6);return}const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
  if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
   /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
   if(k==='water'){let bd=1e9;for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,t.fy||1.55,t.z),d=Math.min(Math.hypot(px-sx,py-sy)/u,Math.hypot(t.x-h.x,t.z-h.z));if(d<.9&&d<bd){bd=d;tt=t}}if(tt)h={x:tt.x,z:tt.z}}
@@ -2221,7 +2225,8 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused)lockTick(rdt);
  doorBtn();
- if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
+ if(S.cine&&!paused)cineTick(rdt);
+ else if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
  pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
@@ -2247,7 +2252,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
  /* Nach dem Verschieben bleibt die Karte stehen (Laufwege beobachten, zielen), bis Ryn gut ein Feld weitergelaufen ist */
  if(manual&&(ryn.cl&&ryn.cl.ph!=='top'||S.over||Math.hypot(ryn.x-manual.x,ryn.z-manual.z)>1.5))manual=0;
- if(!manual){const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
+ if(!manual||S.cine){const k=Math.min(1,rdt*3),o=S.cine||ryn;target.x+=(o.x-target.x)*k;target.z+=(o.z-target.z)*k}
  target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=(!ryn.cl||ryn.cl.ph==='top')&&!ryn.raft;
  if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
  forgeUpd();chestUpd();chestArrow();

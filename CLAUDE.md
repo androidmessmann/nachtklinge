@@ -203,6 +203,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Erster Test des Besitzers (23.12.2026): auf Anhieb im Ziel – im 5. Versuch geschafft**, „gut gebaut“, „die Tauchidee mag ich“. Zwei Punkte:
   - Zu nah vor Wachen getaucht = trotzdem gesehen. **Bleibt so (Besitzer: „schnell genug … war mein Fehler“):** nicht dort abtauchen, wo Wachen gerade hinschauen (Abtauchen dauert 0,3 s; ein Versuch mit 0,08 s wurde zurückgenommen).
   - Texte an der Zelle zu kurz („ein Kind dann erst recht nicht“): Hinweise bleiben jetzt **in allen Missionen** je nach Länge 4,5–15 s stehen (`toast`), Lauschen dauert 20 statt 12 s, der Schlusssatz bleibt 13 s.
+  - Besitzer hatte das Öffnen des Wassertors komplett übersehen („warum war ich nun da?“), seine Tochter hatte es gesehen. Jetzt **Kamerafahrt zum Tor** nach dem zweiten Rad (`S.cine`, `cineTick`, 5,6 s, Welt hält an, Tipp überspringt), Kettengeräusch `gate`, Ziel im Einleitungstext, in der Zielanzeige und im Siegtext klar benannt. Lehre: Wichtiges, das außerhalb des Bildes passiert, immer kurz zeigen.
 - `tools/kanaltest.js` = Messprogramm für die Abschnitte.
 - Offen: Klang von Summen/Wasser (Besitzer hat nichts dazu gesagt), Bildtafel, evtl. Schwimmbewegung (8 Credits), Leistung am Handy. Mission 9 steht als „Die Ablenkung“ (`soon`, Arbeitstitel) in der Liste.
 
