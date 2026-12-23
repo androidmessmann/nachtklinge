@@ -275,6 +275,20 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten:** Rohfassung 0 (Pferde aus einfachen Formen). Später Bildtafel etwa 1 Credit; echtes Pferde-Modell etwa 30 Credits, nur nach Rückfrage.
 - **Einfachere Alternative:** Ryn allein, Bram klopft auf Knopfdruck von einem festen Platz aus. Weniger Neues, dafür leichter zu lernen.
 
+## Mission 10 „Die Schatzkammer“ – Konzept (23.12.2026, Vorschlag, noch NICHT vom Besitzer angenommen)
+Wunsch: „Da müssen wir noch mal alles geben... Finaaaale!“
+- **Ziel:** das Sternendiadem holen, Liora befreien, zu dritt mit dem Boot hinaus. Ryn und Bram, Wechselknopf wie Mission 9.
+- **Drei Kapitel**, Vorschlag: **Zwischenstand nach Kapitel 1 und 2** (längste Mission; in Mission 6 hatte der Besitzer einen abgelehnt → entscheidet er). Zwischenstand auch nach dem Schließen des Browsers erhalten.
+  1. *Der Weg hinein:* durch das offene Wassertor (Mission 8, eine Tauchstelle) in den Keller. Eine kurze Schwimmstelle, dann Kellertreppe. Dienstplan (Mission 7): Ryn kennt die Runden → Laufwege der Wachen sind als feine Linien am Boden zu sehen.
+  2. *Die Ablenkungen:* Halle, Gang und Vorraum sind stark bewacht. Zwei Knöpfe, je einmal: **Glocke** (Wachen in Halle und Gang laufen zum Turm) und **Pferde** (Wachen am Hof und Vorraum laufen hinaus). Der Spieler wählt, wann und welche zuerst. Wer weg ist, bleibt weg, bis Ryn und Bram im nächsten Versteck sind – kein Zeitdruck. Ohne Ablenkung geht es auch, nur kniffliger → keine Sackgasse, mehrere Lösungen.
+  3. *Die Schatzkammer:* zwei Schlösser (Ryn: nachgemachter Schlüssel aus Mission 6; Bram: sein Meisterschloss, Stift-Minispiel mit 5 Stiften, eingerastete Stifte bleiben). Drinnen **neues Element Mondspiegel**: Lichtstrahlen aus Dachluken wandern über Silberspiegel in festem Takt durch den Raum; wer hineintritt, löst das Läutwerk aus. Bram dreht außen an der Kurbel einzelne Spiegel weg, Ryn huscht von Säule zu Säule. Am Sockel: Diadem gegen gleich schweres Gewicht (von Bram geschmiedet) tauschen.
+- **Wendung:** Das Diadem leuchtet nur bei Lioras Familie – und in Ryns Hand leuchtet es. Das ist, was der Vogt fürchtet: Es zeigt, wem die Burg gehört. Der Schlüssel des Vogts passt auch in die Zelle (Schloss von Bram, siehe Mission 9). Liora ist Ryns Mutter.
+- **Finale ohne Kampf:** Im Burghof (Ort von Mission 1) stellt der Vogt die drei mit allen Rittern. Er ruft „Ergreift sie!“ – Liora setzt das Diadem auf, es strahlt, und die Ritter, die man das ganze Spiel über nie besiegen konnte, knien einer nach dem anderen nieder. Der Vogt steht allein. Kurze Kamerafahrt, danach Abspann Akt 2. (Statt Bootsflucht; das Boot bleibt der geplante Weg, der versperrt ist.)
+- **Gegner:** 2 Hallenwachen, Gangposten, Ritter auf Runde, Vorraumwache mit Laterne, Ritter vor der Zelle. Bewusstlose: Regeln wie Mission 9 (90 s, `rouse`).
+- **Schwierigkeit:** 5–8 Versuche auf Normal; jedes Kapitel 3–4 heikle Abschnitte, jeder beginnt und endet an einem sicheren Versteck. Kein Zeitdruck.
+- **Lehren einplanen:** Lösung nie nur im Text (Kamerafahrt, goldene Pfeile, „wer ist dran“), Verstecke auf langes Sitzen prüfen, falscher Tipp zerstört nie Fortschritt, Ziele nicht hinter hohe Dinge stellen.
+- **Kosten:** Rohfassung 0 Credits (Liora vorerst aus einfachen Formen). Später 3D-Modell Liora etwa 35–40, Bildtafeln (Start, Schluss) etwa 2–3; nur nach Rückfrage. Stand zuletzt etwa 308.
+
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
 - Google Play: 25 $ einmalig; neues privates Konto braucht einen geschlossenen Test mit mind. 12 angemeldeten Testern über 14 Tage am Stück und Zugriff auf ein Android-Gerät. Besitzer spielt auf einem iPhone 16 Pro → **auf einem einfachen Android-Handy testen**, bevor veröffentlicht wird (Festsaal lief auf dem iPhone flüssig).
