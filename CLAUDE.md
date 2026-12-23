@@ -277,7 +277,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten:** Rohfassung 0 (Pferde aus einfachen Formen). Später Bildtafel etwa 1 Credit; echtes Pferde-Modell etwa 30 Credits, nur nach Rückfrage.
 - **Einfachere Alternative:** Ryn allein, Bram klopft auf Knopfdruck von einem festen Platz aus. Weniger Neues, dafür leichter zu lernen.
 
-## Mission 10 „Die Schatzkammer“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, noch nicht vom Besitzer getestet)
+## Mission 10 „Die Schatzkammer“ (23.12.2026, vom Besitzer abgenommen, mit Bildtafeln)
 - Konzept (unten) angenommen („Ja, so bauen“), **mit Zwischenständen** nach Kapitel 1 und 2. Keine Credits verbraucht. Liora ist vorläufig `dame.glb`, silberweiß umgefärbt.
 - Aufbau: `chapters:[…4…]` in der Mission; ein Kapitel je Seitenaufruf (`?m=10&k=1..4`, 4 = Finale im Burghof von Mission 1). Zwischenstand `CPS` in localStorage `nk-cp10`; „Von vorn beginnen“ auf der Startkarte. Karten aus `tools/coupkarte.py`.
 - Code: Blöcke „Der Coup (Mission 10): Aussehen“ und „… Ablauf“, Werte in `coup:{…}` (`CP`). Laufwege = Punkte am Boden (gold = Glocke lockt sie, blau = Pferde). Türen in Kapitel 2 sind nur zu, nicht verschlossen, und offene Türen stören niemanden.
@@ -291,6 +291,11 @@ Entscheidungen des Besitzers (17.12.2026):
   - *Kapitel 2 leer:* beide Ablenkungen sofort gedrückt → alle Wachen weg, kamen nie zurück (Rückkehr nur, wenn beide im Versteck). Jetzt **nie beide zugleich** (Knopf gesperrt mit Erklärung), Rückkehr spätestens im übernächsten Raum. `bummel()` = Probe ohne Verstecken: 0 von 20 kommen durch. Lehre: Auch den faulsten Weg testen, nicht nur den vorgesehenen.
   - *Meisterschloss:* ab dem vorletzten Stift Seite vergrößert, Flackern, nichts ging mehr. Vermutlich Doppeltipp-Zoom des iPhones beim schnellen Tippen (hier nicht nachstellbar); der eigene Gestenschutz sperrte das Zurückzoomen. Jetzt `touchend` abgefangen (alle Missionen), Zoom stellt sich selbst zurück. Roter Warnrand = `#lkr` mit Deckkraft statt neu gezeichnetem Schatten.
   - *Diadem:* Ryn lief neben den Sockel. Jetzt zählt jeder Tipp rund um den Sockel, und steht sie davor, greift sie von selbst zu; Tausch 1,8 statt 2,4 s.
+- **Zweiter Test (23.12.2026): „nun passt technisch alles“** – Schloss-Flackern weg. Kapitel 3 etwa 7–8 Versuche, Kapitel 2 „machbar und nicht mehr so einfach“. **Schwierigkeit bleibt so**, auch Kapitel 1. Lioras Figur (umgefärbte Dame, blaues Kleid, braunes Haar) **bleibt**, kein eigenes Modell nötig.
+  - Leuchten des Diadems war „wie Glühwürmchen im Nebel“ → `rays()`: goldener Strahlenkranz (zwei Sterne) und Lichtkegel nach oben. Sockel, Ryns Hand, Finale.
+  - Knopf nach Kapitel 3 heißt „Weiter zum Finale“ (Tochter dachte bei „Weiter: Der Burghof“, es geht zurück zu Mission 1).
+  - **Bildtafeln** `img/coup1–4.jpg` (Jobs e8c15375, 8fb8a782, 0fb14cae, e089012f; je 0,75 Credits), je Kapitel eine, auch als Vorschau auf der Karte davor. „Vorschau“-Schild entfernt: **Akt 2 ist damit vollständig.**
+  - Pferde aus einfachen Formen: Besitzer findet sie „nicht so schlimm“; echtes Modell (~30 Credits) vorerst nicht.
 - **Handy wird warm (Besitzer, 23.12.2026):** Mission 10 zeichnet nicht mehr als andere. Alle Missionen: Pixeldichte am Handy höchstens 1,7 statt 2, Schatten jedes zweite Bild, hinter Karten/Schloss nur 15 Bilder/s. Nächste Stufe falls nötig: 30 Bilder/s als Schalter „Akku sparen“.
 
 ### Konzept (angenommen am 23.12.2026)
