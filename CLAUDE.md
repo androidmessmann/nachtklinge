@@ -294,7 +294,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Zweiter Test (23.12.2026): „nun passt technisch alles“** – Schloss-Flackern weg. Kapitel 3 etwa 7–8 Versuche, Kapitel 2 „machbar und nicht mehr so einfach“. **Schwierigkeit bleibt so**, auch Kapitel 1. Lioras Figur (umgefärbte Dame, blaues Kleid, braunes Haar) **bleibt**, kein eigenes Modell nötig.
   - Leuchten des Diadems war „wie Glühwürmchen im Nebel“ → `rays()`: goldener Strahlenkranz (zwei Sterne) und Lichtkegel nach oben. Sockel, Ryns Hand, Finale.
   - Knopf nach Kapitel 3 heißt „Weiter zum Finale“ (Tochter dachte bei „Weiter: Der Burghof“, es geht zurück zu Mission 1).
-  - **Bildtafeln** `img/coup1–4.jpg` (Jobs e8c15375, 8fb8a782, 0fb14cae, e089012f; je 0,75 Credits), je Kapitel eine, auch als Vorschau auf der Karte davor. „Vorschau“-Schild entfernt: **Akt 2 ist damit vollständig.**
+  - **Bildtafeln** `img/coup1b.jpg`, `coup2–4.jpg` (Jobs e8c15375, 8fb8a782, 0fb14cae, e089012f; je 0,75 Credits; Kapitel 1 am selben Abend ersetzt durch 234d3df0: Bram schien Ryn mit dem Hammer zu schlagen und hatte zwei Hämmer → Bilder immer auf doppelte Gegenstände und missverständliche Posen prüfen), je Kapitel eine, auch als Vorschau auf der Karte davor. „Vorschau“-Schild entfernt: **Akt 2 ist damit vollständig.**
   - Pferde aus einfachen Formen: Besitzer findet sie „nicht so schlimm“; echtes Modell (~30 Credits) vorerst nicht.
 - **Handy wird warm (Besitzer, 23.12.2026):** Mission 10 zeichnet nicht mehr als andere. Alle Missionen: Pixeldichte am Handy höchstens 1,7 statt 2, Schatten jedes zweite Bild, hinter Karten/Schloss nur 15 Bilder/s. Nächste Stufe falls nötig: 30 Bilder/s als Schalter „Akku sparen“.
 
