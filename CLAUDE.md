@@ -227,6 +227,11 @@ Entscheidungen des Besitzers (17.12.2026):
 - Tipps auf alle Verstecke geprüft (52 Punkte). `tools/duotest.js`: `runde(t0)` spielt alles durch, `meas9()` misst die Abschnitte.
 - Offen: Test durch den Besitzer (ist die Steuerung zu zweit verständlich?), Klang von Hammer/Kette/Wiehern, Bildtafel (~1 Credit), Pferde aus einfachen Formen, Leistung am Handy.
 
+- **Erster Test des Besitzers (23.12.2026): nach dem Lockern der Stallriegel reagierte keine Figur mehr auf Tipps.** Genaue Ursache am Handy nicht bewiesen; zwei passende Fehler gefunden und behoben:
+  - *Alle Missionen:* Ging ein Fingerabheben verloren, zählte jeder weitere Tipp als Zwei-Finger-Zoom (Knöpfe gingen weiter, Spielfeld tot; so nachgestellt). Jetzt räumt der erste Finger jeder neuen Berührung alte Finger weg (`ptrClear`).
+  - Ryn im Heu (7,2) hinter halb geschobenem Wagen eingeschlossen, ohne Hinweis. Jetzt sagt `noWay` in Mission 9 immer, warum es keinen Weg gibt. Lehre: Ein Tipp ohne Wirkung braucht immer eine Rückmeldung.
+  - `fuzz9(sec,seed)` in `tools/duotest.js` = Zufallstest auf festsitzende Figuren.
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.

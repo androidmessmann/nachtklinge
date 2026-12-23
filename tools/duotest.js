@@ -52,3 +52,14 @@ window.SEG9={
  HeuTurm:[{door:1,cart:10,lat:2,hook:1,R:[16,5],B:[16,9]},()=>{walkTo(19,3)}],
  Locken:[{door:1,cart:10,lat:2,hook:1,R:[19,3],B:[23,9]},()=>{sel(true);walkTo(21,9);NK.duoKnock();walkTo(23,9);until(()=>NK.guards[3].z>6.6,8);sel(false);tapAt(21.5,.1,3.5);NK.step(110);if(!NK.S.got)NK.S.spotted=1}]};
 window.meas9=(ks,n=30)=>{const o={};for(const k of ks||Object.keys(SEG9)){let c=0,row='';for(let i=0;i<n;i++){RST9(i*2,SEG9[k][0]);SEG9[k][1]();NK.step(20);const q=NK.S.over?'x':NK.S.spotted?'-':'#';if(q==='#')c++;row+=q}o[k]=Math.round(c/n*100)+' '+row}return o};
+/* Zufallstest: tippen, wechseln, folgen, klopfen, schieben, tragen; meldet jede Figur, die danach nicht mehr laufen kann. sec = Laufzeit, seed = Startzahl */
+/* braucht CAMD = NK.cam.position minus NK.target nach einem NK.frame() */
+window.fuzz9=(sec=40,seed=7)=>{let sd=seed;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,G=NK.guards,out=[],T0=Date.now();let runs=0,chk=0,over=0;const cells=[[1,2],[4,3],[6,6],[9,3],[12,4],[13,7],[8,4],[2,3]],ST=[{door:1},{door:1,cart:6},{door:1,cart:6,lat:1},{door:1,cart:10,lat:1},{door:1,cart:10,lat:2}];
+ while(Date.now()-T0<sec*1000&&out.length<8){runs++;const st={...ST[runs%5],R:cells[rnd()*8|0],B:cells[rnd()*8|0]},log=[JSON.stringify(st)];try{RST9(1,st);if(!NK.walk(...st.R)||!NK.walk(...st.B))continue;
+  G.forEach((g,i)=>{g.down=true;g.downT=1e9;if(i!==2){g.x=26;g.z=11}});G[2].x=11+rnd()*2;G[2].z=3.5;
+  for(let k=0;k<14;k++){const q=rnd();if(q<.2){NK.duoSwap();log.push('W')}else if(q<.27){NK.duoFollow();log.push('F')}else if(q<.33){NK.duoKnock();log.push('K')}else{const R=NK.ryn,tg=q<.5?[NK.DU.cart,.9,4]:q<.7?[NK.LAT[rnd()*2|0].x,.8,2.9]:q<.8?[G[2].x,.3,G[2].z]:[R.x+rnd()*8-4,.1,R.z+rnd()*8-4];
+    NK.target.set(R.x,0,R.z);NK.cam.position.copy(NK.target).add(CAMD);NK.cam.lookAt(NK.target);NK.cam.updateMatrixWorld();window.FK+=500;const p=NK.scr(...tg);NK.tap(p[0],p[1]);log.push(tg.map(v=>v.toFixed(1)).join())}NK.step(rnd()*90|0)}
+  if(NK.S.over){over++;continue}
+  for(let s=0;s<2;s++){const R=NK.ryn;let mv=false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0]]){if(!NK.walk(R.x+a|0,R.z+b|0))continue;const x0=R.x,z0=R.z;R.path=[];R.job=R.intent=null;NK.go(x0+a,z0+b);NK.step(12);if(Math.hypot(NK.ryn.x-x0,NK.ryn.z-z0)>.2){mv=true;break}}chk++;
+   if(!mv)out.push([R.isB?'B':'R',R.x,R.z,NK.DU.cart,!!NK.S.carry,log[0]+' … '+log.slice(-5).join(' | ')]);NK.duoSwap()}}catch(e){out.push(['FEHLER',String(e),log.join(' | ').slice(-300)])}}
+ return{runs,chk,over,out}};

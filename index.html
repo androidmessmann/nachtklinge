@@ -1940,9 +1940,12 @@ function duoKnock(){if(!DUO||!ryn.isB||paused||S.over||S.kn>0)return;const R=ryn
 function duoDrop(){const g=S.carry,B=Bm();if(!g)return;S.carry=null;g.y0=0;g.x=B.x;g.z=B.z;let hay=null;for(const h of HIDES)if(tile(h.x|0,h.z|0)==='x'&&near(B,h.x,h.z,1.6))hay=h;
  if(hay){g.x=hay.x;g.z=hay.z;g.stored=g.found=true;g.g.visible=false;if(g.spear)g.spear.visible=false;sfx('step',B.x,B.z,1,1,true);toast('Tief im Heu – hier findet ihn niemand, und er schläft bis zum Morgen.')}else toast('Bram legt den Bewusstlosen ab. Im Heu wäre er besser versteckt.');duoBtn()}
 function duoFollow(){if(!DUO||paused||S.over)return;if(!S.follow){if(bram.cl){toast('Ryn ist noch oben auf dem Turm.');return}const p=path(bram.x,bram.z,ryn.x,ryn.z);if(!p){toast(nm(bram)+' kommt von dort nicht zu dir.');return}S.follow=true;S.trail=p;S.trail.push({x:ryn.x,z:ryn.z});bram.ti=0;bram.path=[];bram.job=null;toast(nm(bram)+' folgt jetzt. Versteckst du dich, duckt sich '+nm(bram)+' mit.')}else{S.follow=false;bram.path=[];toast(nm(bram)+' wartet hier.')}duoBtn()}
+/* Kein Weg: immer sagen, warum – sonst wirkt es, als reagiere die Figur nicht mehr */
+function noWay(x,z){const R=ryn,i=R.x|0,j=R.z|0,shut=!D8.some(([a,b])=>walk(i+a,j+b)&&(!a||!b||walk(i+a,j)&&walk(i,j+b)));
+ toast(shut&&j<5?'Der Heuwagen versperrt '+nm(R)+' den Weg. '+(R.isB?'':'Wechsle zu Bram und schieb ihn ein Stück weiter.'):x>15&&z<9&&!DU.hook&&!(R.x>15&&R.z<8)?'Der Glockenhof ist noch zu. Bram muss an die Winde links neben dem Fallgitter.':'Dort kommt '+nm(R)+' gerade nicht hin.')}
 /* Tipps auf die besonderen Dinge; true = erledigt */
 function duoTap(sx,sy,dbl,u){const R=ryn,B=R.isB,hit=(x,y,z,r)=>{const[px,py]=scr(x,y,z);return Math.hypot(px-sx,py-sy)<r*u};R.job=null;
- const say=m=>{toast(m);return true},to=(x,z,job)=>{if(near(R,x,z,.3)&&R.path.length<1){R.job=job;return true}if(go(x,z,dbl)){R.intent=null;R.job=job;mark(x,z)}return true};
+ const say=m=>{toast(m);return true},to=(x,z,job)=>{if(near(R,x,z,.3)&&R.path.length<1){R.job=job;return true}if(go(x,z,dbl)){R.intent=null;R.job=job;mark(x,z)}else noWay(x,z);return true};
  if(B)for(const g of guards)if(g.down&&!g.stored&&g!==S.carry&&!g.def.knight&&hit(g.x,.3,g.z,.75)){if(S.carry)return say('Einer reicht. Erst ablegen.');return to(g.x,g.z,{k:'carry',g})}
  if(hit(DU.cart,.9,4,.75)||hit(DU.cart,1.3,3.5,.55)){if(!B){const h=hideAt(sx,sy);if(h&&path(R.x,R.z,h.x,h.z))return false;/* Heuhaufen neben dem Wagen geht für Ryn vor */return say('Der Wagen ist zu schwer für Ryn. Bram kann ihn schieben.')}if(DU.cart>=DUO.cart[DUO.cart.length-1]+.45)return say('Weiter geht es nicht – dort steht die Stallwache.');if(S.carry)return say('Mit einer Wache auf der Schulter geht das nicht.');if(!walk(DU.cart-1|0,4)||!go(DU.cart-1,4.5,dbl))return say('Bram kommt nicht hinter den Wagen.');R.job={k:'cart'};mark(DU.cart-1,4.5);return true}
  for(const l of LAT)if(!l.done&&hit(l.x,.8,2.9,.85)){if(!walk(l.fx|0,3))return say('Hier steht der Heuwagen davor.');return to(l.fx,3.5,{k:'lat',l})}
@@ -2290,7 +2293,7 @@ function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t
   ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);sfx('whoosh',undefined,undefined,.7);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
  if(ryn.cl){if(ryn.cl.ph==='top')startClimb(true);return}
  if(CLIMB&&!S.got&&!ryn.isB){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
-  if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
+  if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}else if(DUO)noWay(C.x,C.z);return}}
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
@@ -2315,9 +2318,14 @@ function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
  if(!S.disg)for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
- const h=hs||groundK(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
+ const h=hs||groundK(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0);else if(DUO)noWay(h.x,h.z)}
 const ptr=new Map();let pinch=null;
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
+/* Geht am Handy ein Fingerabheben verloren (Systemgeste, Hinweis, App-Wechsel), blieb der Finger früher für immer gemerkt: Jeder Tipp zählte
+   dann als Zwei-Finger-Zoom und keine Figur reagierte mehr. Deshalb: der erste Finger einer neuen Berührung räumt alles Alte weg. */
+const ptrClear=()=>{ptr.clear();pinch=null};addEventListener('blur',ptrClear);document.addEventListener('visibilitychange',ptrClear);
+for(const ev of['touchend','touchcancel'])addEventListener(ev,e=>{if(!e.touches.length)setTimeout(()=>{if(performance.now()-ptrT>60)ptrClear()},80)},{passive:true});
+let ptrT=0;
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary)ptrClear();ptrT=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom};for(const p of ptr.values())p.moved=true}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;
  if(ptr.size>=2&&pinch){const[a,b]=[...ptr.values()];zoom=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,.5,2.5);resize();if(!manual)manual={x:ryn.x,z:ryn.z};return}
@@ -2325,7 +2333,7 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
  if(!p.moved&&Math.hypot(p.x-p.sx,p.y-p.sy)>14)p.moved=true;
  if(p.moved){const a=ground(ox,oy),b=ground(p.x,p.y);if(a&&b){target.x=clamp(target.x+a.x-b.x,-2,W+2);target.z=clamp(target.z+a.z-b.z,-2,H+2);if(!manual)manual={x:ryn.x,z:ryn.z}}}});
 const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!p.moved&&e.type==='pointerup')tap(p.sx,p.sy)};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',e=>{if(ptr.has(e.pointerId)){ptr.delete(e.pointerId);if(ptr.size<2)pinch=null}});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.5,2.5);resize()},{passive:false});
 /* Schleuder erst ab der Mission, die sie freischaltet (M.sling); sonst ist der Knopf versteckt */
 /* Zwei Munitionsknöpfe; in Missionen mit Truhe erscheinen sie erst, wenn Ryn die Schleuder gefunden hat */
