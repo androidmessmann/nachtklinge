@@ -88,14 +88,14 @@ Entscheidungen des Besitzers (17.12.2026):
 - Testhilfe: mit `#test` gibt es `NK.step(n)` = n×0,05 s Spielzeit im Zeitraffer (Vorschau-Tab läuft sonst sehr langsam).
 - Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
 
-### Mission 2, 2. Fassung mit Baumweg (23.12.2026, noch nicht vom Besitzer getestet)
+### Mission 2, 2. Fassung mit Baumweg (23.12.2026, vom Besitzer abgenommen)
 - Anlass: Besitzer und Tochter finden alle Missionen „prima, außer dem Nachtwald … langweilig“. Konzept angenommen („Ja, das finde ich gut“), ausdrücklich **ohne** Ryn/Bram-Wechselknopf (bleibt Besonderheit von Mission 9). Alte Fassung: Commit c6fdedb.
 - Karte jetzt 28×25 (`tools/waldkarte.py`): Schlucht (Zeichen `%`, Reihen 13–15) quer durch den Wald, `=` Klappbrücke, `1` Kletterbaum, `!` Seilpfosten. Werte in `canopy:{…}`, Code in den Blöcken „Baumweg über die Schlucht“ (`canTile`, `canBuild`, `canDraw`; Ablauf `canTap`, `upCan`, `canBram`).
 - Ablauf: Kletterbaum antippen → Bram duckt sich in den Busch (`S.bw='wait'`, dort findet ihn niemand) → Ryn von Krone zu Krone (Krone völlig sicher, Ast sichtbar, aber nur halb so schnell entdeckt) → Seil lösen → Kamerafahrt, Brücke kracht, Geräusch 7 Felder → Knopf `#ruf` „Bram rufen“. Kehrt Ryn vorher zurück, folgt Bram wieder.
 - Büsche sind in dieser Mission so sicher wie ein Bett (Laternen laufen dicht vorbei); am Versteck duckt sich Bram neben Ryn mit. Torwache schaut jetzt auch 5 s zum Dorf.
 - Messung Normal blind (20 Startzeiten): Äste 100/80/90 %, Abstieg 80, Seil 75, Rufen 90, Weg zum Dorfrand 70, an der Torwache vorbei 20 (Fenster ~6 s, der kniffligste Teil), Ausgang 85. Entspannt 73–100 %. Alle drei Nordwege mit Abwarten durchspielbar. `tools/waldtest.js`: `seg2`, `wer2`, `sitz2`, `runde2`, `fuzz2`.
 - Lehre: Hohe Kronen verdecken Dinge schräg dahinter (etwa 2 Felder nach Nordwesten) – wichtige Ziele nie dorthin stellen.
-- Offen: Test des Besitzers; evtl. Nebel; Idee Suchhund für später.
+- **Test des Besitzers (23.12.2026):** „nicht super schwer, aber deutlich unterhaltsamer als vorher. Gefällt mir gut“ – nur einmal erwischt (Wache drehte sich beim Sprung zwischen zwei Bäumen um). Bleibt so. Ideen für später: Nebel, Suchhund.
 - Mission 9 hat der Besitzer am 23.12.2026 auf Normal geschafft („Dieses Mal hat alles gepasst“).
 
 ## Bildtafeln (17.12.2026)
@@ -275,10 +275,20 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten:** Rohfassung 0 (Pferde aus einfachen Formen). Später Bildtafel etwa 1 Credit; echtes Pferde-Modell etwa 30 Credits, nur nach Rückfrage.
 - **Einfachere Alternative:** Ryn allein, Bram klopft auf Knopfdruck von einem festen Platz aus. Weniger Neues, dafür leichter zu lernen.
 
-## Mission 10 „Die Schatzkammer“ – Konzept (23.12.2026, Vorschlag, noch NICHT vom Besitzer angenommen)
+## Mission 10 „Die Schatzkammer“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, noch nicht vom Besitzer getestet)
+- Konzept (unten) angenommen („Ja, so bauen“), **mit Zwischenständen** nach Kapitel 1 und 2. Keine Credits verbraucht. Liora ist vorläufig `dame.glb`, silberweiß umgefärbt.
+- Aufbau: `chapters:[…4…]` in der Mission; ein Kapitel je Seitenaufruf (`?m=10&k=1..4`, 4 = Finale im Burghof von Mission 1). Zwischenstand `CPS` in localStorage `nk-cp10`; „Von vorn beginnen“ auf der Startkarte. Karten aus `tools/coupkarte.py`.
+- Code: Blöcke „Der Coup (Mission 10): Aussehen“ und „… Ablauf“, Werte in `coup:{…}` (`CP`). Laufwege = Punkte am Boden (gold = Glocke lockt sie, blau = Pferde). Türen in Kapitel 2 sind nur zu, nicht verschlossen, und offene Türen stören niemanden.
+- Kapitel 3: Ryn Schlüssel, Bram Meisterschloss (5 Stifte), Bram dreht mit der Kurbel drei Lichtwände der Reihe nach weg, Ryn huscht zwischen grün umrandeten Schatten. Beide halten vor einer Lichtwand von selbst an. Kamerafahrten: Tresor, Diadem, Zelle, Finale (Tipp springt zum nächsten Satz).
+- Messung Normal blind (20 Startzeiten): Kap. 1 25–90 % (hart: Nische 17 → Ostraum 25), Kap. 2 27–100 %, mit Glocke/Pferden meist 60–100; Kap. 3 Vorzimmer 60–100, Mondlicht 88–92, Diadem 54. Ritter an der Zelle: Klopfen direkt neben der Nische (17,17) 100 %, weiter weg 6–44. Kap. 2 ist mit jeder Reihenfolge der Ablenkungen und auch ohne durchspielbar.
+- `tools/couptest.js`: `mess`, `wer`, `sitz`, `start`, `runde` (Kap. 1), `runde2(lure,l2)`, `runde3`, `mond`, `ritter`, `fuzz`. Testfalle: Vor Tests ohne Wartezeit ist `S.spotted` aus dem Zwischenstand vorbelegt.
+- Lehre: Auch der **Startplatz** muss langes Stehen aushalten (Text lesen) – in Kapitel 2 und 3 lief anfangs eine Wache vorbei.
+- Offen: Test des Besitzers, Leistung am Handy, echtes Modell für Liora (~35–40 Credits), Bildtafeln (~2–3), Klang der Glocke.
+
+### Konzept (angenommen am 23.12.2026)
 Wunsch: „Da müssen wir noch mal alles geben... Finaaaale!“
 - **Ziel:** das Sternendiadem holen, Liora befreien, zu dritt mit dem Boot hinaus. Ryn und Bram, Wechselknopf wie Mission 9.
-- **Drei Kapitel**, Vorschlag: **Zwischenstand nach Kapitel 1 und 2** (längste Mission; in Mission 6 hatte der Besitzer einen abgelehnt → entscheidet er). Zwischenstand auch nach dem Schließen des Browsers erhalten.
+- **Drei Kapitel** mit **Zwischenstand nach Kapitel 1 und 2** (vom Besitzer so bestätigt; in Mission 6 hatte er einen abgelehnt). Zwischenstand auch nach dem Schließen des Browsers erhalten.
   1. *Der Weg hinein:* durch das offene Wassertor (Mission 8, eine Tauchstelle) in den Keller. Eine kurze Schwimmstelle, dann Kellertreppe. Dienstplan (Mission 7): Ryn kennt die Runden → Laufwege der Wachen sind als feine Linien am Boden zu sehen.
   2. *Die Ablenkungen:* Halle, Gang und Vorraum sind stark bewacht. Zwei Knöpfe, je einmal: **Glocke** (Wachen in Halle und Gang laufen zum Turm) und **Pferde** (Wachen am Hof und Vorraum laufen hinaus). Der Spieler wählt, wann und welche zuerst. Wer weg ist, bleibt weg, bis Ryn und Bram im nächsten Versteck sind – kein Zeitdruck. Ohne Ablenkung geht es auch, nur kniffliger → keine Sackgasse, mehrere Lösungen.
   3. *Die Schatzkammer:* zwei Schlösser (Ryn: nachgemachter Schlüssel aus Mission 6; Bram: sein Meisterschloss, Stift-Minispiel mit 5 Stiften, eingerastete Stifte bleiben). Drinnen **neues Element Mondspiegel**: Lichtstrahlen aus Dachluken wandern über Silberspiegel in festem Takt durch den Raum; wer hineintritt, löst das Läutwerk aus. Bram dreht außen an der Kurbel einzelne Spiegel weg, Ryn huscht von Säule zu Säule. Am Sockel: Diadem gegen gleich schweres Gewicht (von Bram geschmiedet) tauschen.
