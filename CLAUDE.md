@@ -238,6 +238,8 @@ Entscheidungen des Besitzers (17.12.2026):
   - Wachen: Stallwache ist jetzt ein **Ritter** (Heuwagen nötig: ohne ihn klappt Riegel 2 nur in 3 von 23 Startzeiten), Hofrunde hat einen **Begleiter** (Vorderen zuerst umhauen = immer Alarm, 0/30; Hinteren zuerst 13/30), dazu ein Hofposten im Osten. Torwache bleibt leicht (Einstieg).
   - Messung Normal blind: Hof–Stall 71, Hebel 58, Heu am Turm 75, Ritter locken 79, übrige 83–100 %. Entspannt 69–100 %. `ko9()` misst das Umhauen.
 
+- **Glockenseil (23.12.2026, Wunsch des Besitzers: „weiß nicht, ob man fertig ist“):** dickes helles Läuteseil mit roten Bändern läuft per Kamerafahrt (`S.cine.k='rope'`) vom Klöppel über die Ostwand und bleibt hängen. Abhakliste `#duoc` (Pferd 1, Pferd 2, Glocke) unter dem Ziel. Der Text zur Inschrift bleibt stehen, bis Ryn hinunterklettert.
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.
@@ -299,6 +301,7 @@ Entscheidungen des Besitzers (17.12.2026):
   - Pause/Menüs drehen den Ton nur leise (`sndVol`), statt ihn anzuhalten (am Handy ließ er sich ohne Berührung nicht wieder starten, und das ständige Neustarten pro Bild kostete Zeit).
   - Spielfeldgröße nur noch höchstens 4×/s nachführen (`RSAT`); Seite fest (`html,body{position:fixed}`), Zwei-Finger-Zoom der Seite gesperrt (`gesturestart`, `.modal{touch-action:pan-y}`) – vermutlich wurde auf der Endkarte die Seite gezoomt, und danach kämpfte das Zurückscrollen in jedem Bild gegen das Verschieben.
   - iPhone: **Lautlos-Schalter muss aus sein**, sonst ist Browser-Ton stumm.
+  - **iPhone 11 der Tochter wieder stumm (23.12.2026, beim Besitzer ging er; Ursache unbekannt):** `navigator.audioSession.type='playback'` (Ton auch bei Lautlos-Schalter, ab iOS 16.4; andere Musik-Apps werden dabei evtl. angehalten); hängt der Ton (`acCheck`: läuft nicht oder Ton-Uhr steht 0,7 s nach einer Berührung), baut die nächste Berührung ihn neu auf. „Ton: an“ spielt einen Probeton, auch im Menü. Am iPhone noch nicht bestätigt.
   - **Vom Besitzer bestätigt (18.12.2026):** Ton geht jetzt am Handy, kein Ruckeln mehr.
 - Musik, 1. Versuch: Higgsfield/ElevenLabs Music v2.5 (90 s, 13 Credits, Job 39bfbf13…) – **vom Besitzer abgelehnt: „viel zu eintönig und nervt schon nach 2 Minuten“**, Datei gelöscht. Lehre: kein kurzes Stück in Dauerschleife.
 - Musik jetzt: `ton/musik_exploration.mp3` = „Medieval: Exploration“ von RandomMind (https://opengameart.org/content/medieval-exploration, **CC0**, keine Namensnennung nötig – im Abspann trotzdem nett), ca. 3:50, mit ffmpeg auf 96 kbit/s verkleinert (2,8 MB). Vom Besitzer ausgewählt (18.12.2026), **nur leise** (`MUS.vol` 0,14), damit die Geräusche hörbar bleiben. Geladen erst nach dem ersten Tippen, Schleife mit 4 s Überblendung (`musTick`), Schalter „Musik: an/aus“ (localStorage `nk-mus`), `MUSIC` schaltet sie ganz ab.
