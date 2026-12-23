@@ -188,7 +188,9 @@ Entscheidungen des Besitzers (17.12.2026):
   - `HIDES`/`hideAt`: Ein Tipp irgendwo auf Vorhang oder leeres Bett führt genau ins Versteck (15 von 15). **Gilt für alle Missionen.**
   - Jubel 5 statt 3,8 s, Wachen schauen 5,5 statt 4,5 s auf den Tisch (weiter alle 12 s). In die Stube 27 → 40 %, sonst praktisch unverändert.
   - Lehre: Der Bot steuert Felder direkt an und merkt Tippfehler nicht – Verstecke auch mit echten Tipps (`NK.tap`) prüfen.
-- Noch offen: zweiter Test durch den Besitzer; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
+- **Zweiter Test (24.12.2026): auf Normal im 2. Anlauf geschafft**, Verstecke lassen sich „einfach antippen. Prima“. Schwierigkeit bleibt so.
+- **Geräusche:** Schnarchen ok. Jubel klang wie „ein Knall mit Nachrauschen“ → neu aus Stimmen (`voc`: Sägezahn durch zwei Vokal-Filter, schwillt an; „Heeey!“, dann Lachen). Knarren doppelt so laut; der Besitzer hat es noch nicht bewusst gehört. Lehre: `nz` setzt sofort voll ein (Knall) – für Stimmen `voc` nehmen.
+- Noch offen: neuer Jubel vom Besitzer bestätigen lassen; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
 
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
