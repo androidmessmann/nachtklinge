@@ -248,6 +248,8 @@ Entscheidungen des Besitzers (17.12.2026):
   - *Heu war nicht sicher:* Verstecke schützen nur ab 1,5 Feldern Abstand; am Heu `(13,9)` läuft die Hofrunde 1 Feld vorbei → wer geduldig wartete, wurde fast immer entdeckt. Jetzt ist Heu in Mission 9 so sicher wie der Unterstand. Lehre: Verstecke immer auch auf **langes Sitzen** prüfen (`sitz9`), nicht nur auf Antippen.
   - Testfalle: `NK.frame(zeit)` nie mit kleinerer Zeit als beim letzten Mal aufrufen – negative Zeitschritte machen alle Wachen misstrauisch.
 
+- **Sackgasse am Gitter (23.12.2026, vom Besitzer versehentlich ausgelöst):** Er tippte den Busch am Hebel an, steuerte aber noch Bram → Bram ließ die Winde los, rannte hinein, Gitter fiel, Ryn draußen. Jetzt (`gateStop`): Solange der Hebel nicht umgelegt ist, geht Bram nicht durchs Gitter, auch nicht mit „Komm mit“; er bleibt an der Winde und sagt, dass Ryn hinein muss. Durch ein geschlossenes Gitter läuft niemand mehr hindurch. Lehre: Beim Wechseln verwechselt man leicht die Figur – ein falscher Tipp darf nie den Fortschritt zerstören.
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.

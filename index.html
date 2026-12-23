@@ -1987,9 +1987,12 @@ function duoKnock(){if(!DUO||!ryn.isB||paused||S.over||S.kn>0)return;const R=ryn
  if(R.hid&&!S.knH){S.knH=true;toast('Vorsicht: Sie gehen genau dorthin, wo es klopft – also nicht im Versteck klopfen!')}}
 function duoDrop(){const g=S.carry,B=Bm();if(!g)return;S.carry=null;g.y0=0;g.x=B.x;g.z=B.z;let hay=null;for(const h of HIDES)if(tile(h.x|0,h.z|0)==='x'&&near(B,h.x,h.z,1.6))hay=h;
  if(hay){g.x=hay.x;g.z=hay.z;g.stored=g.found=true;g.g.visible=false;if(g.spear)g.spear.visible=false;sfx('step',B.x,B.z,1,1,true);toast('Tief im Heu – hier findet ihn niemand, und er schläft bis zum Morgen.')}else toast('Bram legt den Bewusstlosen ab. Im Heu wäre er besser versteckt.');duoBtn()}
-function duoFollow(){if(!DUO||paused||S.over)return;if(!S.follow){if(bram.cl){toast('Ryn ist noch oben auf dem Turm.');return}const p=path(bram.x,bram.z,ryn.x,ryn.z);if(!p){toast(nm(bram)+' kommt von dort nicht zu dir.');return}S.follow=true;S.trail=p;S.trail.push({x:ryn.x,z:ryn.z});bram.ti=0;bram.path=[];bram.job=null;toast(nm(bram)+' folgt jetzt. Versteckst du dich, duckt sich '+nm(bram)+' mit.')}else{S.follow=false;bram.path=[];toast(nm(bram)+' wartet hier.')}duoBtn()}
+function duoFollow(){if(!DUO||paused||S.over)return;if(!S.follow&&gateStop(bram,ryn.x,ryn.z)){toast('Bram muss an der Winde bleiben, bis der rote Hebel umgelegt ist.');return}if(!S.follow){if(bram.cl){toast('Ryn ist noch oben auf dem Turm.');return}const p=path(bram.x,bram.z,ryn.x,ryn.z);if(!p){toast(nm(bram)+' kommt von dort nicht zu dir.');return}S.follow=true;S.trail=p;S.trail.push({x:ryn.x,z:ryn.z});bram.ti=0;bram.path=[];bram.job=null;toast(nm(bram)+' folgt jetzt. Versteckst du dich, duckt sich '+nm(bram)+' mit.')}else{S.follow=false;bram.path=[];toast(nm(bram)+' wartet hier.')}duoBtn()}
 /* Kein Weg: immer sagen, warum – sonst wirkt es, als reagiere die Figur nicht mehr */
-function noWay(x,z){const R=ryn,i=R.x|0,j=R.z|0,shut=!D8.some(([a,b])=>walk(i+a,j+b)&&(!a||!b||walk(i+a,j)&&walk(i,j+b)));
+/* Bram geht erst durchs Fallgitter, wenn der Hebel es festhält: Ließe er dafür die Winde los, wäre er drinnen und Ryn draußen (so dem Besitzer passiert) */
+const inBell=(x,z)=>x>15&&z<9,gateStop=(o,x,z)=>!!DUO&&!DU.hook&&o.isB&&inBell(x,z)&&!inBell(o.x,o.z);
+function noWay(x,z){if(gateStop(ryn,x,z)){toast(DU.g>.3?'Halt! Lässt Bram die Winde los, fällt das Gitter. Wechsle mit dem runden Knopf zu Ryn – sie muss hinein.':'Bram bleibt draußen an der Winde. Ryn muss hinter das Gitter zum Hebel.');return}
+ const R=ryn,i=R.x|0,j=R.z|0,shut=!D8.some(([a,b])=>walk(i+a,j+b)&&(!a||!b||walk(i+a,j)&&walk(i,j+b)));
  toast(shut&&j<5?'Der Heuwagen versperrt '+nm(R)+' den Weg. '+(R.isB?'':'Wechsle zu Bram und schieb ihn ein Stück weiter.'):x>15&&z<9&&!DU.hook&&!(R.x>15&&R.z<8)?'Der Glockenhof ist noch zu. Bram muss an die Winde links neben dem Fallgitter.':'Dort kommt '+nm(R)+' gerade nicht hin.')}
 /* Tipps auf die besonderen Dinge; true = erledigt */
 function duoTap(sx,sy,dbl,u){const R=ryn,B=R.isB,hit=(x,y,z,r)=>{const[px,py]=scr(x,y,z);return Math.hypot(px-sx,py-sy)<r*u};R.job=null;
@@ -2018,6 +2021,8 @@ function upDuo(dt){if(!DUO||S.over)return;S.kn=Math.max(0,S.kn-dt);DU.mv=false;d
  const B=Bm(),c=S.carry;if(c){/* Körpermitte (Hüftknochen) auf Brams Schulter legen */let ox=0,oz=0,oy=.25;if(c.hips&&fell(c)){const h=_c.setFromMatrixPosition(c.hips.matrixWorld);ox=h.x-c.g.position.x;oz=h.z-c.g.position.z;oy=h.y-c.g.position.y}c.x=B.x-clamp(ox,-1.5,1.5);c.z=B.z-clamp(oz,-1.5,1.5);c.y0=1.28-clamp(oy,0,1);c.a=B.a+Math.PI/2;if(!B.moving&&!B.path.length&&tile(B.x|0,B.z|0)==='x')duoDrop()}
  /* Winde: Gitter oben, solange Bram dort steht */
  const on=tile(B.x|0,B.z|0)==='i'&&!B.moving,inG=[ryn,bram,...guards].some(o=>o.z>8&&o.z<9&&o.x>18&&o.x<20),was=DU.g;
+ /* Gitter zu: Wer noch davor ist, läuft nicht mehr hindurch */
+ if(!DU.hook&&DU.g<.7)for(const o of[ryn,bram]){const q=o.path[0];if(q&&o.x>15&&(o.z>=9&&q.z<9||o.z<8&&q.z>=8)){o.path=[];o.job=null;if(o===ryn)toast('Das Gitter ist wieder unten. Bram muss es an der Winde hochhalten.')}}
  if(DU.hook)DU.g=Math.min(1,DU.g+dt*.5);else if(on){DU.g=Math.min(1,DU.g+dt*.4);turn(B,Math.PI,8,dt);B.ta=B.a;if(was<1){S.gs=(S.gs||0)-dt;if(S.gs<=0){S.gs=.35;sfx('chain',WINCH.x,WINCH.z,.8)}if(DU.g>=1&&!S.gH){S.gH=true;S.cine={t:0,k:'gate',x:18.2,z:6.2,end:5}}}}
  else if(DU.g>0&&!inG){DU.g=Math.max(0,DU.g-dt*2.5);if(!DU.g){sfx('thud',19,8.5,1.2);sfx('clang',19,8.5,.5);noise(19,8.6,4)}}
  /* Rennen macht Pferde unruhig: Wiehern holt Wachen */
@@ -2334,7 +2339,7 @@ function ground(sx,sy){const r=cv.getBoundingClientRect();v2.set((sx-r.left)/r.w
 function scr(x,y,z){const r=cv.getBoundingClientRect();v3.set(x,y,z).project(cam);return[r.left+(v3.x+1)/2*r.width,r.top+(1-v3.y)/2*r.height]}
 const pxu=()=>(cv.clientHeight||innerHeight)/VS;
 let lastTap={t:0,x:0,y:0};
-function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;if(BARR)ryn.okP=nearPlank();return true}return false}
+function go(x,z,run){if(gateStop(ryn,x,z))return false;const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;if(BARR)ryn.okP=nearPlank();return true}return false}
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
 function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
 function hideAt(sx,sy){for(const h of HIDES){if(h.low&&!KS.low)continue;const p=h.q.map(c=>scr(...c));let s=0,ok=true;for(let k=0;k<4&&ok;k++){const a=p[k],b=p[(k+1)%4],v=Math.sign((b[0]-a[0])*(sy-a[1])-(b[1]-a[1])*(sx-a[0]));if(v&&s&&v!==s)ok=false;if(v)s=v}if(ok)return h}return null}
