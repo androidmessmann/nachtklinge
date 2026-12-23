@@ -141,6 +141,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt class="rug">Teppich · Vorhang</dt><dd class="rug">auf Teppich lautlos rennen · hinter Vorhängen versteckt</dd>
       <dt class="fest">Kleid</dt><dd class="fest">verkleidet beachtet dich niemand – außer du rennst oder betrittst rote Bereiche. Mit dem runden Knopf an- und ablegen</dd>
       <dt class="fest">Hinter dem Vogt</dt><dd class="fest">Knopf „Schlüssel ins Wachs drücken“. Erscheint ein ? über ihm, dreht er sich gleich um: loslassen!</dd>
+      <dt class="kan">Im Wasser stillhalten</dt><dd class="kan">Ryn taucht unter und ist unsichtbar – außer dicht an einer brennenden Fackel</dd>
+      <dt class="kan">Schleusenrad antippen</dt><dd class="kan">Wasser senken oder heben – das Rad quietscht und dauert ein paar Sekunden</dd>
+      <dt class="kan">Nasse Spuren</dt><dd class="kan">Wachen folgen ihnen. Ein paar Sekunden warten oder ans Feuer stellen – oder eine falsche Fährte legen</dd>
       <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
       <dt class="sling">Wasserkugel (E)</dt><dd class="sling">auf eine Fackel schießen – sie geht aus, auch hoch oben</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
@@ -538,7 +541,47 @@ const MISSIONS=[
   snore:{'8,1':[8,3.8,0],'13,8':[9,3.8,4]},R:5,
   cheer:{x:21,z:11,per:12,on:5,r:6}},
  decor(){wallTorch(17.5,6,1.6,[0,1])}},
-{name:'Die Kanäle',soon:true,text:'Ein vergessener Kanal unter der Burg – und eine Zelle, die auf keinem Plan steht.'}
+/* Mission 8: zwei Wasserstände, tauchen mit Schilfrohr, nasse Spuren, Bootswache, Zelle, Floßfahrt. Karte: tools/kanalkarte.py */
+{name:'Die Kanäle',beta:true,
+ story:'„Den Kanal haben sie vor meiner Zeit zugemauert – dachte ich“, murmelt Bram über dem Grundriss. „Zwei Schleusenräder, ein Wassertor. Wenn du das aufbekommst, haben wir einen Weg hinein, an den niemand denkt.“ Ryn schneidet sich ein Schilfrohr. „Und eine Zelle, von der niemand spricht.“',
+ text:'Schwimm durch den Hauptkanal in die Burg. Hältst du im tiefen Wasser still, taucht Ryn unter und atmet durch ein Schilfrohr – solange du willst. Nur direkt im Fackelschein sieht man dich auch dort. Nach dem Schwimmen hinterlässt du einige Sekunden nasse Spuren, denen Wachen folgen; am Feuer trocknest du sofort. Mit dem Schleusenrad senkst du das Wasser: Dann läufst du auf dem Grund und kommst durch den Durchlass im Osten, kannst aber nicht mehr tauchen.',
+ obj:['Schwimm hinein und dreh das Schleusenrad','Geh durch den trockenen Kanal und den Durchlass im Osten zur geheimen Zelle','Dreh das zweite Rad neben der Zelle: Wasser hoch, Tor auf','Tipp auf das Floß und lass dich hinaustreiben'],
+ gotMsg:'„Nicht heute. Erst das Diadem – er fürchtet, was es zeigt.“ Das Schloss öffnet nur der Schlüssel des Vogts. Ryn muss weiter: zum zweiten Rad.',
+ exitHint:'Erst den alten Kanal öffnen.',
+ win:'Der alte Kanal ist offen. Und Ryn kennt jetzt die Stimme in der Zelle.',
+ outro:'Bram legt ihr eine trockene Decke um. „Der Weg ist frei. Was hast du da unten gesehen?“ – „Eine Hand“, sagt Ryn. „Und ein Lied, das außer mir niemand kennen kann.“',
+ sling:true,solo:true,ff:[-60,-60,1,1],wake:45,
+ map:[
+"##cc#v####v#####v#####v#####",
+"#.....w...................Cw",
+"#.....w....................w",
+"#m.........................w",
+"#...aaaaaaaaaaaaaaaaa......w",
+"#...aaaaaaaaaaaaaaaaa......w",
+"#wwwwwwwwwwwwwwwwwwaawwww.ww",
+"#wwwwvwwwwwwwwwvwwwyynw....w",
+"#.F....wR...m....wwaanw....w",
+"#......w.........wuaanv....w",
+"#...........CC...wwaanw..C.w",
+"#R..C..w........Rwwaaoo..C.w",
+"#wwwwwwww.wwvww.wwwaanw....w",
+"#S.wwwww...........aanw....w",
+"Eaaaaaaaaaaaaaaaaaaaanw...Rw",
+"Eaaaaaaaaaaaaaaaaaaaanwwwwww",
+"nnnnnnnnnnnnnnnnnnnnnnnnnnnn"],
+ guards:[
+  /* Bootswache: Hauptkanal hin und her, schaut alle 6 s für 2,2 s zurück; bei Niedrigwasser liegt sie im Kanal fest und schaut im Takt West/Ost */
+  {boat:true,lamp:true,back:6,wp:[[6.5,14.5],[17.5,14.5]],moor:[13.5,14.5],seq:[[-1.57,5],[1.75,3.5],[-1.57,2]]},
+  /* Schleusenwache: Runde Steg → Kammer; am Ostende des Stegs schaut sie 6 s aufs Wasser */
+  {wp:[[9.5,13.5],[15.5,13.5,6,0],[15.5,9.5],[9.5,9.5]]},
+  /* altes Becken im Osten, mit Laterne */
+  {lamp:true,wp:[[23.5,8.5],[23.5,13.5],[26.5,13.5],[26.5,8.5]]},
+  /* Ritter im Zellengang */
+  {knight:true,back:8,wp:[[24.5,2.5],[8.5,2.5]]}],
+ canal:{river:14,keeper:1,raft:[5.2,4.85],route:[[20,4.85],[20,15.3],[1.2,15.3],[-2.5,15.3]],
+  lines:['Hinter dem Gitter summt eine Frau. Ryn bleibt stehen. Das Schlaflied … ihre Mutter hat es gesungen.','„Du kennst es“, flüstert die Stimme. Eine Hand legt sich um den Gitterstab.','Ryn tastet nach dem Schloss. Kein Dietrich der Welt passt hier hinein.']},
+ decor(){wallTorch(11,13,1.05,[0,1]);wallTorch(13.5,1,1.6,[0,1])}},
+{name:'Die Ablenkung',soon:true,text:'Bevor der Coup beginnt, muss die halbe Burg in die falsche Richtung schauen.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -560,9 +603,10 @@ const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
+const KAN=M.canal||null,KS={low:false,gop:false,k:1};let MOV=0;/* MOV: wer sucht gerade einen Weg? 0 Ryn, 1 Wache, 2 Wache auf Jagd (darf bei Niedrigwasser in den Kanal) */
 const FEST=M.fest||null,BARR=M.barracks||null,AUTOD=!!(FEST||BARR),BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
-const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefr'.includes(c)};
-const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbM'.includes(c)||FEST&&c==='v'};
+const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
+const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbMcu'.includes(c)||(FEST||KAN)&&c==='v'};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -602,13 +646,14 @@ const glowTex=canvasTex(g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.a
 const labelTex=(t,c)=>canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle=c;g.font='bold 40px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,32,35)});
 const TEX={rede:labelTex('“','#ffd36b'),'!':labelTex('!','#ff5a50'),'?':labelTex('?','#ffd36b'),'z':labelTex('z','#cbb8ff')};
 /* Schild-Zeichen über dem Ritter: „den kann man nicht niederschlagen“ */
+TEX.note=labelTex('♪','#bfe4ff');
 TEX.shield=canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.beginPath();g.moveTo(32,10);g.lineTo(50,16);g.lineTo(48,36);g.quadraticCurveTo(44,50,32,56);g.quadraticCurveTo(20,50,16,36);g.lineTo(14,16);g.closePath();
  g.fillStyle='#c9ced8';g.fill();g.lineWidth=3;g.strokeStyle='#6b7385';g.stroke();g.fillStyle='#7a1e24';g.fillRect(29,16,6,34);g.fillRect(20,26,24,6)});
 
 /* ---------- ground, walls, floor ---------- */
 const BR=[],FOL=[],TUF=[],FLO=[],STONE=0x717b96,MORTAR=new T3.Color(0x2e3344);
 const outside=mk(new T3.PlaneGeometry(160,160),mat(0x1a2820),CX,0,CZ);outside.rotation.x=-Math.PI/2;outside.castShadow=false;
-const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;
+const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;if(KAN)outside.visible=grout.visible=false;
 /* Mauern mit gemalter Steintextur (tex/mauer.jpg, Higgsfield): Jedes Mauerfeld wird ein Quader, verdeckte Seiten fallen weg.
    Texturkoordinaten aus der Weltposition (knapp 3 Felder je Wiederholung) – so laufen die Steinreihen über Felder hinweg durch.
    Oben eine etwas überstehende, hellere Abdeckplatte, auf hohen Mauern Zinnen (auch mit Steintextur). */
@@ -934,6 +979,59 @@ function coverDisc(x,z,r,c){const g=new T3.Group(),mt=o=>new T3.MeshBasicMateria
 function armourStand(i,j){const g=bakeFig(p=>{p(CY(.2,.24,.06,8),0x4a3020,0,.03,0);p(CY(.03,.03,1.2,6),0x5a3c28,0,.6,0);p(SPH(.22),0x9aa4b8,0,.95,0).scale.set(1,1.15,.75);p(CY(.13,.2,.2),0x3a5a92,0,.68,0);p(SPH(.13),0xaab4c6,0,1.32,0);p(CY(.19,.19,.02,10),0x8a94a8,0,1.3,0);for(const q of[-1,1])p(SPH(.09),0x8a94a8,q*.22,1.08,0)});g.position.set(i+.5,.1,j+.5);g.rotation.y=.6;scene.add(g)}
 if(BARR)BARR.cheer.disc=null;
 
+/* ---------- Kanäle (Mission 8) ----------
+   Zwei Wasserstände (KS.low): hoch = schwimmen und tauchen, niedrig = trockener Grund, Durchlass (o) und Rohr (u) frei.
+   Kanalboden liegt 0,8 unter dem Pflaster, deshalb ist der Boden unter der Karte hier aus Stücken mit Lücke gebaut. */
+const KGL=[],kGlow=(x,y,z)=>{const s=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0x8fd8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,fog:false}));s.position.set(x,y,z);s.scale.set(1.8,1.6,1);scene.add(s);KGL.push(s)};/* Schein an Durchlass und Rohr, sobald sie frei sind */
+const KFL=-.8,wetT=(i,j)=>'aEou'.includes(tile(i,j))||i<0&&i>-10&&(j===KAN.river||j===KAN.river+1),WHEEL=[],KGATE=[],PRN=[];
+let WATER=null,RAFT=null,BOAT=null,REED=null,PRIM=null,CELL=null;
+function kanTile(i,j,c){const x=i+.5,z=j+.5;
+ if(c==='n'){BR.push([x,.04,z,1,.1,1,col(0x2a2f3a,.8+rnd(i,j)*.35)]);if(rnd(i,j,3)>.55)BR.push([i+.3+rnd(i,j,4)*.4,.12,j+.3+rnd(i,j,5)*.4,.4,.16,.34,col(0x3a4250,.8+rnd(i,j,6)*.3),rnd(i,j,7)*3]);return true}
+ if('aEouy'.includes(c)){canalBed(i,j);
+  if(c==='o'){if(tile(i+1,j)!=='o')texBox(x,.86,z,1,.78,1.02,.95,8);else kGlow(x,-.1,z)}
+  if(c==='u'){kGlow(i+1.1,-.15,z);texBox(x,.86,z,1,.78,1.02,.95,10);BR.push([i+.08,-.2,z,.1,1.3,1,col(0x05070c,1)]);
+   for(let k=0;k<7;k++){const a=k/6*Math.PI;BR.push([i+1.02,-.12+Math.sin(a)*.55,z+Math.cos(a)*.46,.12,.2,.2,col(0x8a93a8,.8+(k%2)*.2)])}
+   HIDES.push({low:true,x,z,q:[[i+1,-.75,j-.05],[i+1,-.75,j+1.05],[i+1,.62,j+1.05],[i+1,.62,j-.05]]})}
+  if(c==='y'){const g=bars(x,z,true);g.position.y=-.95;KGATE.push(g)}return true}
+ if(c==='m'){stones(i,j);wheel(i,j);return true}
+ if(c==='c'){texBox(x,.15,z,1,.3,1,.95,8);texBox(x,1.85,z,1,.5,1,1,8);BR.push([x,.95,j+.2,1,1.4,.1,col(0x06070c,1)]);bars(x,j+.93,true);if(tile(i-1,j)!=='c')cellFront(i,j);return true}
+ return false}
+/* Kanalbett: schlammiger Grund mit flachen Trittsteinen, Ufermauern (nur die sichtbaren Seiten), helle Randsteine */
+function canalBed(i,j){const x=i+.5,z=j+.5;BR.push([x,KFL-.04,z,1,.08,1,col(0x38443e,.75+rnd(i,j)*.3)]);
+ if(i>=0)for(let k=0;k<2;k++)BR.push([i+.28+k*.45,KFL+.02,j+.25+rnd(i,j,k+2)*.5,.36,.07,.32,col(0x6c7684,.75+rnd(i,j,k+5)*.3),rnd(i,j,k+8)*3]);
+ for(const[a,b]of[[0,-1],[-1,0],[0,1],[1,0]]){if(wetT(i+a,j+b)||tile(i+a,j+b)==='y'||tile(i,j)==='y'&&b||i<0&&(a||b>0))continue;
+  if(b<0)texBox(x,-.36,j+.03,1,.92,.08,.72,16);else if(a<0)texBox(i+.03,-.36,z,.08,.92,1,.72,16);
+  if(!tH(i+a,j+b)&&tile(i+a,j+b)!=='#')BR.push([x+a*.56,.07,z+b*.56,a?.14:1,.14,b?.14:1,col(0x8b94a8,.75+rnd(i,j,9)*.25)])}}
+function wheel(i,j){const g=new T3.Group(),face=tH(i-1,j)>0?1:0;g.position.set(i+.5,.1,j+.5);g.rotation.y=face?Math.PI/2:0;scene.add(g);
+ g.add(bakeFig(p=>{p(new T3.BoxGeometry(.62,.16,.5),0x565d6c,0,.08,-.1);p(new T3.BoxGeometry(.16,.9,.16),0x4a3220,0,.5,-.18);p(CY(.05,.05,.4,7),0x3a3d46,0,.82,0,Math.PI/2)}));
+ const r=bakeFig(p=>{p(new T3.TorusGeometry(.4,.05,6,18),0x8a5a32,0,0,0);for(let k=0;k<3;k++)p(new T3.BoxGeometry(.06,.98,.05),0x7a4c2a,0,0,0,0,k*Math.PI/3);p(CY(.09,.09,.12,8),0xc9a43a,0,0,0,Math.PI/2)});r.position.set(0,.82,.16);g.add(r);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xcbb8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6,fog:false}));gl.position.set(0,.85,.2);gl.scale.set(1.7,1.7,1);g.add(gl);
+ WHEEL.push({x:i+.5,z:j+.5,r,gl,p:0,rot:0,second:!!face})}
+/* Zelle: zwei Felder breites Gitter, dahinter Dunkel; nur eine Hand am Gitter ist zu sehen */
+function cellFront(i,j){const g=bakeFig(p=>{for(let k=0;k<4;k++)p(new T3.BoxGeometry(.035,.04,.1),0xd9a886,0,.86+k*.045,0);p(CY(.035,.045,.3,7),0xd9a886,-.02,.86,-.18,Math.PI/2-.25);p(CY(.06,.08,.22,7),0x6a6478,-.03,.8,-.4,Math.PI/2-.25)});g.position.set(i+1.12,.1,j+.98);scene.add(g);
+ const l=new T3.Sprite(new T3.SpriteMaterial({map:TEX.note,depthTest:false,transparent:true,fog:false}));l.scale.set(.7,.7,1);l.renderOrder=30;l.visible=false;scene.add(l);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0x9fb8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.4,fog:false}));gl.position.set(i+1,.9,j+1);gl.scale.set(2.6,2,1);scene.add(gl);CELL={x:i+1,z:j+1,hand:g,lab:l,gl}}
+function kanBuild(){for(let i=-9;i<0;i++)for(const j of[KAN.river,KAN.river+1])canalBed(i,j);
+ const y0=KAN.river,pl=(x0,x1,z0,z1)=>{const p=mk(new T3.PlaneGeometry(x1-x0,z1-z0),mat(0x161d22),(x0+x1)/2,0,(z0+z1)/2);p.rotation.x=-Math.PI/2;p.castShadow=false};
+ pl(-80,-9,-60,80);pl(-9,0,-60,y0);pl(-9,0,y0+2,80);pl(0,W,-60,0);pl(0,W,H,80);pl(W,W+80,-60,80);
+ /* Wasserfläche: ein Netz über alle Kanalfelder, zwei gegeneinander ziehende Wellenbilder */
+ const P=[],U=[],I=[];for(let j=0;j<H;j++)for(let i=-9;i<W;i++)if(wetT(i,j)||tile(i,j)==='y'){const b=P.length/3;for(const[a,c]of[[0,0],[1,0],[1,1],[0,1]]){P.push(i+a,0,j+c);U.push((i+a)*.3,(j+c)*.3)}I.push(b,b+3,b+2,b,b+2,b+1)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('uv',new T3.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+ const wave=(bg,n)=>{const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');if(bg){q.fillStyle=bg;q.fillRect(0,0,256,256)}q.lineCap='round';
+  for(let k=0;k<n;k++){const x=rnd(k,1)*256,y=rnd(k,2)*256,w=18+rnd(k,3)*34,h=4+rnd(k,4)*7;q.strokeStyle=`rgba(190,230,240,${.1+rnd(k,5)*.22})`;q.lineWidth=1+rnd(k,6)*1.6;for(const ox of[-256,0,256])for(const oy of[-256,0,256]){q.beginPath();q.moveTo(x+ox-w,y+oy);q.quadraticCurveTo(x+ox-w/2,y+oy-h,x+ox,y+oy);q.quadraticCurveTo(x+ox+w/2,y+oy+h,x+ox+w,y+oy);q.stroke()}}
+  const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;return t};
+ const a=new T3.Mesh(g,new T3.MeshStandardMaterial({map:wave('#1f5563',26),color:0xffffff,transparent:true,opacity:.82,roughness:.35,metalness:.1,depthWrite:false,emissive:0x0a2a38,emissiveIntensity:.6})),b=new T3.Mesh(g,new T3.MeshBasicMaterial({map:wave(null,22),color:0x9fdcf0,transparent:true,opacity:.35,depthWrite:false,blending:T3.AdditiveBlending,fog:false}));
+ a.renderOrder=0;b.renderOrder=1;b.position.y=.01;a.receiveShadow=true;WATER=new T3.Group();WATER.add(a,b);WATER.a=a.material;WATER.b=b.material;scene.add(WATER);
+ /* Boot: flacher Kahn mit spitzem Bug (zeigt örtlich nach +z) */
+ BOAT=bakeFig(p=>{p(new T3.BoxGeometry(.66,.07,1.5),0x4a3322,0,.04,-.1);for(const s of[-1,1]){p(new T3.BoxGeometry(.07,.26,1.45),0x6b4a2e,s*.35,.17,-.12);const q=p(new T3.BoxGeometry(.07,.26,.62),0x6b4a2e,s*.18,.17,.83);q.rotation.y=-s*.62;p(new T3.BoxGeometry(.1,.05,1.5),0x8a6440,s*.35,.31,-.12)}p(new T3.BoxGeometry(.72,.26,.07),0x6b4a2e,0,.17,-.84);p(new T3.BoxGeometry(.62,.05,.2),0x8a6440,0,.24,-.5);p(CY(.03,.03,.34,6),0x3a2a1c,0,.32,1.05)});scene.add(BOAT);
+ /* Floß mit Plane, unter der Ryn sich versteckt */
+ const R=KAN.raft;RAFT=new T3.Group();RAFT.add(bakeFig(p=>{for(let k=0;k<6;k++)p(CY(.09,.09,1.9,7),k%2?0x7a5a38:0x6a4c30,0,.06,-.45+k*.18,0,Math.PI/2);for(const s of[-1,1])p(new T3.BoxGeometry(.08,.05,1.12),0xb59a6a,s*.6,.16,0);p(CY(.17,.17,.4,10),0x6a4a2a,-.7,.36,.2)}));
+ RAFT.lump=bakeFig(p=>{p(SPH(.42,10,7),0x55604e,.15,.2,0).scale.set(1.55,.75,1);p(new T3.BoxGeometry(1.3,.04,.95),0x4a5444,.15,.17,0)});RAFT.add(RAFT.lump);
+ RAFT.gl=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:0xcbb8ff,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));RAFT.gl.scale.set(2.8,2.2,1);RAFT.gl.position.y=.5;RAFT.add(RAFT.gl);scene.add(RAFT);RAFT.position.set(R[0],0,R[1]);
+ REED=bakeFig(p=>{p(CY(.022,.028,.5,6),0x9aa04a,0,.12,0,.12);p(CY(.03,.03,.03,6),0xc9c06a,0,.37,.03,.12)});REED.visible=false;scene.add(REED);
+ /* nasse Fußspuren: ein Sammelobjekt */
+ PRIM=new T3.InstancedMesh(new T3.CircleGeometry(.11,10),new T3.MeshBasicMaterial({color:0x7fc8e8,transparent:true,opacity:.6,depthWrite:false,fog:false}),48);PRIM.frustumCulled=false;PRIM.renderOrder=1;scene.add(PRIM)}
+
 /* ---------- Burg innen ---------- */
 /* Teppich: rot mit goldener Kante; darauf rennt Ryn lautlos */
 function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+a,j+b)!=='~';BR.push([x,.105,z,1.001,.03,1.001,col(0x7a1e24,.85+rnd(i,j,90)*.12)]);
@@ -942,7 +1040,7 @@ function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+
 /* Verstecke zum Antippen: sichtbare Fläche (4 Ecken) → Feld, damit ein Tipp irgendwo auf Vorhang oder Bett sicher trifft */
 const HIDES=[];
 function curtain(i,j){const D=[[0,1],[1,0],[0,-1],[-1,0]].find(([a,b])=>walk(i+a,j+b))||[0,1],ax=D[1]!==0,cx=i+.5+D[0]*.42,cz=j+.5+D[1]*.42;
- for(let k=0;k<6;k++){const o=-.42+k*.168,f=(k%2)*.05,c=col(0x7a1a2e,.68+(k%2)*.28);BR.push([cx+(ax?o:f),1,cz+(ax?f:o),ax?.18:.07,1.9,ax?.07:.18,c])}
+ for(let k=0;k<6;k++){const o=-.42+k*.168,f=(k%2)*.05,c=col(KAN?0x5c6650:0x7a1a2e,.68+(k%2)*.28);BR.push([cx+(ax?o:f),1,cz+(ax?f:o),ax?.18:.07,1.9,ax?.07:.18,c])}
  const ex=ax?.48:0,ez=ax?0:.48;HIDES.push({x:i+.5,z:j+.5,q:[[cx-ex,.05,cz-ez],[cx+ex,.05,cz+ez],[cx+ex,2.05,cz+ez],[cx-ex,2.05,cz-ez]]});
  BR.push([cx,1.97,cz,ax?1:.05,.05,ax?.05:1,col(0xc9a43a,.8)])}
 /* Bücherregal an der Rückwand des Feldes */
@@ -1124,7 +1222,7 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
  for(let k=0;k<4;k++){const t=(k+.5)/4-.5;mk(new T3.CylinderGeometry(.035,.035,1.5,5),mat(0x3d4048,IRON),alongX?t:0,.85,alongX?0:t,g)}
  for(const y of[.2,1.55])mk(new T3.BoxGeometry(alongX?1.02:.08,.07,alongX?.08:1.02),mat(0x3d4048,IRON),0,y,0,g);return g}
 
-for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&&kanTile(i,j,c))continue;
  if(c==='H'){hedge(i,j);continue}
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
@@ -1137,6 +1235,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
 if(BARR){woodFloor();const c=BARR.cheer;c.disc=coverDisc(c.x,c.z,c.r,0xffd36b);c.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));c.lab.scale.set(.7,.7,1);c.lab.position.set(c.x,2,c.z);c.lab.renderOrder=30;scene.add(c.lab);
  scene.add(bakeFig(p=>{for(const[x,z]of[[20.8,10.8],[21.05,11.1]])p(new T3.BoxGeometry(.09,.09,.09),0xf4ecd8,x,.83,z,.3,.2);p(CY(.07,.09,.14,8),0x6a4a2a,21.4,.86,10.6);for(const[x,z]of[[20.4,11.4],[21.6,11.3]])p(CY(.05,.045,.14,8),0x9a7a3a,x,.86,z);for(let k=0;k<7;k++)p(CY(.03,.03,.012,7),0xe8bf4a,20.6+k*.09,.79,11.45+(k%3)*.06)}));
  const l=new T3.PointLight(0xffb868,1.3,8,1.2);l.position.set(c.x,2.4,c.z);scene.add(l)}
+if(KAN)kanBuild();
 if(M.decor)M.decor();
 sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -1603,6 +1702,84 @@ function upFest(dt){if(!FEST||S.over)return;const V=VOGT,R=ryn,F=FEST,ez=EASY?.5
  let gs=false;if(!R.hid&&inR(F.hall,R.x,R.z)&&(!S.disg||S.press))for(const q of GUESTS){const gx=R.x-q.x,gz=R.z-q.z,d=Math.hypot(gx,gz),an=Math.atan2(gx,gz);if(d>5||shield(q)||S.press&&S.disg&&Math.abs(wrap(an-q.a))>1)continue;if(ray(q.x,q.z,an,d)>=d-.1){gs=true;break}}
  S.gm=gs&&!S.gcd?S.gm+dt/1.1*ez:Math.max(0,S.gm-.5*dt);
  if(S.gm>=1){S.gm=0;S.gcd=8;festCall(S.disg?'Ein Gast ruft: „Die Magd greift nach dem Schlüssel!“':'Ein Gast schreit auf: „Eine Diebin im Saal!“ – die Wachen kommen.',12)}}
+/* ---------- Kanäle: Wasser, Spuren, Schleusen, Boot, Zelle, Floß ---------- */
+const inWat=(x,z)=>!!KAN&&'aEouy'.includes(tile(x|0,z|0)),deep=(x,z)=>inWat(x,z)&&!KS.low;
+/* Fackelschein auf dem Wasser: dicht an einer brennenden Fackel sieht man Ryn auch unter Wasser (Laternen zählen nicht) */
+const torchL=(x,z)=>{let L=0;for(const t of torches)if(t.lit)L=Math.max(L,1-(Math.hypot(t.x-x,t.z-z)-(t.r||1.2))/2.8);return L};
+const kanSpeed=R=>deep(R.x,R.z)?(R.run?2.2:1.45):R.run?RUN:SNEAK;
+function kanReset(){if(!KAN)return;KS.low=KS.gop=false;KS.k=1;PRN.length=0;Object.assign(S,{wet:0,pa:0,pn:0,lis:0,ll:0,turn:null,tn:0,lowd:false,insp:0,ride:null,hum:4,humT:0,sf:0});for(const w of WHEEL)w.p=0;
+ Object.assign(ryn,{sw:false,dive:false,bed:false,raft:false,dt:0});RAFT.position.x=KAN.raft[0];RAFT.position.z=KAN.raft[1];for(const g of guards)Object.assign(g,{trk:-1,hd:-Math.PI/2,call:0})}
+const kanGoal=()=>!KAN?null:S.ride?null:KS.gop?{x:KAN.raft[0],z:KAN.raft[1]}:S.got?WHEEL.find(w=>w.second):S.lowd?CELL:WHEEL.find(w=>!w.second);
+function kanTap(sx,sy,dbl,u){if(S.ride){toast('Leise jetzt – das Floß treibt von selbst hinaus.');return true}
+ for(const w of WHEEL){const[px,py]=scr(w.x,.8,w.z);if(Math.hypot(px-sx,py-sy)>.65*u)continue;
+  if(w.second&&!S.got){toast('Erst nachsehen, wer dort in der Zelle summt.');return true}
+  if(KS.gop){toast('Das Wasser steht hoch und das Tor ist offen – jetzt zum Floß!');return true}
+  if(go(w.x,w.z,dbl)){ryn.intent={k:'wheel',w};mark(w.x,w.z)}return true}
+ {const[px,py]=scr(RAFT.position.x,.1,RAFT.position.z);if(Math.hypot(px-sx,(py-sy)*1.3)<.95*u){if(!KS.gop){toast(KS.low?'Das Floß liegt auf dem Trockenen. Erst muss das Wasser wieder steigen.':'Das Wassertor ist noch zu.');if(!KS.low)return true}
+   else{if(go(KAN.raft[0],KAN.raft[1]-1.4,dbl)){ryn.intent={k:'raft'};mark(RAFT.position.x,RAFT.position.z)}return true}}}
+ {const[px,py]=scr(CELL.x,.9,CELL.z);if(Math.hypot(px-sx,py-sy)<.9*u){if(go(CELL.x-.3,CELL.z+.5,dbl))mark(CELL.x,CELL.z+.5);return true}}
+ return false}
+/* Tipp auf den tiefer liegenden Kanal: Schnittpunkt mit der Wasserfläche bzw. dem Grund statt mit dem Pflaster */
+const kpl=new T3.Plane(new T3.Vector3(0,1,0),0);
+function groundK(sx,sy){const h=ground(sx,sy);if(!KAN||!h)return h;kpl.constant=KS.low?.7:.1;const q=new T3.Vector3();if(rc.ray.intersectPlane(kpl,q)&&inWat(q.x,q.z)){if(!KS.low&&'ou'.includes(tile(q.x|0,q.z|0)))toast('Der Durchlass steht bis zur Decke unter Wasser. Das Wasser muss erst sinken.');return q}return h}
+function upKan(dt){if(!KAN||S.over)return;const R=ryn,it=R.intent;
+ if(S.ride){upRide(dt);return}
+ /* Schwimmen, Tauchen (von selbst, sobald Ryn stillhält), nass werden */
+ const w=inWat(R.x,R.z),sw=w&&!KS.low;if(sw!==R.sw){if(sw){sfx('swim',R.x,R.z,.9);if(!S.swHint){S.swHint=true;toast('Halt still, dann taucht Ryn unter und atmet durch ein Schilfrohr. So sieht sie niemand.')}}else if(!w){S.wet=8;S.pa=1;if(!S.wetHint){S.wetHint=true;toast('Nass! Ryn hinterlässt kurz Spuren, denen Wachen folgen. Am Feuer trocknet sie.')}}R.sw=sw}
+ R.dt=sw&&!R.moving?R.dt+dt:0;const dv=R.dt>.3;if(dv&&!R.dive)sfx('dive',R.x,R.z,.6);R.dive=dv;R.bed=dv;
+ if(dv&&torchL(R.x,R.z)>.8&&!S.litHint){S.litHint=true;toast('Im Fackelschein sieht man dich auch unter Wasser – weiter in den Schatten!')}
+ const ty=sw?-.66:w?KFL:0;R.y0+=(ty-R.y0)*Math.min(1,dt*9);if(Math.abs(R.y0)<.004)R.y0=0;
+ if(S.wet>0){S.wet-=dt;if(torches.some(t=>t.lit&&t.fixed&&Math.hypot(t.x-R.x,t.z-R.z)<2.1)){S.wet=0;sfx('douse',R.x,R.z,.35);toast('Trocken – keine Spuren mehr.')}
+  else if(!w&&R.moving){S.pa+=dt*(R.run?RUN:SNEAK);if(S.pa>.5){S.pa=0;S.pn++;PRN.push({x:R.x,z:R.z,a:R.a,n:S.pn,t:12,sd:S.pn%2?1:-1});if(PRN.length>48)PRN.shift()}}}
+ for(const p of PRN)p.t-=dt;while(PRN.length&&PRN[0].t<=0)PRN.shift();
+ /* Wachen sehen Spuren im Blickfeld (bis 4 Felder) und gehen ihnen nach, immer zur jüngsten sichtbaren */
+ for(const g of guards){if(g.down||g.def.boat||g.state==='alert')continue;let b=null;for(const p of PRN)if(p.n>g.trk&&(!b||p.n>b.n)){const dx=p.x-g.x,dz=p.z-g.z,d=Math.hypot(dx,dz);if(d>4)continue;const an=Math.atan2(dx,dz);if(d>.6&&(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)||ray(g.x,g.z,an,d)<d-.1))continue;b=p}
+  if(b){if(g.trk<0||g.state==='patrol'){sfx('sus',g.x,g.z,.9);if(!S.trkHint){S.trkHint=true;toast('Eine Wache hat deine nassen Spuren entdeckt und folgt ihnen!')}}g.trk=b.n;investigate(g,b.x,b.z)}
+  /* Spur endet genau im Versteck: gefunden */
+  if(R.hid&&!R.dive&&PRN.length&&g.trk>=PRN[PRN.length-1].n-2&&(g.state==='investigate'||g.state==='look')&&Math.hypot(g.x-R.x,g.z-R.z)<1.5&&Math.hypot(PRN[PRN.length-1].x-R.x,PRN[PRN.length-1].z-R.z)<1){g.last={x:R.x,z:R.z};alertG(g);toast('Die nassen Spuren führen genau zu deinem Versteck!')}}
+ /* Schleusenrad */
+ if(it&&it.k==='wheel'&&!R.path.length){R.intent=null;if(Math.hypot(it.w.x-R.x,it.w.z-R.z)<1.6)S.turn=it.w}
+ if(it&&it.k==='raft'&&!R.path.length){R.intent=null;if(Math.hypot(RAFT.position.x-R.x,RAFT.position.z-R.z)<2.3){if(guards.some(g=>g.state==='alert'))toast('Nicht, solange dich jemand verfolgt!');else board()}}
+ if(S.turn){const q=S.turn;if(R.moving||guards.some(g=>g.state==='alert')){S.turn=null}else{turn(R,Math.atan2(q.x-R.x,q.z-R.z),10,dt);R.ta=R.a;q.p+=dt/(EASY?3:4);S.tn-=dt;if(S.tn<=0){S.tn=1.3;sfx('creak',q.x,q.z,1.2);noise(q.x,q.z,2.4)}
+  if(q.p>=1){q.p=0;S.turn=null;S.tn=0;sfx('clack',q.x,q.z);sfx('drain',q.x,q.z,.9);
+   if(q.second){KS.low=false;KS.gop=true;toast('Das Wasser steigt, das Tor hebt sich – der alte Kanal ist offen! Schnell aufs Floß.');setObj()}
+   else{KS.low=!KS.low;if(KS.low){if(!S.lowd)S.insp=3;S.lowd=true;toast('Das Wasser sinkt! Jetzt kommst du am Grund entlang durch den Durchlass im Osten – aber tauchen geht nicht mehr.')}else toast('Das Wasser steigt wieder.');setObj()}}}}
+ if(S.insp>0){S.insp-=dt;if(S.insp<=0){const g=guards[KAN.keeper],q=WHEEL.find(o=>!o.second);if(!g.down&&g.state==='patrol'){investigate(g,q.x,q.z+1);sfx('sus',g.x,g.z,.9);toast('„Wieso läuft das Wasser ab?“ – die Wache kommt zum Rad. Versteck dich!')}}}
+ /* Zelle: lauschen, solange Ryn still davorsteht; Fortschritt bleibt */
+ S.lsn=!S.got&&!R.moving&&Math.hypot(CELL.x-R.x,CELL.z-R.z)<1.25&&!guards.some(g=>g.state==='alert');
+ if(S.lsn){turn(R,Math.atan2(CELL.x-R.x,CELL.z-R.z),10,dt);R.ta=R.a;S.lis+=dt/(EASY?9:12);const L=KAN.lines,n=Math.min(L.length,1+(S.lis*L.length|0));if(n>S.ll){S.ll=n;toast(L[n-1]);toastT=6}if(S.lis>=1){S.got=true;S.lsn=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg);toastT=7}}
+ else if(!S.got){S.hum-=dt;S.humT-=dt;if(S.hum<=0){S.hum=11;S.humT=7;sfx('hum',CELL.x,CELL.z,1.3)}}}
+/* Bootswache: gleitet hin und her, schaut im Takt zurück (back). Kann nicht ans Ufer: entdeckt sie Ryn, ruft sie die anderen –
+   ist Ryn aber in ihrer Nähe im Wasser, zieht sie sie heraus. Bei Niedrigwasser liegt das Boot fest (moor) und sie hält Ausschau. */
+function upBoat(g,dt){const D=g.def,v=sees(g,ryn),d=Math.hypot(ryn.x-g.x,ryn.z-g.z);g.v=1.1;g.call-=dt;g.moving=false;
+ if(v&&g.call<=0){g.meter=Math.min(1,g.meter+v*dt);g.last={x:ryn.x,z:ryn.z}}else g.meter=Math.max(0,g.meter-.3*dt);
+ if(g.meter>=1){if(ryn.sw&&d<2.6){S.spotted++;finish(false,'Die Bootswache hat dich aus dem Wasser gezogen.');return}
+  sfx('alarm',g.x,g.z);S.spotted++;S.alarm=true;S.slow=1;g.meter=0;g.call=2.5;g.state='look';g.timer=4;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);toast('Die Bootswache ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z);return}
+ for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;b.downT=Math.min(b.downT,8);sfx('alarm',g.x,g.z);toast('Die Bootswache hat einen Bewusstlosen gesehen und schlägt Alarm!')}
+ if(g.meter>.3){if(!g.sus)sfx('sus',g.x,g.z,.9);g.sus=true;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}g.sus=false;
+ if(g.state==='look'){g.timer-=dt;turn(g,g.base+Math.sin((4-g.timer)*2.2)*.9,4,dt);if(g.timer<=0){g.state='patrol';g.path=[]}return}
+ const goal=KS.low?D.moor:D.wp[g.wi],dx=goal[0]-g.x,dz=goal[1]-g.z,L=Math.hypot(dx,dz);
+ if(L>.05){if(!KS.low){if(g.backT>0){g.backT-=dt;turn(g,g.backA,4,dt);if(g.backT<=0)g.bt=0;return}g.bt+=dt;if(g.bt>=D.back){g.backT=2.2;g.backA=g.hd+Math.PI;return}}
+  const s=Math.min(L,(KS.low?2.2:1.1)*dt);g.x+=dx/L*s;g.z+=dz/L*s;g.hd=Math.atan2(dx,dz);g.moving=true;turn(g,g.hd,4,dt);g.wait=0;return}
+ if(KS.low){turn(g,postDir({seq:D.seq,a:0}),2.5,dt);return}
+ g.wait+=dt;turn(g,g.hd+Math.sin(g.wait*1.6)*.7,3,dt);if(g.wait>3){g.wait=0;g.bt=0;g.wi=(g.wi+1)%D.wp.length}}
+/* Floßfahrt: Ryn liegt unter der Plane, niemand beachtet das treibende Floß */
+function board(){S.ride={k:0};Object.assign(ryn,{raft:true,path:[],moving:false,run:false,running:false,hid:true,bed:true,sw:false,dive:false,intent:null});S.wet=0;setAim(false);manual=0;sfx('swim',ryn.x,ryn.z);toast('Ryn kriecht unter die Plane. Das Floß treibt los …');toastT=6}
+function upRide(dt){const P=RAFT.position,q=KAN.route[S.ride.k];if(!q){finish(true);return}const dx=q[0]-P.x,dz=q[1]-P.z,L=Math.hypot(dx,dz),s=Math.min(L,1.9*dt);if(L<.02)S.ride.k++;else{P.x+=dx/L*s;P.z+=dz/L*s}
+ let r=-Math.atan2(dz,dx);if(L>.1)RAFT.rotation.y+=wrap(r-RAFT.rotation.y)*Math.min(1,dt*1.5);ryn.x=P.x;ryn.z=P.z;ryn.y0=0;ryn.hid=true;S.sf-=dt;if(S.sf<=0){S.sf=1.7;sfx('swim',P.x,P.z,.4)}}
+const PD=new T3.Object3D();
+function kanDraw(dt){if(!KAN)return;KS.k+=clamp((KS.low?0:1)-KS.k,-dt/3.5,dt/3.5);const y=-.73+.61*KS.k,R=ryn,u=R.g.userData;
+ for(const s of KGL)s.material.opacity=(1-KS.k)*(.42+.14*Math.sin(AT*2.4));WATER.position.y=y+Math.sin(AT*1.4)*.012*KS.k;WATER.a.opacity=.2+.64*KS.k;WATER.a.map.offset.set(AT*.018,AT*.007);WATER.b.map.offset.set(-AT*.013,AT*.016);WATER.b.opacity=.04+.34*KS.k;
+ const hide=R.dive||R.raft;if(u.model)u.model.visible=!hide;else u.rig.b.visible=!hide;REED.visible=R.dive&&!S.over;if(REED.visible){REED.position.set(R.x,y,R.z);REED.rotation.z=Math.sin(AT*1.7)*.05}
+ R.ring.position.y=R.sw?y-R.y0-.02:.08;R.ring.visible=!R.raft;
+ if((R.sw&&(R.moving||AT-(R.rp||0)>1.6)||S.ride)&&AT-(R.rp||0)>.5){R.rp=AT;ringFx(R.x,R.z,R.dive?.55:.8,R.dive?1.4:1,0xbfeaf5);rings[rings.length-1].m.position.y=y+.03}
+ RAFT.position.y=y+.02+Math.sin(AT*1.2)*.015*KS.k;RAFT.lump.visible=!!S.ride;RAFT.lump.scale.y=1+Math.sin(AT*2)*.03;RAFT.gl.material.opacity=KS.gop&&!S.ride?.5+.3*Math.sin(AT*3):0;if(!S.ride)RAFT.rotation.y=0;
+ for(const g of KGATE)g.position.y+=((KS.gop?.75:-.95)-g.position.y)*Math.min(1,dt*1.2);
+ for(const w of WHEEL){const act=S.turn===w;w.rot+=((act?w.p*6.3:0)+(w.second?KS.gop:KS.low?1:0)*6.3-w.rot)*Math.min(1,dt*6);w.r.rotation.z=-w.rot;const on=w.second?S.got&&!KS.gop:!S.lowd;w.gl.material.opacity=on?.5+.3*Math.sin(AT*3):.1}
+ for(const g of guards)if(g.def.boat){g.y0=y+.1;BOAT.position.set(g.x,y+.02,g.z);BOAT.rotation.y+=wrap((g.hd||0)-BOAT.rotation.y)*Math.min(1,dt*1.6);BOAT.rotation.z=Math.sin(AT*1.3)*.03*KS.k}
+ CELL.lab.visible=S.humT>0||S.lsn;CELL.lab.position.set(CELL.x+Math.sin(AT*1.5)*.12,2.45+.12*Math.sin(AT*2),CELL.z);CELL.gl.material.opacity=S.got?.15:.35+.15*Math.sin(AT*2);
+ for(let k=0;k<48;k++){const p=PRN[k];if(p){PD.position.set(p.x+Math.cos(p.a)*.1*p.sd,.125,p.z-Math.sin(p.a)*.1*p.sd);PD.rotation.set(-Math.PI/2,0,p.a);const s=Math.min(1,p.t/4);PD.scale.set(.75*s,1.35*s,1)}else PD.scale.setScalar(0);PD.updateMatrix();PRIM.setMatrixAt(k,PD.matrix)}PRIM.instanceMatrix.needsUpdate=true;
+ const b=$('press'),on=(S.turn||S.lsn)&&!S.over;b.hidden=!on;if(on){const p=Math.round((S.turn?S.turn.p:S.lis)*100);b.textContent=(S.turn?'Ryn dreht das Rad · ':'Ryn lauscht · ')+p+' %';b.style.background=`linear-gradient(90deg,rgba(120,90,190,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}}
 /* Bewusstlose kommen ab Mission 6 nach M.wake Sekunden wieder zu sich (die letzten 8 s regen sie sich sichtbar) */
 function wakeTick(g,dt){if(!M.wake)return;g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
  toast('Eine Wache ist wieder zu sich gekommen und schlägt Alarm!');for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.x,g.z)}
@@ -1632,10 +1809,10 @@ function reset(){
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
  closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
- festReset();barrReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=M.obj[FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
+ festReset();barrReset();kanReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+function setObj(){$('objt').textContent=M.obj[KAN?(KS.gop?3:S.got?2:S.lowd?1:0):FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
 /* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
-function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:null;if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
+function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:kanGoal();if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
  const inside=px>r.left+m&&px<r.right-m&&py>r.top+m+40&&py<r.bottom-m-50;if(inside){el.hidden=true;return}
  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
  el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
@@ -1661,11 +1838,11 @@ function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.leng
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 const sees=(g,o,body)=>FEST&&o===ryn&&!body&&masked(g)?0:seesRaw(g,o,body);
-function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&(d>1.5||o.bed&&g.state!=='alert'))return 0;
+function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8||o.raft)return 0;if(!body&&o.hid&&(d>1.5||o.bed&&g.state!=='alert'))return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA))return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
- if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.cl&&L>.4)r*=1.6;return r}
+ if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.sw)r*=.6;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
-function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
+function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower||g.def.boat){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};const mv=MOV;MOV=2;g.path=pathNear(g.x,g.z,x,z)||[];MOV=mv}
 function noise(x,z,r){if(BARR){if(covered(x,z))return;hear(x,z,r);if(S.over)return}ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
@@ -1675,7 +1852,9 @@ function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='l
  for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
 function knock(g){g.downT=M.wake||0;g.hitAt=AT+HIT;ryn.blow=.001;ryn.a=ryn.ta=Math.atan2(g.x-ryn.x,g.z-ryn.z);sfx('whoosh',ryn.x,ryn.z,.6);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
-function upGuard(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
+/* Wachen gehen nie durchs Wasser; auf Verfolgung dürfen sie bei Niedrigwasser in den Kanal */
+function upGuard(g,dt){if(g.def.boat){if(!S.over)upBoat(g,dt);return}MOV=KAN&&(g.state==='alert'||g.state==='investigate'||inWat(g.x,g.z))?2:1;upGuard1(g,dt);MOV=0}
+function upGuard1(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
  let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
@@ -1684,7 +1863,7 @@ function upGuard(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)retur
  for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;b.downT=Math.min(b.downT,8);/* Kollegen rütteln ihn wach */sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
-  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<.7){finish(false,o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
+  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<(o.sw?1.5:.7)){finish(false,o===ryn&&o.sw?'Eine Wache hat dich mit dem Spieß aus dem Wasser gefischt.':o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
   if(done&&!seen&&g.lost>(EASY?.2:.6)||EASY&&!seen&&g.lost>2.5){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
  if(g.meter>.3){if(!g.sus)sfx('sus',g.x,g.z,.9);g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
@@ -1716,7 +1895,7 @@ function upClimb(dt){const R=ryn,C=CLIMB,c=R.cl;R.path=[];R.intent=null;R.runnin
    if(!S.got){S.got=true;sfx('chime',undefined,undefined,.8);C.item.visible=false;setObj();toast(M.gotMsg)}}}
  if(c.ph==='top'){R.hid=true;R.moving=false}
  if(c.ph==='down'){R.y0=Math.max(0,C.h-c.t*CL_DN);R.hid=false;R.moving=true;if(R.y0<=0){R.cl=null;R.y0=0;R.x=C.x;R.z=C.z;R.moving=false}}}
-function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
+function upRyn(dt){const R=ryn,it=R.intent;if(S.ride)return;if(R.cl){upClimb(dt);return}
  if(it){
   if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else if(Math.hypot(g.x-R.x,g.z-R.z)>6){R.intent=null;R.path=[];toast('Die Wache ist dir davongelaufen.')}else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9&&g.def.knight){R.intent=null;R.path=[];sfx('clang',g.x,g.z);S.spotted++;g.a=Math.atan2(R.x-g.x,R.z-g.z);finish(false,'Dein Schlag prallt an der Rüstung ab – der Ritter packt dich am Kragen.');return}
@@ -1731,14 +1910,14 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
  if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;$('chestArrow').hidden=true;ammoShow();setObj();toast(M.slingMsg)}
  /* Ohne Schleuder zur Sperre: rechtzeitig warnen (die Turmwachen sehen Ryn an den hohen Fackeln sofort) */
  if(CHEST&&!S.sling){const near=torches.some(t=>t.high&&t.lit&&Math.hypot(t.x-R.x,t.z-R.z)<6);if(near&&!S.slingWarn){S.slingWarn=true;toast('Halt! Ohne Schleuder kommst du an den hohen Fackeln nicht vorbei. Hol sie zuerst aus Brams Truhe – folge dem goldenen Pfeil.')}else if(!near&&!torches.some(t=>t.high&&Math.hypot(t.x-R.x,t.z-R.z)<8))S.slingWarn=false}
- plankStop(R);stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
- R.running=R.run&&R.moving;R.hid='Bvs'.includes(tile(R.x|0,R.z|0));
+ plankStop(R);stepPath(R,KAN?kanSpeed(R):R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
+ R.running=R.run&&R.moving;R.hid='Bvs'.includes(tile(R.x|0,R.z|0))||KAN&&(tile(R.x|0,R.z|0)==='u'||R.dive&&!R.moving&&torchL(R.x,R.z)<=.8);
  /* Schreibtisch des Vogts: Notizen im Vorbeigehen einstecken */
  if(DESK&&!BARR&&!S.got&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45){S.got=true;DESK.item.visible=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  /* Rennen ist laut – außer auf Teppich */
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~'){const cl=BARR&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tile((R.x|0)+a,(R.z|0)+b)==='r');if(cl)sfx('kstep',R.x,R.z,1.2);noise(R.x,R.z,cl?5.5:2.6)}}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
+ if(tile(R.x|0,R.z|0)==='E'){if(KAN?KS.gop:SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint&&(!KAN||S.got)){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
@@ -1818,6 +1997,11 @@ const SFX={
   for(let k=0;k<3;k++)tone(o,t+2.3+k*.3,.13,'sine',105,60,.06,.02)},
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
+ swim(o,t){const f=nz(o,t,.4,'bandpass',500,1.2,.3);f.frequency.linearRampToValueAtTime(1100,t+.25);tone(o,t+.08,.12,'sine',300,520,.06,.03);tone(o,t+.2,.1,'sine',420,700,.04,.03)},
+ dive(o,t){for(let k=0;k<6;k++)tone(o,t+k*.09+Math.random()*.05,.09,'sine',260+k*40,520+k*60,.09,.02)},
+ drain(o,t){for(let k=0;k<26;k++){const a=t+k*.11+Math.random()*.08;tone(o,a,.12,'sine',170+Math.random()*240,330+Math.random()*320,.07,.02)}tone(o,t,.9,'sine',70,48,.3,.1)},
+ /* Schlaflied aus der Zelle: eigene kleine Melodie, gesummt */
+ hum(o,t){let a=t;for(const[f,d]of[[330,.9],[392,.45],[440,.9],[392,.45],[330,.9],[294,.45],[330,1.3],[262,.45],[294,.9],[247,1.4]]){tone(o,a,d+.35,'sine',f,f*.995,.16,.14);tone(o,a,d+.3,'triangle',f*2,f*1.99,.018,.16);a+=d*.85}},
  rope(o,t){nz(o,t,.2,'bandpass',800,5,.2)},
  crackle(o,t){nz(o,t,.02+Math.random()*.035,'bandpass',1400+Math.random()*2600,2,.35+Math.random()*.25)},
  cricket(o,t){const f=4200+Math.random()*700;for(let i=0;i<3;i++)tone(o,t+i*.07,.045,'sine',f,0,.035,.005)},
@@ -1836,7 +2020,7 @@ function ambStart(){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;c
 const AMB={px:null,pz:0,acc:0,rope:0};
 function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!SNDON)return;const R=ryn;
  /* Ryns Schritte: Gras/Erde leise, Pflaster etwas lauter, Rennen deutlich lauter */
- if(AMB.px!==null&&!R.cl){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||c==='~'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
+ if(R.sw||R.raft){if(R.sw&&R.moving){AMB.acc+=dt;if(AMB.acc>.85){AMB.acc=0;sfx('swim',undefined,undefined,R.running?.8:.35)}}}else if(AMB.px!==null&&!R.cl){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||c==='~'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
  AMB.px=R.x;AMB.pz=R.z;
  /* Wachen hört man kommen (leise Schritte mit Klirren der Ausrüstung) */
  for(const g of guards){if(g.down||!g.moving||g.y0)continue;const d=Math.hypot(g.x-(g.spx??g.x),g.z-(g.spz??g.z));g.spx=g.x;g.spz=g.z;g.sacc=(g.sacc||0)+(d<1?d:0);
@@ -1910,7 +2094,7 @@ function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;
 
 /* ---------- hud ---------- */
 let hudCache={};
-function hud(){const al=guards.some(g=>g.state==='alert'),fb=S.disg&&forb(ryn.x,ryn.z)&&!ryn.hid,st=al?'Entdeckt!':ryn.hid?'Versteckt':S.disg?(S.blown>0?'Kleid erkannt!':fb?'Hier verboten!':ryn.running?'Rennen fällt auf!':'Verkleidet'):S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al?'bad':ryn.hid?'good':S.disg?(fb||S.blown>0||ryn.running?'bad':'good'):'';
+function hud(){const al=guards.some(g=>g.state==='alert'),fb=S.disg&&forb(ryn.x,ryn.z)&&!ryn.hid,st=al?'Entdeckt!':ryn.raft?'Unter der Plane':ryn.dive?(ryn.hid?'Getaucht':'Im Licht sichtbar!'):ryn.hid?'Versteckt':S.wet>0?'Nass – Spuren!':S.disg?(S.blown>0?'Kleid erkannt!':fb?'Hier verboten!':ryn.running?'Rennen fällt auf!':'Verkleidet'):S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al||ryn.dive&&!ryn.hid?'bad':ryn.hid?'good':S.disg?(fb||S.blown>0||ryn.running?'bad':'good'):'';
  if(hudCache.st!==st){hudCache.st=st;$('st').textContent=st}if(hudCache.cl!==cl){hudCache.cl=cl;$('st').className=cl}
  const sc=S.stones+'/'+S.water;if(hudCache.sc!==sc){hudCache.sc=sc;$('sc').textContent=S.stones;$('wc').textContent=S.water;$('stone').style.opacity=S.stones?1:.45;$('water').style.opacity=S.water?1:.45}}
 
@@ -1924,7 +2108,7 @@ let lastTap={t:0,x:0,y:0};
 function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;if(BARR)ryn.okP=nearPlank();return true}return false}
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
 function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
-function hideAt(sx,sy){for(const h of HIDES){const p=h.q.map(c=>scr(...c));let s=0,ok=true;for(let k=0;k<4&&ok;k++){const a=p[k],b=p[(k+1)%4],v=Math.sign((b[0]-a[0])*(sy-a[1])-(b[1]-a[1])*(sx-a[0]));if(v&&s&&v!==s)ok=false;if(v)s=v}if(ok)return h}return null}
+function hideAt(sx,sy){for(const h of HIDES){if(h.low&&!KS.low)continue;const p=h.q.map(c=>scr(...c));let s=0,ok=true;for(let k=0;k<4&&ok;k++){const a=p[k],b=p[(k+1)%4],v=Math.sign((b[0]-a[0])*(sy-a[1])-(b[1]-a[1])*(sx-a[0]));if(v&&s&&v!==s)ok=false;if(v)s=v}if(ok)return h}return null}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
  if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
   /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
@@ -1940,10 +2124,12 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
+ if(KAN&&kanTap(sx,sy,dbl,u))return;
  const hs=hideAt(sx,sy);
  for(const g of guards){if(g.down||hs&&M.nohit)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
   if(M.nohit){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;toast('Nicht hier! Fehlt morgens ein Soldat, ändert der Hauptmann den Plan. Nur schleichen.');return}
   if(S.disg)break;/* verkleidet: einfach vorbeigehen */
+  if(g.def.boat){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)<4.5)toast('Im Boot kommst du nicht an sie heran.');break}
   if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
   if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;
   ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z,0xff5a4a);return}}
@@ -1958,7 +2144,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
  if(!S.disg)for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
- const h=hs||ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
+ const h=hs||groundK(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom};for(const p of ptr.values())p.moved=true}});
@@ -1995,6 +2181,7 @@ if(M.nohit){document.querySelectorAll('.hit').forEach(e=>e.hidden=true);const t=
 document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
 document.querySelectorAll('.climb').forEach(e=>e.hidden=!CLIMB);
 document.querySelectorAll('.pick').forEach(e=>e.hidden=!Object.values(DOORS).some(D=>!D.bar));
+document.querySelectorAll('.kan').forEach(e=>e.hidden=!KAN);
 document.querySelectorAll('.fest').forEach(e=>e.hidden=!FEST);
 document.querySelectorAll('.knight').forEach(e=>e.hidden=!GUARDS.some(d=>d.knight));
 document.querySelectorAll('.rug').forEach(e=>e.hidden=!MAP.some(r=>r.includes('~')));
@@ -2033,13 +2220,13 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused)lockTick(rdt);
  doorBtn();
- if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
+ if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
- pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);
+ pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
  blowUpd(ryn,rdt);
- for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving&&!g.def.boat?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;
@@ -2051,7 +2238,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  const fp=ffGeo.attributes.position.array;FF.forEach((f,k)=>{fp[k*3]=f.x+Math.sin(AT*.4+f.p)*.5;fp[k*3+1]=f.y+Math.sin(AT*1.3+f.p*2)*.25;fp[k*3+2]=f.z+Math.cos(AT*.33+f.p)*.5});ffGeo.attributes.position.needsUpdate=true;
  gateG.rotation.y+=((gate.open?1.7:0)-gateG.rotation.y)*Math.min(1,rdt*3);
  for(const k in DOORS){const D=DOORS[k];D.g.rotation.y+=((D.open?D.swing:0)-D.g.rotation.y)*Math.min(1,rdt*3);if(!D.open)D.glow.material.opacity=.35+.3*Math.sin(AT*3)}
- exitGlow.material.opacity=(SOLO?S.got:bram.freed)?.16+.1*Math.sin(AT*4):0;
+ exitGlow.material.opacity=(KAN?KS.gop:SOLO?S.got:bram.freed)?.16+.1*Math.sin(AT*4):0;
  for(const r of rings){r.t+=rdt;const k=r.t/r.dur;r.m.visible=k<1;r.m.scale.setScalar(Math.max(.01,r.r*k));r.m.material.opacity=(1-k)*.6;if(k>=1)scene.remove(r.m)}
  for(let k=rings.length-1;k>=0;k--)if(rings[k].t>=rings[k].dur)rings.splice(k,1);
  ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
@@ -2060,16 +2247,16 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  /* Nach dem Verschieben bleibt die Karte stehen (Laufwege beobachten, zielen), bis Ryn gut ein Feld weitergelaufen ist */
  if(manual&&(ryn.cl&&ryn.cl.ph!=='top'||S.over||Math.hypot(ryn.x-manual.x,ryn.z-manual.z)>1.5))manual=0;
  if(!manual){const k=Math.min(1,rdt*3);target.x+=(ryn.x-target.x)*k;target.z+=(ryn.z-target.z)*k}
- target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=!ryn.cl||ryn.cl.ph==='top';
+ target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=(!ryn.cl||ryn.cl.ph==='top')&&!ryn.raft;
  if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
  forgeUpd();chestUpd();chestArrow();
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
- step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
+ step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 /* ---------- Hauptmenü und Abspann ----------
    Ohne ?m= in der Adresse (frischer Aufruf) erscheint das Hauptmenü. „Weiterspielen“ führt zur ersten noch nicht geschafften Mission. */
 const CREDIT_NAME='Messmann';
