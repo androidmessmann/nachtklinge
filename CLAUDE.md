@@ -232,6 +232,12 @@ Entscheidungen des Besitzers (17.12.2026):
   - Ryn im Heu (7,2) hinter halb geschobenem Wagen eingeschlossen, ohne Hinweis. Jetzt sagt `noWay` in Mission 9 immer, warum es keinen Weg gibt. Lehre: Ein Tipp ohne Wirkung braucht immer eine Rückmeldung.
   - `fuzz9(sec,seed)` in `tools/duotest.js` = Zufallstest auf festsitzende Figuren.
 
+- **Zweiter Test (23.12.2026): auf Normal im 1. Versuch – „zu einfach“.** Alle Wachen außer dem Ritter geknüppelt, Bram räumte sie ins Heu; Heuwagen dadurch sinnlos. Tochter verzweifelte am Fallgitter (Text nicht gelesen, Sperrhaken hinter der Mauer nicht zu sehen). Daraufhin (2. Fassung, noch nicht getestet):
+  - **Roter Sperrhebel** frei sichtbar im Glockenhof `(17.5,4.5)` mit Kette zum Gitter, statt Haken an der Mauer. Zwei Kamerafahrten (`S.cine.k` = `gate`/`hook`): Gitter oben → zeigt den Hebel; Hebel umgelegt → Bolzen rasten ein.
+  - **Wer ist dran** (`duoTurn`): Zielanzeige nennt immer Figur + nächsten Schritt; ist die andere Figur dran, pulsiert der Wechselknopf („Ryn ist dran“). Lehre: Lösung nie nur im Text erklären, viele lesen ihn nicht.
+  - Wachen: Stallwache ist jetzt ein **Ritter** (Heuwagen nötig: ohne ihn klappt Riegel 2 nur in 3 von 23 Startzeiten), Hofrunde hat einen **Begleiter** (Vorderen zuerst umhauen = immer Alarm, 0/30; Hinteren zuerst 13/30), dazu ein Hofposten im Osten. Torwache bleibt leicht (Einstieg).
+  - Messung Normal blind: Hof–Stall 71, Hebel 58, Heu am Turm 75, Ritter locken 79, übrige 83–100 %. Entspannt 69–100 %. `ko9()` misst das Umhauen.
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.
