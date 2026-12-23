@@ -219,6 +219,21 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten** grob bis 12 Credits (Bildtafel 1–2, evtl. Schwimmbewegung 8); Rohfassung 0.
 - Lehren einplanen: Verstecke mit echten Tipps prüfen, großzügige Fenster an Stellen, an denen Tippen und Takt zusammenkommen.
 
+## Mission 9 „Die Ablenkung“ (KONZEPT vom 23.12.2026 – vom Besitzer noch nicht abgenommen, nichts gebaut)
+- **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
+- **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.
+  - *Ryn:* schleicht, passt durch Lücken, klettert am Seil, Schleuder, schlägt nieder.
+  - *Bram:* langsamer und lauter, klettert nicht. Kann (a) mit dem Hammer klopfen und so eine Wache zu sich locken (beliebig oft, aber er muss danach ins Versteck), (b) schwere Dinge: Winde des Fallgitters halten, Heuwagen als Sichtschutz schieben, (c) Bewusstlose ins Heu tragen – dort findet sie niemand und sie wachen erst nach der Mission auf.
+- **Zusammenspiel (vier Stellen, jede beginnt und endet für beide in einem Versteck):** 1. Hoftor: Bram klopft, Ryn huscht vorbei und öffnet ihm die Seitentür. 2. Stallungen: Bram schiebt den Heuwagen, Ryn geht dahinter in Deckung bis zu den Boxen. 3. Fallgitter zum Glockenhof: Bram hält die Winde, Ryn geht durch und legt innen den Sperrhaken ein. 4. Glockenturm: Ryn klettert, während Bram den Posten weglockt. Rückweg ruhig: Hoftor steht jetzt offen.
+- **Gegner:** Torposten, Stallwache mit Laterne, Hofrunde, Ritter vor dem Glockenturm (lässt sich nur weglocken). Pferde werden unruhig (Wiehern = Geräusch), wenn jemand neben ihnen rennt. Wird einer der beiden gefasst, ist die Mission verloren.
+- **Geschichte:** In der Glocke ist eine Inschrift: „Gestiftet von Liora, Herrin dieser Burg“. Die Burg gehörte also einmal ihr, nicht dem Vogt. Ryn sagt nur: „Das Lied … ich kenne es von meiner Mutter.“ Ob Liora ihre Mutter ist und in der Zelle sitzt, bleibt bis Mission 10 offen. Bram gesteht, dass er vor Jahren ein Schloss für eine Tür schmieden musste, die er nie sehen durfte.
+- **Vorteil für Mission 10:** Wechseln zwischen Ryn und Bram, Glocke und Pferde werden dort die Werkzeuge des großen Coups.
+- **Anfänger mitnehmen:** erste Stelle erklärt nur den Wechsel; goldener Pfeil zeigt für die gesteuerte Figur; Kamerafahrt, wenn eine Handlung anderswo etwas auslöst (Lehre aus Mission 8); lange Hinweistexte.
+- **Technik:** Bram hat schon Modell, Gehen, Rennen, Stehen; Wachen sehen und fassen ihn bereits (`targets()`). Neu: Steuerung für zwei Figuren, Heuwagen, Klopfen, Tragen, Pferde. Größtes Risiko: Steuerung zu verwirrend → Rohfassung zuerst mit Stelle 1 und 2 selbst prüfen.
+- **Schwierigkeit:** Ziel 4–6 Versuche. Größe etwa wie Mission 8.
+- **Kosten:** Rohfassung 0 (Pferde aus einfachen Formen). Später Bildtafel etwa 1 Credit; echtes Pferde-Modell etwa 30 Credits, nur nach Rückfrage.
+- **Einfachere Alternative:** Ryn allein, Bram klopft auf Knopfdruck von einem festen Platz aus. Weniger Neues, dafür leichter zu lernen.
+
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
 - Google Play: 25 $ einmalig; neues privates Konto braucht einen geschlossenen Test mit mind. 12 angemeldeten Testern über 14 Tage am Stück und Zugriff auf ein Android-Gerät. Besitzer spielt auf einem iPhone 16 Pro → **auf einem einfachen Android-Handy testen**, bevor veröffentlicht wird (Festsaal lief auf dem iPhone flüssig).
