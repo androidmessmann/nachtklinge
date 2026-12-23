@@ -1726,7 +1726,7 @@ function upKan(dt){if(!KAN||S.over)return;const R=ryn,it=R.intent;
  if(S.ride){upRide(dt);return}
  /* Schwimmen, Tauchen (von selbst, sobald Ryn stillhält), nass werden */
  const w=inWat(R.x,R.z),sw=w&&!KS.low;if(sw!==R.sw){if(sw){sfx('swim',R.x,R.z,.9);if(!S.swHint){S.swHint=true;toast('Halt still, dann taucht Ryn unter und atmet durch ein Schilfrohr. So sieht sie niemand.')}}else if(!w){S.wet=8;S.pa=1;if(!S.wetHint){S.wetHint=true;toast('Nass! Ryn hinterlässt kurz Spuren, denen Wachen folgen. Am Feuer trocknet sie.')}}R.sw=sw}
- R.dt=sw&&!R.moving?R.dt+dt:0;const dv=R.dt>.08;if(dv&&!R.dive)sfx('dive',R.x,R.z,.6);R.dive=dv;R.bed=dv;
+ R.dt=sw&&!R.moving?R.dt+dt:0;const dv=R.dt>.3;if(dv&&!R.dive)sfx('dive',R.x,R.z,.6);R.dive=dv;R.bed=dv;
  if(dv&&torchL(R.x,R.z)>.8&&!S.litHint){S.litHint=true;toast('Im Fackelschein sieht man dich auch unter Wasser – weiter in den Schatten!')}
  const ty=sw?-.66:w?KFL:0;R.y0+=(ty-R.y0)*Math.min(1,dt*9);if(Math.abs(R.y0)<.004)R.y0=0;
  if(S.wet>0){S.wet-=dt;if(torches.some(t=>t.lit&&t.fixed&&Math.hypot(t.x-R.x,t.z-R.z)<2.1)){S.wet=0;sfx('douse',R.x,R.z,.35);toast('Trocken – keine Spuren mehr.')}
