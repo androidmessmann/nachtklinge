@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
 #chestArrow{position:fixed;z-index:2;width:58px;height:46px;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 9px rgba(255,200,80,.9));pointer-events:none;animation:arrowPulse 1s ease-in-out infinite}#chestArrow::before{content:'';position:absolute;inset:0;background:#ffd36b;clip-path:polygon(0 31%,48% 31%,48% 0,100% 50%,48% 100%,48% 69%,0 69%)}
 @keyframes arrowPulse{50%{opacity:.55}}
-#doorb,#press{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
+#doorb,#press,#ruf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
 #press{min-height:58px;border-color:#f3dc9a;box-shadow:0 0 16px rgba(243,220,154,.45);text-shadow:0 1px 3px #000}
 #stone,#water,#dress{width:64px;height:64px;border-radius:50%;position:relative;flex:none;margin-bottom:14px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
@@ -117,6 +117,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </div>
 </div>
 <button id="doorb" hidden>Tür schließen</button>
+<button id="ruf" hidden>Bram rufen</button>
 <div id="duo" hidden>
  <button id="swap"><svg class="fR" width="46" height="46" viewBox="0 0 46 46"><path d="M23 3C11 3 5 14 6 27c1 9 7 16 17 16s16-7 17-16C41 14 35 3 23 3z" fill="#5a3f96"/><path d="M23 9c-8 0-11 7-11 14s4 13 11 13 11-6 11-13S31 9 23 9z" fill="#f0c4a0"/><path d="M12 24c4 2 18 2 22 0 0 8-4 14-11 14s-11-6-11-14z" fill="#7a58c0"/><path d="M13 17c4-6 16-6 20 0l-3-6-7-3-7 3z" fill="#6a3420"/><circle cx="18.500" cy="20.500" r="1.900" fill="#2c6a4a"/><circle cx="27.500" cy="20.500" r="1.900" fill="#2c6a4a"/></svg><svg class="fB" width="46" height="46" viewBox="0 0 46 46"><path d="M23 5c-9 0-13 7-13 15s4 16 13 16 13-8 13-16S32 5 23 5z" fill="#dba27c"/><path d="M10 17C9 7 16 3 23 3s14 4 13 14c-2-5-5-7-13-7s-11 2-13 7z" fill="#6a4426"/><path d="M10 22c2 4 5 4 8 3 3-1 7-1 10 0 3 1 6 1 8-3 1 13-5 21-13 21S9 35 10 22z" fill="#7a4e2a"/><path d="M19 30c2 1.500 6 1.500 8 0" stroke="#3a2010" stroke-width="1.500" fill="none"/><circle cx="18" cy="18.500" r="1.800" fill="#2a1c14"/><circle cx="28" cy="18.500" r="1.800" fill="#2a1c14"/></svg><small id="swapn">Zu Bram</small></button>
  <button id="klopf" hidden aria-label="Mit dem Hammer klopfen"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M14 13l4 3-9 13-4-3z" fill="#a07a48"/><path d="M9 5l16 11-4 6L5 11z" fill="#aab2c2" stroke="#3c4252" stroke-width="1.500"/></svg><small id="klopfn">Klopfen</small></button>
@@ -272,59 +273,64 @@ const MISSIONS=[
   mk(new T3.BoxGeometry(2,.05,.05),mat(0x3d4048,IRON),11,1.72,15.5)}},
 {name:'Der Nachtwald',img:'img/wald.jpg',outImg:'img/dorf.jpg',
  story:'Bram ist frei, doch der Vogt schickt Suchtrupps mit Laternen in den Nachtwald. Bram kennt den Weg zu seinem Dorf – Ryn muss ihn ungesehen hindurchbringen.',
- text:'Führe Bram durch den Wald zu seinem Dorf im Südosten. Die Suchtrupps tragen Laternen: In ihrem Licht sehen sie weiter. Auch Mondlichtungen und das Lagerfeuer sind hell – Unterholz und dunkle Baumreihen sind deine Freunde.',
- obj:['Bring Bram durch den Wald zu seinem Dorf im Südosten'],
+ text:'Führe Bram durch den Wald zu seinem Dorf im Südosten. Die Suchtrupps tragen Laternen: In ihrem Licht sehen sie weiter. Unterholz und dunkle Baumreihen sind deine Freunde. Mitten durch den Wald zieht sich eine Schlucht, und die Soldaten haben die Brücke hochgezogen. Ryn kann über die Bäume hinüber – Bram wartet, bis sie ihm die Brücke herunterlässt.',
+ obj:['Bring Bram zum Kletterbaum an der Schlucht','Kletter von Baum zu Baum über die Schlucht','Lös das Seil am Pfosten – dann fällt die Brücke','Versteck dich und ruf Bram, wenn die Luft rein ist','Bring Bram zu seinem Dorf im Südosten'],
+ /* Baumweg: Kletterbäume (Felder) der Reihe nach, foot = Einstieg am ersten und letzten, h = Höhe der Kronen; Brücke x/Breite, z0–z1 = Schlucht */
+ canopy:{trees:[[16,11],[15,17],[18,19],[23,17]],foot:[[16,12],[23,18]],h:2.5,brg:[18,2],z0:13,z1:16,post:[20,16],stand:[20,17],bush:[15,11]},
  exitHint:'Bram ist zu weit weg – warte auf ihn.',
  win:'Bram ist zu Hause. Die Suchtrupps irren noch immer durch den Wald.',
  outro:'Bram: „Da ist mein Dorf … aber Soldaten des Vogts haben es besetzt. Meine Werkstatt steht noch – und darin liegt etwas, das ich für dich geschmiedet habe.“',
  floor:'forest',grass:0x2f5a32,
- /* Karte aus tools/waldkarte.py (prüft, dass alle Wege begehbar sind): drei Routen – West, Mitte am Lager vorbei, Ost über die Lichtung */
+ /* Karte aus tools/waldkarte.py (prüft, dass alle Wege begehbar sind): drei Routen – West, Mitte am Lager vorbei, Ost über die Lichtung – bis zur Schlucht, dahinter der Weg ins Dorf */
  map:[
 "YYYYYYYYYYYYYYYYYYYYYYYYYYYY",
-"Y,B,,B,YY,YYYYYYYYYYYYYYYYYY",
-"Y,Sppp,,,,,,,,Y,YYYYYYYYYYYY",
-"Y,pB,Bpppppp,,,B,YYYYYYYYYYY",
-"Y,p,Y,,,,,p,ppppBB,YY,,YYYYY",
-"Y,p,,,YYY,p,,,,Bpp,,,,,,YYYY",
-"Y,,p,,YYO,Bp,,,,,,pp,,,,YYYY",
-"Y,,p,,,,YY,,p,,,Y,,Bp,,YYYYY",
-"Y,,p,YYYYYYBA,,,Y,,,,p,,,,YY",
-"YY,pB,YYYY,,Bp,,,YY,,,pB,YYY",
-"YY,,pBYYYY,,,pF,,Y,OY,,pB,YY",
-"YYY,p,,,,,,,,,p,,,,YYY,Bp,,Y",
-"YYY,Bp,,YYYA,,Bpp,,YYY,BpBYY",
-"YYY,BpB,,YYY,,,,,p,,,Y,p,,YY",
-"YY,,,BpB,,OYYYYY,,pp,B,p,,YY",
-"YY,Y,,,pB,YYYY,,O,,,ppp,,YYY",
-"YY,Y,Y,,p,,B,Y,,,,,,,,pB,,,Y",
-"YYYYYYY,BpppB,,,,,,,Y,BpB,,Y",
-"YYYYYYYY,B,,ppppppp,BB,TB,TY",
-"YYYYYYYYY,,,,,,BBB,pppppp,,Y",
-"YYYYYYYYYY,,YY,,YY,,,,,,ppYY",
+"Y,B,,,,YY,YYYYYYYYYYYYYYYYYY",
+"Y,SpppB,,,B,,,Y,YYYYYYYYYYYY",
+"Y,p,,Bpppppp,BBB,YYYYYYYYYYY",
+"Y,p,Y,,,BBpBpppp,,,YY,,YYYYY",
+"Y,p,,,YYO,Bp,,,Bpp,B,,,,YYYY",
+"Y,Bp,,YYY,,,pB,,,,pp,,,YYYYY",
+"Y,,pB,,YA,,Bp,,Y,,,,pB,YYYYY",
+"YYBp,,,,,,,,Bp,YYY,,Bp,,OYYY",
+"Y,,,p,,,,,F,,pB,,,,,,pB,YYYY",
+"Y,,,p,BA,,,,,BppB,,,,Bp,YYYY",
+"YYY,,pppBB,,B,,B1,B,BpB,YYYY",
+"YYYY,,,Bpppppppppppp,,,,,YYY",
+"%%%%%%%%%%%%%%%%%%==%%%%%%%%",
+"%%%%%%%%%%%%%%%%%%==%%%%%%%%",
+"%%%%%%%%%%%%%%%%%%==%%%%%%%%",
+"YYYYYYYYYY,,,,B,,,p,!,,YYYYY",
+"YYYYYYY,,,,Y,,,1pppB,,B1YYYY",
+"YYYYYYYY,,Y,,ppp,,BppB,,,YYY",
+"YYYYYYYY,,YY,,,,,,1,,pB,,,YY",
+"YYYYYYYYYYYY,YY,,,,B,,p,,,,Y",
+"YYYYYYYYYYYYYYYY,B,YY,,TB,TY",
+"YYYYYYYYYYYYYYY,,,,YY,,Bp,,Y",
+"YYYYYYYYYYYYYYY,,Y,YY,,,ppYY",
 "YYYYYYYYYYYYYYYYYYYYYYYYEEYY"],
  guards:[
   /* Westen: Suchtrupp aus zwei Mann (Begleiter unten), Laterne, dreht sich alle 8 s Gehen um */
-  {lamp:true,back:8,wp:[[3.5,7.5],[5.5,13.5],[9.5,17.5],[5.5,13.5]]},
+  {lamp:true,back:8,wp:[[3.5,7.5],[5.5,11.5],[11.5,12.5],[5.5,11.5]]},
   /* Lager: sitzt am Feuer, fester Blickrhythmus – Pfad im Südosten, Norden, Westen */
-  {post:[12.5,10.5],a:Math.PI/4,amp:.3,seq:[[Math.PI/4,5],[Math.PI,3],[-Math.PI/2,3]]},
+  {post:[11.5,10.5],a:Math.PI/4,amp:.3,seq:[[Math.PI/4,5],[Math.PI,3],[-Math.PI/2,3]]},
   /* Osten: Laterne, über die Mondlichtung */
-  {lamp:true,back:7,wp:[[15.5,4.5],[20.5,7.5],[24.5,11.5],[20.5,7.5]]},
-  /* Dorfrand: Laterne, vor dem Ausgang */
-  {lamp:true,back:9,wp:[[13.5,18.5],[21.5,19.5],[23.5,16.5],[21.5,19.5]]},
+  {lamp:true,back:7,wp:[[15.5,4.5],[20.5,7.5],[22.5,10.5],[20.5,7.5]]},
+  /* Südufer: Laterne, unter den Kletterbäumen und an der Brücke vorbei bis zum Dorfrand */
+  {lamp:true,back:9,wp:[[13.5,18.5],[19.5,17.5],[22.5,20.5],[19.5,17.5]]},
   /* Begleiter der Westwache: folgt ihr und schaut auf sie */
   {follow:0,wp:[[3.5,6.5]]},
   /* Torwache vor dem Dorf, zwischen den Fackeln: Straße nach Westen 4 s, schräg in den Wald 3 s, Norden 3 s – Osten bleibt frei */
-  {post:[25.5,19.5],a:-Math.PI/2,amp:.3,seq:[[-Math.PI/2,4],[-3*Math.PI/4,3],[Math.PI,3]]}],
- moons:[[20,7,2],[5,13,1.7]],
+  {post:[25.5,22.5],a:-Math.PI/2,amp:.3,seq:[[-Math.PI/2,3],[-Math.PI*3/4,2.5],[Math.PI,3],[Math.PI/2,5]]}],
+ moons:[[20,7,2],[5,11,1.7],[16,18,1]],
  /* Waldrand rund um die Karte, Weg und Häuser von Brams Dorf hinter dem Ausgang */
  decor(){
-  for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>16&&z>H-.6)continue;
+  for(let z=-6;z<H+7;z+=1.3)for(let x=-6;x<W+7;x+=1.3){if(x>-.6&&x<W+.6&&z>-.6&&z<H+.6)continue;if(x>16&&z>H-.6)continue;if(z>12.2&&z<16.8)continue;
    const a=Math.round(x*4),b=Math.round(z*4);if(rnd(a,b,80)<.2)continue;tree(x+(rnd(a,b,81)-.5)*.6,z+(rnd(a,b,82)-.5)*.6,.75+rnd(a,b,83)*.4)}
   for(let z=H;z<H+10;z++)BR.push([25,.03,z+.5,2.2,.06,1,col(0x5a4a36,.85+rnd(25,z)*.2)]);
   for(let z=H;z<H+10;z++)for(let x=16;x<W+7;x++)if(Math.abs(x+.5-25)>1.2)BR.push([x+.5,.02,z+.5,1,.04,1,col(0x2f5a32,.8+rnd(x,z,3)*.15)]);
-  for(const[x,z,ry]of[[20.3,25.2,.15],[32.2,22.6,-.25],[20.8,31,.05],[27.2,32.4,0]])house(x,z,ry);
-  for(let x=17.2;x<23.6;x+=.75)mk(new T3.BoxGeometry(.08,.55,.08),mat(0x5a3d22),x,.3,22.4);
-  for(const y of[.25,.45])mk(new T3.BoxGeometry(6.4,.05,.05),mat(0x6b4a2a),20.4,y,22.4)}},
+  for(const[x,z,ry]of[[20.3,H+3.2,.15],[32.2,H+.6,-.25],[20.8,H+9,.05],[27.2,H+10.4,0]])house(x,z,ry);
+  for(let x=17.2;x<23.6;x+=.75)mk(new T3.BoxGeometry(.08,.55,.08),mat(0x5a3d22),x,.3,H+.4);
+  for(const y of[.25,.45])mk(new T3.BoxGeometry(6.4,.05,.05),mat(0x6b4a2a),20.4,y,H+.4)}},
 {name:'Die Schmiede',img:'img/dorf.jpg',outImg:'img/turm.jpg',
  story:'Brams Dorf ist von Soldaten des Vogts besetzt. Bram wartet am Waldrand. In seiner alten Werkstatt steht eine Truhe – darin liegt das Geschenk, das er für Ryn geschmiedet hat.',
  text:'Schleich dich allein in Brams Werkstatt im Osten und hol die Schleuder aus der Truhe. Dann musst du durch die Sperre im Norden: Die Wachen auf den beiden Türmen erreichst du nicht, und wenn sie dich sehen, schlagen sie Alarm. Die Lücke erhellen hohe Fackeln – an die kommst du nur mit der Schleuder heran.',
@@ -665,10 +671,12 @@ const DOORS={},door=(i,j)=>DOORS[i+','+j];
 /* halbhohe Mauer vor der Stallgasse (Mission 9), damit man den Heuwagen samt Rädern sieht; Sichtlinien bleiben wie bei jeder Wand */
 const whAt=(i,j)=>DUO&&j===5&&i<14&&tile(i,j)==='w'?.45:WH[tile(i,j)];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(whAt(i,j)||0);
+/* Baumweg (Mission 2): CN.a = Brücke 1 oben … 0 unten, CN.p = Fortschritt am Seil */
+const CAN=M.canopy||null,CN={a:1,p:0,down:false},CTR=CAN?CAN.trees.map(([i,j])=>({x:i+.5,z:j+.5})):[];
 const KAN=M.canal||null,KS={low:false,gop:false,k:1};let MOV=0;/* MOV: wer sucht gerade einen Weg? 0 Ryn, 1 Wache, 2 Wache auf Jagd (darf bei Niedrigwasser in den Kanal) */
 const FEST=M.fest||null,BARR=M.barracks||null,AUTOD=!!(FEST||BARR),BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
-const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;if(DUO){if(c==='q'||(j===3||j===4)&&Math.abs(i+.5-DU.cart)<.9)return false;if(c==='j')return DU.hook||DU.g>.7}if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
-const opaque=(i,j)=>{const c=tile(i,j);if(DUO&&(j===3||j===4)&&Math.abs(i+.5-DU.cart)<=.5)return true;return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbMcu'.includes(c)||(FEST||KAN)&&c==='v'};
+const walk=(i,j)=>{const c=tile(i,j);if(CAN){if('1%!'.includes(c))return false;if(c==='=')return CN.down}if(FEST&&BLK.has(i+','+j))return false;if(DUO){if(c==='q'||(j===3||j===4)&&Math.abs(i+.5-DU.cart)<.9)return false;if(c==='j')return DU.hook||DU.g>.7}if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
+const opaque=(i,j)=>{const c=tile(i,j);if(CAN&&c==='1')return true;if(DUO&&(j===3||j===4)&&Math.abs(i+.5-DU.cart)<=.5)return true;return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbMcu'.includes(c)||(FEST||KAN)&&c==='v'};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -715,7 +723,7 @@ TEX.shield=canvasTex(g=>{g.fillStyle='rgba(9,12,24,.88)';g.beginPath();g.arc(32,
 /* ---------- ground, walls, floor ---------- */
 const BR=[],FOL=[],TUF=[],FLO=[],STONE=0x717b96,MORTAR=new T3.Color(0x2e3344);
 const outside=mk(new T3.PlaneGeometry(160,160),mat(0x1a2820),CX,0,CZ);outside.rotation.x=-Math.PI/2;outside.castShadow=false;
-const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;if(KAN)outside.visible=grout.visible=false;
+const grout=mk(new T3.PlaneGeometry(W,H),mat(0x22273a),W/2,.004,H/2);grout.rotation.x=-Math.PI/2;grout.castShadow=false;if(KAN||M.canopy)outside.visible=grout.visible=false;
 /* Mauern mit gemalter Steintextur (tex/mauer.jpg, Higgsfield): Jedes Mauerfeld wird ein Quader, verdeckte Seiten fallen weg.
    Texturkoordinaten aus der Weltposition (knapp 3 Felder je Wiederholung) – so laufen die Steinreihen über Felder hinweg durch.
    Oben eine etwas überstehende, hellere Abdeckplatte, auf hohen Mauern Zinnen (auch mit Steintextur). */
@@ -797,6 +805,41 @@ function tree(x,z,s){const a=Math.round(x*10),b=Math.round(z*10);TRK.push([x,z,s
 function rock(i,j){for(let k=0;k<3;k++){const r=.42-k*.11,o=mk(new T3.DodecahedronGeometry(r,0),mat(k?0x7a7f8c:0x666b78),i+.5+(rnd(i,j,k)-.5)*.5,r*.7,j+.5+(rnd(i,j,k+3)-.5)*.5);o.rotation.set(rnd(i,j,k+6)*3,rnd(i,j,k+9)*3,0);o.scale.y=.8}}
 function tent(i,j){const t=mk(new T3.ConeGeometry(.78,1.25,4),mat(0x8c7a58),i+.5,.72,j+.5);t.rotation.y=Math.PI/4+rnd(i,j)*.4;
  mk(new T3.CylinderGeometry(.03,.03,1.5,4),mat(0x4a3220),i+.5,.8,j+.5)}
+/* ---------- Baumweg über die Schlucht (Mission 2): Aussehen ---------- */
+let BRDG=null,CPOST=null,CMARK=[],CWAT=null,CLGT=null;/* Mondschein auf Ryn, solange sie oben ist */const CD=-2.3;/* Tiefe der Schlucht */
+function cliff(i,j0){for(let k=0;k<4;k++){const y=-.2-k*.56,o=rnd(i,k,91)*.22,s=.62+rnd(i,k,92)*.3-k*.06;BR.push([i+.5+(rnd(i,k,93)-.5)*.2,y,j0-.12+o*.5+k*.05,1.12,.6,.5+o,col(k?0x6f7484:0x5d5a50,s)])}
+ if(rnd(i,3,94)>.45)BR.push([i+.3+rnd(i,4,94)*.4,CD+.18,j0+.45+rnd(i,5,94)*.3,.5,.4,.42,col(0x6a7080,.7+rnd(i,6,94)*.2),rnd(i,7,94)*3])}
+function canTile(i,j,c){if(c==='%'||c==='=')return true;const x=i+.5,z=j+.5;if(c==='!'){dirt(i,j);return true}if(c!=='1')return false;floorDark(i,j);const h=CAN.h,ends=CTR.findIndex(q=>q.x===x&&q.z===z),end=ends===0||ends===CTR.length-1;
+ /* dicker Stamm mit Wurzeln; oben ein Nest aus Ästen und Laub, in dem Ryn steht */
+ const g=bakeFig(p=>{p(CY(.2,.33,h,9),0x6b4a30,0,h/2,0);for(let k=0;k<5;k++){const a=k*1.257+.3;p(CY(.05,.12,.6,6),0x5d3f28,Math.cos(a)*.32,.14,Math.sin(a)*.32,Math.sin(a)*.95,-Math.cos(a)*.95)}
+  for(let k=0;k<6;k++){const a=k*1.047;p(CY(.05,.09,.85,6),0x6b4a30,Math.cos(a)*.34,h-.2,Math.sin(a)*.34,Math.sin(a)*1.05,-Math.cos(a)*1.05)}
+  p(CY(.5,.4,.1,10),0x7a5636,0,h-.04,0);
+  if(end){const f=CAN.foot[ends?1:0],a=Math.atan2(f[0]-i,f[1]-j);for(let k=0;k<6;k++)p(new T3.BoxGeometry(.4,.06,.12),0xd9a860,Math.sin(a)*(.33-k*.018),.35+k*.36,Math.cos(a)*(.33-k*.018))}});g.position.set(x,.05,z);scene.add(g);
+ for(let k=0;k<11;k++){const a=k*.571+rnd(i,k,95)*.3,q=.74+rnd(i,k,96)*.16;FOL.push([x+Math.cos(a)*q,h-.16+rnd(i,k,97)*.2,z+Math.sin(a)*q,.36+rnd(i,k,98)*.1,k%2?0x2f7440:0x3d8c4b])}
+ for(let k=0;k<4;k++)FOL.push([x-.55+k*.2-(k%2)*.25,h+.42+(k%2)*.3,z-.75+k*.12,.4,k%2?0x2f7440:0x47985a]);
+ return true}
+function canBuild(){const{z0,z1,brg}=CAN,pl=(x0,x1,a,b,c,y=0)=>{const p=mk(new T3.PlaneGeometry(x1-x0,b-a),mat(c),(x0+x1)/2,y,(a+b)/2);p.rotation.x=-Math.PI/2;p.castShadow=false};
+ pl(-80,W+80,-80,z0,0x1a2820);pl(-80,W+80,z1,H+80,0x1a2820);pl(-80,W+80,z0-.4,z1+.4,0x2c3438,CD);for(let i=-9;i<W+9;i++)cliff(i,z0);
+ /* Bach am Grund */
+ const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='#2b6d86';q.fillRect(0,0,256,64);q.lineCap='round';for(let k=0;k<26;k++){const x=rnd(k,1)*256,y=rnd(k,2)*64,w=10+rnd(k,3)*30;q.strokeStyle=`rgba(200,240,250,${.2+rnd(k,5)*.4})`;q.lineWidth=1+rnd(k,6)*2;for(const o of[-256,0,256]){q.beginPath();q.moveTo(x+o-w,y);q.quadraticCurveTo(x+o,y-5,x+o+w,y);q.stroke()}}
+ CWAT=new T3.CanvasTexture(c);CWAT.wrapS=CWAT.wrapT=T3.RepeatWrapping;CWAT.repeat.set(12,1);const wm=new T3.Mesh(new T3.PlaneGeometry(W+18,1.7),new T3.MeshStandardMaterial({map:CWAT,roughness:.4,emissive:0x1b5068,emissiveIntensity:.75}));wm.rotation.x=-Math.PI/2;wm.position.set(W/2,CD+.08,z1-1.25);scene.add(wm);
+ /* Äste von Krone zu Krone */
+ for(let k=0;k+1<CTR.length;k++){const A=CTR[k],B=CTR[k+1],L=Math.hypot(B.x-A.x,B.z-A.z),y=CAN.h,V=(u,dy,s=0)=>new T3.Vector3(A.x+(B.x-A.x)*u-(B.z-A.z)/L*s,y+dy,A.z+(B.z-A.z)*u+(B.x-A.x)/L*s);
+  const cu=new T3.CatmullRomCurve3([V(0,0),V(.25,.02,.05),V(.5,-.06,-.04),V(.75,.02,.05),V(1,0)]),m=new T3.Mesh(new T3.TubeGeometry(cu,24,.12,7),mat(0x8a6240));m.castShadow=true;scene.add(m);
+  for(let n=1;n<L*1.6;n++){const u=n/(L*1.6),s=n%2?1:-1,b=V(u,0),e=V(u+.06,.12+rnd(n,k,99)*.14,s*(.4+rnd(n,k,90)*.15)),d=e.clone().sub(b),w=mk(new T3.CylinderGeometry(.02,.045,d.length(),5),mat(0x7a5636),(b.x+e.x)/2,(b.y+e.y)/2,(b.z+e.z)/2);w.quaternion.setFromUnitVectors(new T3.Vector3(0,1,0),d.normalize());FOL.push([e.x,e.y,e.z,.15+rnd(n,k,89)*.08,n%2?0x3d8c4b:0x2f7440])}}
+ /* Klappbrücke: Drehpunkt am Südufer, Länge = Schluchtbreite; dazu zwei Pfosten, Seil und Knoten am Pfosten */
+ const Lb=z1-z0+.3,bx=brg[0]+brg[1]/2,bw=brg[1]-.25;BRDG=new T3.Group();BRDG.position.set(bx,.1,z1+.1);BRDG.add(bakeFig(p=>{for(const s of[-1,1])p(new T3.BoxGeometry(.12,.12,Lb),0x5a3d24,s*(bw/2-.12),-.04,-Lb/2);for(let k=0;k<11;k++)p(new T3.BoxGeometry(bw,.07,Lb/11-.03),k%2?0xa87a4a:0x8f6439,0,.04,-(k+.5)*Lb/11);for(const s of[-1,1])p(CY(.04,.04,Lb,6),0xd9b87a,s*(bw/2-.02),.14,-Lb/2,Math.PI/2)}));scene.add(BRDG);
+ scene.add(bakeFig(p=>{for(const s of[-1,1]){p(CY(.1,.12,1.5,8),0x6b4a2e,bx+s*(bw/2+.18),.75,z1+.2);p(CY(.13,.13,.1,8),0x4a3220,bx+s*(bw/2+.18),1.5,z1+.2)}}));
+ const[pi,pj]=CAN.post,px=pi+.5,pz=pj+.5;CPOST={x:px,z:pz,g:new T3.Group()};scene.add(bakeFig(p=>{p(CY(.13,.16,1.1,8),0x6b4a2e,px,.55,pz);p(CY(.17,.17,.1,8),0x4a3220,px,1.12,pz)}));
+ CPOST.coil=bakeFig(p=>{for(let k=0;k<4;k++)p(new T3.TorusGeometry(.17,.04,5,14),0xffe0a0,0,.62+k*.09,0,Math.PI/2);p(new T3.BoxGeometry(.12,.34,.04),0xff4a44,.14,.5,.16)});CPOST.coil.position.set(px,0,pz);scene.add(CPOST.coil);
+ CPOST.rope=new T3.Mesh(new T3.CylinderGeometry(.03,.03,1,5),new T3.MeshStandardMaterial({color:0xffe6a8,roughness:.8,emissive:0x6a4a18,emissiveIntensity:.6}));scene.add(CPOST.rope);CPOST.gl=gspr(0xffd98a,px,.8,pz,2,scene);
+ for(const f of CAN.foot){const m=new T3.Mesh(new T3.RingGeometry(.3,.4,32),new T3.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.5,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.renderOrder=3;m.position.set(f[0]+.5,.17,f[1]+.5);scene.add(m);CMARK.push(m)}
+ CLGT=new T3.PointLight(0xb9c8ff,0,4.5,1.2);scene.add(CLGT)}
+const CUP=new T3.Vector3(0,1,0);
+function canDraw(dt){if(!CAN)return;const a=CN.a*1.45;BRDG.rotation.x=a;CWAT.offset.x-=dt*.12;
+ const L=CAN.z1-CAN.z0+.2,q=BRDG.position,tip=new T3.Vector3(q.x+.75,q.y+Math.sin(a)*L+.1,q.z-Math.cos(a)*L),p=new T3.Vector3(CPOST.x,1,CPOST.z),d=tip.clone().sub(p),l=d.length(),R=CPOST.rope;R.visible=CN.a>.97;R.position.copy(p).add(tip).multiplyScalar(.5);R.scale.y=l;R.quaternion.setFromUnitVectors(CUP,d.normalize());
+ CLGT.intensity+=((ryn.tw?3:0)-CLGT.intensity)*Math.min(1,dt*4);CLGT.position.set(ryn.x+.9,(ryn.y0||0)+1.7,ryn.z+.9);
+ const k=canStep(),pu=.35+.3*Math.sin(AT*3);CPOST.coil.visible=!CN.down;CPOST.gl.material.opacity=k===2?pu+.2:0;CMARK[0].material.opacity=k===0?pu+.2:.12;CMARK[1].material.opacity=k===1&&ryn.tw&&ryn.tw.k===CTR.length-1?pu+.2:.12}
 /* Lagerfeuer: wie eine Fackel (Licht, Flammen, Funken), aber am Boden, heller und nicht zu löschen */
 /* Lagerfeuer (Wunsch des Besitzers: „mehr wie Feuer“): Steinring aus flachen Steinen, Asche mit glühender Kohle,
    Holzscheite als Zelt mit verkohlten, glühenden Enden, Flammen wie bei den Fackeln (additive Tropfenformen), nur größer
@@ -1345,7 +1388,7 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
  for(let k=0;k<4;k++){const t=(k+.5)/4-.5;mk(new T3.CylinderGeometry(.035,.035,1.5,5),mat(0x3d4048,IRON),alongX?t:0,.85,alongX?0:t,g)}
  for(const y of[.2,1.55])mk(new T3.BoxGeometry(alongX?1.02:.08,.07,alongX?.08:1.02),mat(0x3d4048,IRON),0,y,0,g);return g}
 
-for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&&kanTile(i,j,c))continue;if(DUO&&duoTile(i,j,c))continue;
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&&kanTile(i,j,c))continue;if(DUO&&duoTile(i,j,c))continue;if(CAN&&canTile(i,j,c))continue;
  if(c==='H'){hedge(i,j);continue}
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
@@ -1358,7 +1401,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&
 if(BARR){woodFloor();const c=BARR.cheer;c.disc=coverDisc(c.x,c.z,c.r,0xffd36b);c.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));c.lab.scale.set(.7,.7,1);c.lab.position.set(c.x,2,c.z);c.lab.renderOrder=30;scene.add(c.lab);
  scene.add(bakeFig(p=>{for(const[x,z]of[[20.8,10.8],[21.05,11.1]])p(new T3.BoxGeometry(.09,.09,.09),0xf4ecd8,x,.83,z,.3,.2);p(CY(.07,.09,.14,8),0x6a4a2a,21.4,.86,10.6);for(const[x,z]of[[20.4,11.4],[21.6,11.3]])p(CY(.05,.045,.14,8),0x9a7a3a,x,.86,z);for(let k=0;k<7;k++)p(CY(.03,.03,.012,7),0xe8bf4a,20.6+k*.09,.79,11.45+(k%3)*.06)}));
  const l=new T3.PointLight(0xffb868,1.3,8,1.2);l.position.set(c.x,2.4,c.z);scene.add(l)}
-if(KAN)kanBuild();if(DUO)duoBuild();
+if(KAN)kanBuild();if(DUO)duoBuild();if(CAN)canBuild();
 if(M.decor)M.decor();
 sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -1888,6 +1931,9 @@ function upBoat(g,dt){const D=g.def,v=sees(g,ryn),d=Math.hypot(ryn.x-g.x,ryn.z-g
  g.wait+=dt;turn(g,g.hd+Math.sin(g.wait*1.6)*.7,3,dt);if(g.wait>3){g.wait=0;g.bt=0;g.wi=(g.wi+1)%D.wp.length}}
 /* Kamerafahrt zum Wassertor nach dem zweiten Rad: Die Welt hält so lange an, ein Tipp überspringt sie (Wunsch des Besitzers: Er hatte das Tor übersehen) */
 function cineTick(rdt){const c=S.cine,a=c.t;c.t+=rdt;const at=v=>a<v&&c.t>=v;
+ if(CAN){if(c.k==='gorge'){if(at(.5))toast('Die Soldaten haben die Brücke hochgezogen! Bram kommt so nicht hinüber. Aber der Kletterbaum mit den hellen Sprossen … Tippe ihn an!')}
+  else{if(at(.5))sfx('gate');if(c.t>.7)CN.a=Math.max(0,1-Math.pow((c.t-.7)/1.1,2));if(at(1.8)){sfx('thud',c.x,c.z,1.3);sfx('clang',c.x,c.z,.3);toast('Die Brücke ist unten! Das Krachen lockt Wachen an: Versteck dich. Ist die Luft rein, ruf Bram mit dem Knopf unten.')}}
+  if(c.t>c.end){S.cine=null;manual=0;if(c.k==='bridge'){CN.a=0;CN.down=true;noise(c.x,CAN.z1+.6,7);setObj()}}return}
  if(DUO){if(c.k==='gate'){if(at(.8))toast('Bram hält das Gitter hoch – aber nur, solange er an der Winde steht. Ryn muss hinein und den roten Hebel umlegen!')}
   else if(c.k==='cart'){if(at(.6)){sfx('creak',undefined,undefined,.6);toast('Ein Heuwagen! Tippe ihn mit Bram an, dann schiebt er ihn die Gasse entlang. Dahinter sieht der Ritter euch nicht.')}}
   else if(c.k==='rope'){if(at(.3))sfx('creak',undefined,undefined,.7);if(at(2.7))sfx('chime',undefined,undefined,.8)}
@@ -1944,16 +1990,64 @@ function reset(){if(ryn.isB)swapSt();
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
  closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
- festReset();barrReset();kanReset();duoReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){if(DUO){duoTurnUpd();return}$('objt').textContent=M.obj[DUO?duoStep():KAN?(KS.gop?3:S.got?2:S.lowd?1:0):FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
+ festReset();barrReset();kanReset();duoReset();canReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+function setObj(){if(DUO){duoTurnUpd();return}$('objt').textContent=M.obj[DUO?duoStep():CAN?canStep():KAN?(KS.gop?3:S.got?2:S.lowd?1:0):FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
 /* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
-function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:DUO?duoGoal():kanGoal();if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
+function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:DUO?duoGoal():CAN?canGoal():kanGoal();if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
  const inside=px>r.left+m&&px<r.right-m&&py>r.top+m+40&&py<r.bottom-m-50;if(inside){el.hidden=true;return}
  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
  el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 /* Anzeigedauer nach Textlänge, damit auch Kinder in Ruhe zu Ende lesen können */
 function toast(m){setHint(m,true);toastT=clamp(1.5+m.length*.08,4.5,15)}
+/* ---------- Baumweg über die Schlucht (Mission 2): Ablauf ----------
+   ryn.tw = {ph:'up'|'top'|'go'|'down', k: Baum, to: nächster Baum, u: Weg 0..1}. In einer Krone ist Ryn sicher, auf dem Ast dazwischen sichtbar.
+   S.bw = was Bram tut: undefined folgen, 'wait' im Busch warten (dort findet ihn niemand), 'come' zu Ryn laufen. */
+const canStep=()=>{if(CN.down)return S.bw?3:4;if(ryn.tw)return 1;return ryn.z<CAN.z0?0:2};
+function canGoal(){if(S.cine)return null;const k=canStep();return k===0?{x:CAN.foot[0][0]+.5,z:CAN.foot[0][1]+.5}:k===2?CPOST:null}
+function canReset(){if(!CAN)return;Object.assign(CN,{a:1,p:0,down:false});ryn.tw=null;ryn.bed=bram.bed=false;S.bw=undefined;$('ruf').hidden=true}
+function canTap(sx,sy,dbl,u){const R=ryn,w=R.tw,n=CTR.length-1,D=(x,y,z)=>{const[a,b]=scr(x,y,z);return Math.hypot(a-sx,b-sy)/u};
+ if(w){if(w.ph==='up'||w.ph==='down')return true;const[mx,my]=scr(R.x,CAN.h+.4,R.z);
+  if(w.ph==='go'){/* unterwegs: Tipp nach hinten = umkehren */const[ax,ay]=scr(CTR[w.to].x,CAN.h+.4,CTR[w.to].z);if((ax-mx)*(sx-mx)+(ay-my)*(sy-my)<0){[w.k,w.to]=[w.to,w.k];w.u=1-w.u}return true}
+  let best=null,bs=1e9;for(const k of[w.k-1,w.k+1]){const q=CTR[k];if(!q)continue;const d=Math.min(D(q.x,CAN.h+.4,q.z),D(q.x,1.2,q.z));if(d<bs){bs=d;best=k}}
+  const f=w.k===0?CAN.foot[0]:w.k===n?CAN.foot[1]:null;
+  if(bs>1.5){/* nicht genau getroffen: Richtung zählt */
+   const h=ground(sx,sy);if(f&&(D(f[0]+.5,.1,f[1]+.5)<1.1||h&&walk(h.x|0,h.z|0)&&(w.k===0?h.z<CAN.z0:h.z>CAN.z1)||D(CTR[w.k].x,1.2,CTR[w.k].z)<.8)){w.ph='down';w.u=0;R.after=h&&walk(h.x|0,h.z|0)&&D(f[0]+.5,.1,f[1]+.5)>.9?{x:h.x,z:h.z}:null;return true}
+   let bc=.45;best=null;for(const k of[w.k-1,w.k+1]){const q=CTR[k];if(!q)continue;const[ax,ay]=scr(q.x,CAN.h+.4,q.z),c=((ax-mx)*(sx-mx)+(ay-my)*(sy-my))/(Math.hypot(ax-mx,ay-my)*Math.hypot(sx-mx,sy-my)||1);if(c>bc){bc=c;best=k}}}
+  if(best===null){toast('Tippe die nächste Baumkrone an.'+(f?' Zum Hinunterklettern tippe den Boden am Baum an.':''));return true}
+  Object.assign(w,{ph:'go',to:best,u:0});manual=0;return true}
+ const dp=CN.down?9:Math.min(D(CPOST.x,.9,CPOST.z),D(CPOST.x,.3,CPOST.z));
+ for(const e of[0,n]){const q=CTR[e],f=CAN.foot[e?1:0];if(Math.min(D(q.x,CAN.h+.2,q.z),D(q.x,1.3,q.z),D(q.x,.5,q.z))<dp&&Math.min(D(q.x,CAN.h+.2,q.z),D(q.x,1.3,q.z),D(q.x,.5,q.z))<.75){if((e===0)!==(R.z<CAN.z0)&&!CN.down){continue}if(go(f[0]+.5,f[1]+.5,dbl)){R.intent={k:'tree',e};mark(f[0]+.5,f[1]+.5,0xffd36b)}return true}}
+ for(let k=1;k<n;k++){const q=CTR[k];if(D(q.x,CAN.h+.2,q.z)<.6){toast('An diesem Stamm gibt es keine Tritte. Klettern kann Ryn am Baum mit den hellen Sprossen.');return true}}
+ if(!CN.down){if(dp<.75){if(R.z<CAN.z0){toast('Das Seil ist drüben auf der anderen Seite. Ryn muss über die Bäume.');return true}const s=CAN.stand;if(go(s[0]+.5,s[1]+.5,dbl)){R.intent={k:'rope'};mark(s[0]+.5,s[1]+.5,0xffd36b)}return true}
+  const b=CAN.brg[0]+CAN.brg[1]/2;if(R.z<CAN.z0&&(D(b,1.6,CAN.z1)<1.1||D(b,-.5,CAN.z0+1.5)<1)){toast('Die Brücke ist hochgezogen. Der Kletterbaum mit den hellen Sprossen führt hinüber.');return true}}
+ return false}
+/* true = Ryn ist auf den Bäumen, der übrige Ablauf von upRyn entfällt */
+function upCan(dt){if(!CAN)return false;const R=ryn,w=R.tw,h=CAN.h;
+ if(!w){const it=R.intent;R.bed=false;
+  if(it&&it.k==='tree'){const f=CAN.foot[it.e?1:0];if(Math.hypot(f[0]+.5-R.x,f[1]+.5-R.z)<.12){R.intent=null;R.path=[];R.run=false;const k=it.e?CTR.length-1:0;R.tw={ph:'up',k,to:k,u:0};manual=0;sfx('rope',R.x,R.z,.6);
+    if(!it.e&&!S.bw){S.bw='wait';const b=CAN.bush;bram.path=path(bram.x,bram.z,b[0]+.5,b[1]+.5)||[];toast('Bram: „Da hoch? Ohne mich! Ich warte hier im Gebüsch.“ – Tippe oben die nächste Baumkrone an. In den Kronen bist du sicher.')}}else if(!R.path.length)R.intent=null}
+  else if(it&&it.k==='rope'){const s=CAN.stand;if(Math.hypot(s[0]+.5-R.x,s[1]+.5-R.z)<.15){R.moving=false;turn(R,Math.atan2(CPOST.x-R.x,CPOST.z-R.z),10,dt);R.ta=R.a;CN.p+=dt/1.4;if(CN.p>=1){R.intent=null;const b=CAN.brg;S.cine={t:0,k:'bridge',x:b[0]+b[1]/2,z:(CAN.z0+CAN.z1)/2,end:4.4}}}else if(!R.path.length)R.intent=null}
+  /* erste Ankunft an der Schlucht: kurz zeigen, was los ist */
+  if(!S.gSeen&&R.z>10.6&&R.x>11.5&&R.z<CAN.z0&&!guards.some(g=>g.state==='alert')){S.gSeen=true;const b=CAN.brg;S.cine={t:0,k:'gorge',x:b[0]+b[1]/2-.6,z:CAN.z0+1.2,end:5.4}}
+  /* Bram holt auf, wenn Ryn wieder auf seiner Seite ist */
+  if(S.bw==='wait'&&R.z<CAN.z0-.05&&!(it&&it.k==='tree'))canCall();
+  return false}
+ const T=CTR[w.k],e=w.k===0?0:1,f=CAN.foot[e];R.path=[];R.intent=null;R.running=false;R.moving=w.ph!=='top';
+ if(w.ph==='up'||w.ph==='down'){w.u=Math.min(1,w.u+dt/(w.ph==='up'?2.2:1.5));const k=w.ph==='up'?w.u:1-w.u,s=clamp((k-.8)/.2,0,1),q=.42,fx=f[0]+.5,fz=f[1]+.5,L=Math.hypot(fx-T.x,fz-T.z)||1,wx=T.x+(fx-T.x)/L*q,wz=T.z+(fz-T.z)/L*q,b=clamp(k/.12,0,1);
+  R.x=(fx+(wx-fx)*b)*(1-s)+T.x*s;R.z=(fz+(wz-fz)*b)*(1-s)+T.z*s;R.y0=k*h;R.a=R.ta=Math.atan2(T.x-fx,T.z-fz);R.hid=R.bed=false;
+  if(w.u>=1){if(w.ph==='up')w.ph='top';else{R.tw=null;R.y0=0;R.x=fx;R.z=fz;R.moving=false;S.trail=S.bw?S.trail:[{x:fx,z:fz}];setObj();if(R.after){go(R.after.x,R.after.z);R.after=null}return true}}}
+ if(w.ph==='go'){const A=CTR[w.k],B=CTR[w.to],L=Math.hypot(B.x-A.x,B.z-A.z);w.u=Math.min(1,w.u+dt*1.9/L);R.x=A.x+(B.x-A.x)*w.u;R.z=A.z+(B.z-A.z)*w.u;R.y0=h+.06-Math.sin(w.u*Math.PI)*.05;R.ta=Math.atan2(B.x-A.x,B.z-A.z);turn(R,R.ta,10,dt);const d=Math.min(w.u,1-w.u)*L;R.hid=R.bed=d<.75;
+  S.nl=(S.nl||0)-dt;if(S.nl<=0){S.nl=.7;sfx('creak',R.x,R.z,.14)}if(w.u>=1){w.k=w.to;w.ph='top';if(w.k===CTR.length-1&&!CN.down)toast('Drüben! Tippe den Boden am Baum an, um hinunterzuklettern – aber erst, wenn die Laterne weg ist.')}}
+ if(w.ph==='top'){R.x=CTR[w.k].x;R.z=CTR[w.k].z;R.y0=h;R.hid=R.bed=true;R.moving=false}
+ setObj();return true}
+/* Bram laufen lassen: zu Ryn, danach folgt er wieder wie gewohnt */
+function canCall(){S.bw='come';bram.rp=0;bram.path=[]}
+function canBram(dt){const p=bram,R=ryn;p.moving=false;if(S.bw==='wait'){p.v=3;stepPath(p,3,dt);if(p.moving)turn(p,p.ta,12,dt);p.running=false;p.hid=p.bed=!p.moving;return}
+ p.bed=false;p.v=4.3;p.rp=(p.rp||0)-dt;if(p.rp<=0){p.rp=.4;p.path=pathNear(p.x,p.z,R.x,R.z)||[]}
+ stepPath(p,4.3,dt);if(p.moving)turn(p,p.ta,12,dt);p.running=p.moving;p.hid=tile(p.x|0,p.z|0)==='B';
+ if(!R.tw&&near(p,R.x,R.z,1.3)){S.bw=undefined;p.path=[];S.trail=[{x:R.x,z:R.z}];p.ti=0;setObj();if(CN.down&&R.z>CAN.z1&&!S.bh){S.bh=true;toast('Bram: „Nie wieder Bäume, versprochen?“ Jetzt gemeinsam zum Dorf im Südosten.')}}}
+$('ruf').addEventListener('click',e=>{e.stopPropagation();if(!CAN||S.bw!=='wait'||S.over||paused||S.cine)return;sfx('owl',ryn.x,ryn.z,.8);canCall();toast('Ryn ruft leise wie eine Eule. Bram kommt!')});
 /* ---------- Zu zweit: Wechsel, Klopfen, Wagen, Gitter (Mission 9) ----------
    „ryn“ ist im ganzen Spiel die gesteuerte Figur. Beim Wechsel tauschen ryn und bram einfach ihren kompletten Inhalt (Ort, Modell, Bewegung);
    isB sagt, wer gerade Bram ist. Deshalb funktionieren Kamera, Tippen, Wachen und Ton ohne Sonderfälle. job = Arbeit am Ort, läuft auch nach dem Wechsel weiter. */
@@ -2060,7 +2154,7 @@ function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.leng
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 const sees=(g,o,body)=>FEST&&o===ryn&&!body&&masked(g)?0:seesRaw(g,o,body);
-function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8||o.raft)return 0;if(!body&&o.hid&&(d>1.5||o.bed&&g.state!=='alert'))return 0;
+function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8||o.raft||!body&&o.hid&&(o.tw||CAN&&o===bram&&S.bw==='wait'))return 0;/* Krone und Brams Wartebusch: völlig sicher */if(!body&&o.hid&&(d>1.5||o.bed&&g.state!=='alert'))return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA))return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
  if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.sw)r*=.6;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
@@ -2077,7 +2171,7 @@ function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0)
 /* Wachen gehen nie durchs Wasser; auf Verfolgung dürfen sie bei Niedrigwasser in den Kanal */
 function upGuard(g,dt){if(g.def.boat){if(!S.over)upBoat(g,dt);return}MOV=KAN&&(g.state==='alert'||g.state==='investigate'||inWat(g.x,g.z))?2:1;upGuard1(g,dt);MOV=0}
 function upGuard1(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)return;const D=g.def,sp=(g.state==='alert'?(EASY?2.4:2.9):g.state==='investigate'?1.8:1.25)*(S.alarm?1.2:1)*(D.knight?.8:1);g.v=sp;
- let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*dt);g.last={x:o.x,z:o.z};break}}
+ let seen=null;for(const o of targets()){const v=sees(g,o);if(v){seen=o;g.meter=Math.min(1,g.meter+v*(o.tw?.5:1)*dt);/* nach oben schaut kaum jemand */g.last={x:o.x,z:o.z};break}}
  if(seen===ryn&&ryn.cl&&ryn.cl.ph!=='top'&&g.meter>=1){S.spotted++;finish(false,'Eine Wache hat dich am Seil entdeckt – dort konntest du weder fliehen noch dich verstecken.');return}
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;sfx('horn');finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
@@ -2086,7 +2180,7 @@ function upGuard1(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)retu
  else if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
-  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<(o.sw?1.5:.7)){finish(false,o===ryn&&o.sw?'Eine Wache hat dich mit dem Spieß aus dem Wasser gefischt.':DUO?'Eine Wache hat '+nm(o)+' gestellt.':o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
+  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<(o.sw?1.5:o.tw?1:.7)&&!(o.tw&&(o.hid||g.state!=='alert'))&&!(o.bed&&CAN)){finish(false,o===ryn&&o.tw?'Eine Wache hat dich mit dem Speer vom Ast geholt.':o===ryn&&o.sw?'Eine Wache hat dich mit dem Spieß aus dem Wasser gefischt.':DUO?'Eine Wache hat '+nm(o)+' gestellt.':o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
   if(done&&!seen&&g.lost>(EASY?.2:.6)||EASY&&!seen&&g.lost>2.5){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
  if(g.meter>.3){if(!g.sus)sfx('sus',g.x,g.z,.9);g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
@@ -2118,7 +2212,7 @@ function upClimb(dt){const R=ryn,C=CLIMB,c=R.cl;R.path=[];R.intent=null;R.runnin
    if(!S.got){S.got=true;sfx('chime',undefined,undefined,.8);C.item.visible=false;setObj();if(DUO)S.cine={t:0,k:'rope',x:23.6,z:2.2,end:4.6};toast(M.gotMsg)}}}
  if(c.ph==='top'){R.hid=true;R.moving=false}
  if(c.ph==='down'){R.y0=Math.max(0,C.h-c.t*CL_DN);R.hid=false;R.moving=true;if(R.y0<=0){R.cl=null;R.y0=0;R.x=C.x;R.z=C.z;R.moving=false}}}
-function upRyn(dt){const R=ryn,it=R.intent;if(S.ride)return;if(R.cl){upClimb(dt);return}
+function upRyn(dt){if(CAN&&upCan(dt))return;const R=ryn,it=R.intent;if(S.ride)return;if(R.cl){upClimb(dt);return}
  if(it){
   if(it.k==='ko'){const g=it.g;if(g.down)R.intent=null;else if(Math.hypot(g.x-R.x,g.z-R.z)>6){R.intent=null;R.path=[];toast('Die Wache ist dir davongelaufen.')}else{it.rp-=dt;if(it.rp<=0){it.rp=.25;R.path=pathNear(R.x,R.z,g.x,g.z)||R.path}
    if(Math.hypot(g.x-R.x,g.z-R.z)<.9&&g.def.knight){R.intent=null;R.path=[];sfx('clang',g.x,g.z);S.spotted++;g.a=Math.atan2(R.x-g.x,R.z-g.z);finish(false,'Dein Schlag prallt an der Rüstung ab – der Ritter packt dich am Kragen.');return}
@@ -2134,18 +2228,18 @@ function upRyn(dt){const R=ryn,it=R.intent;if(S.ride)return;if(R.cl){upClimb(dt)
  /* Ohne Schleuder zur Sperre: rechtzeitig warnen (die Turmwachen sehen Ryn an den hohen Fackeln sofort) */
  if(CHEST&&!S.sling){const near=torches.some(t=>t.high&&t.lit&&Math.hypot(t.x-R.x,t.z-R.z)<6);if(near&&!S.slingWarn){S.slingWarn=true;toast('Halt! Ohne Schleuder kommst du an den hohen Fackeln nicht vorbei. Hol sie zuerst aus Brams Truhe – folge dem goldenen Pfeil.')}else if(!near&&!torches.some(t=>t.high&&Math.hypot(t.x-R.x,t.z-R.z)<8))S.slingWarn=false}
  plankStop(R);stepPath(R,KAN?kanSpeed(R):DUO?duoSpeed(R):R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
- R.running=R.run&&R.moving;R.hid=(DUO?'Bxi':'Bvs').includes(tile(R.x|0,R.z|0))||KAN&&(tile(R.x|0,R.z|0)==='u'||R.dive&&!R.moving&&torchL(R.x,R.z)<=.8);
+ R.running=R.run&&R.moving;R.hid=(DUO?'Bxi':'Bvs').includes(tile(R.x|0,R.z|0))||KAN&&(tile(R.x|0,R.z|0)==='u'||R.dive&&!R.moving&&torchL(R.x,R.z)<=.8);if(CAN)R.bed=R.hid;/* die Laternen laufen dicht an den Büschen vorbei: Büsche sind hier so sicher wie ein Bett */
  /* Schreibtisch des Vogts: Notizen im Vorbeigehen einstecken */
  if(DESK&&!BARR&&!S.got&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45){S.got=true;DESK.item.visible=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  /* Rennen ist laut – außer auf Teppich */
  if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~'){const cl=BARR&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tile((R.x|0)+a,(R.z|0)+b)==='r');if(cl)sfx('kstep',R.x,R.z,1.2);noise(R.x,R.z,cl?5.5:R.isB?3.6:2.6)}}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(DUO){if(duoStep()===4&&near(bram,R.x,R.z,3))finish(true);else if(!S.exitHint&&S.t>20){S.exitHint=true;toast(duoStep()===4?nm(bram)+' fehlt noch – hol '+(bram.isB?'ihn':'sie')+' her.':M.exitHint)}}else if(KAN?KS.gop:SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint&&(!KAN||S.got)){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
-function upBram(dt){if(DUO){upBuddy(dt);return}const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
+ if(tile(R.x|0,R.z|0)==='E'){if(DUO){if(duoStep()===4&&near(bram,R.x,R.z,3))finish(true);else if(!S.exitHint&&S.t>20){S.exitHint=true;toast(duoStep()===4?nm(bram)+' fehlt noch – hol '+(bram.isB?'ihn':'sie')+' her.':M.exitHint)}}else if(KAN?KS.gop:SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint&&(!KAN||S.got)){S.exitHint=true;toast(CAN&&S.bw==='wait'?'Bram wartet noch auf der anderen Seite. Ruf ihn mit dem Knopf „Bram rufen“.':bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
+function upBram(dt){if(DUO){upBuddy(dt);return}const p=bram,R=ryn;p.moving=false;if(!p.freed)return;if(CAN&&S.bw){canBram(dt);return}
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
   if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}
- if(p.moving)turn(p,p.ta,12,dt);p.hid=tile(p.x|0,p.z|0)==='B';p.running=R.running}
+ if(p.moving)turn(p,p.ta,12,dt);p.hid=tile(p.x|0,p.z|0)==='B';p.running=R.running;if(CAN){p.bed=!p.moving&&R.bed&&!R.moving&&near(R,p.x,p.z,1.7);if(p.bed)p.hid=true}/* duckt sich zu Ryn */}
 /* Geschosse der Schleuder: Stein = Geräusch am Aufschlag (Wachen im Umkreis von 5 Feldern gehen nach oder schauen hin);
    Wasser-Tonkugel = zerplatzt an der Fackel und löscht sie (auch hohe Fackeln), daneben nur ein Platscher */
 function upProj(dt){for(const s of S.proj){s.t+=dt/.55;const t=Math.min(1,s.t);s.m.position.set(s.ax+(s.bx-s.ax)*t,s.y0+(s.ey-s.y0)*t+Math.sin(Math.PI*t)*2.2,s.az+(s.bz-s.az)*t);
@@ -2254,7 +2348,7 @@ function ambStart(){const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;c
 const AMB={px:null,pz:0,acc:0,rope:0};
 function ambTick(dt){if(!AC||paused||AC.state!=='running')return;musTick();if(!SNDON)return;const R=ryn;
  /* Ryns Schritte: Gras/Erde leise, Pflaster etwas lauter, Rennen deutlich lauter */
- if(R.sw||R.raft){if(R.sw&&R.moving){AMB.acc+=dt;if(AMB.acc>.85){AMB.acc=0;sfx('swim',undefined,undefined,R.running?.8:.35)}}}else if(AMB.px!==null&&!R.cl){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||c==='~'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
+ if(R.sw||R.raft){if(R.sw&&R.moving){AMB.acc+=dt;if(AMB.acc>.85){AMB.acc=0;sfx('swim',undefined,undefined,R.running?.8:.35)}}}else if(AMB.px!==null&&!R.cl&&!R.tw){const d=Math.hypot(R.x-AMB.px,R.z-AMB.pz);if(R.moving&&d<1){AMB.acc+=d;const st=R.running?.95:.62;if(AMB.acc>=st){AMB.acc=0;const c=tile(R.x|0,R.z|0),soft=c===','||c==='B'||c==='~'||FOREST&&c!=='p';sfx('step',undefined,undefined,R.running?.85:.5,R.running,soft)}}}
  AMB.px=R.x;AMB.pz=R.z;
  /* Wachen hört man kommen (leise Schritte mit Klirren der Ausrüstung) */
  for(const g of guards){if(g.down||!g.moving||g.y0)continue;const d=Math.hypot(g.x-(g.spx??g.x),g.z-(g.spz??g.z));g.spx=g.x;g.spz=g.z;g.sacc=(g.sacc||0)+(d<1?d:0);
@@ -2277,7 +2371,7 @@ function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – vo
 /* nur wenn die Riegelseite wirklich nah ist – sonst liefe Ryn auf einem langen Umweg los */
 function walkable_inside(D){const p=path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5);return !!p&&p.length<13}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
-function doorBtn(){const D=S.over||ryn.cl||DUO?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
+function doorBtn(){if(CAN)$('ruf').hidden=!(S.bw==='wait'&&CN.down&&!ryn.tw&&!S.over&&!S.cine&&ryn.z>CAN.z0);const D=S.over||ryn.cl||DUO?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
 function doorNotice(g){if(DUO||g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||AUTOD&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
  const cx=D.i+.5,cz=D.j+.5,d=Math.hypot(cx-g.x,cz-g.z);if(d>7||d<.4)continue;const an=Math.atan2(cx-g.x,cz-g.z);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)+.15)continue;if(ray(g.x,g.z,an,d)<d-.6)continue;
@@ -2311,7 +2405,7 @@ $('lock').addEventListener('pointerup',e=>{if(e.target.id!=='lkx')tryPin()});
 $('lkx').addEventListener('click',()=>closeLock('Zurückgezogen – die eingerasteten Stifte bleiben drin.'));
 
 /* ---------- end ---------- */
-function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;sfx(win?'win':'lose');
+function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=$('ruf').hidden=true;sfx(win?'win':'lose');
  if(win){DONE[MI]=true;try{localStorage.setItem('nk-done',JSON.stringify(DONE))}catch(_){}}
  setTimeout(()=>{$('eh').textContent=win?'Entkommen!':'Erwischt!';$('es').textContent=win?M.win:reason;
   /* Geschichte geht weiter: Abschlusstext und Knopf zur nächsten Mission */
@@ -2328,7 +2422,7 @@ function finish(win,reason){if(S.over)return;S.over=true;$('doorb').hidden=true;
 
 /* ---------- hud ---------- */
 let hudCache={};
-function hud(){const al=guards.some(g=>g.state==='alert'),fb=S.disg&&forb(ryn.x,ryn.z)&&!ryn.hid,st=al?'Entdeckt!':ryn.raft?'Unter der Plane':ryn.dive?(ryn.hid?'Getaucht':'Im Licht sichtbar!'):ryn.hid?'Versteckt':S.wet>0?'Nass – Spuren!':S.disg?(S.blown>0?'Kleid erkannt!':fb?'Hier verboten!':ryn.running?'Rennen fällt auf!':'Verkleidet'):S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al||ryn.dive&&!ryn.hid?'bad':ryn.hid?'good':S.disg?(fb||S.blown>0||ryn.running?'bad':'good'):'';
+function hud(){const al=guards.some(g=>g.state==='alert'),fb=S.disg&&forb(ryn.x,ryn.z)&&!ryn.hid,st=al?'Entdeckt!':ryn.tw&&!ryn.hid?'Auf dem Ast – sichtbar':ryn.raft?'Unter der Plane':ryn.dive?(ryn.hid?'Getaucht':'Im Licht sichtbar!'):ryn.hid?'Versteckt':S.wet>0?'Nass – Spuren!':S.disg?(S.blown>0?'Kleid erkannt!':fb?'Hier verboten!':ryn.running?'Rennen fällt auf!':'Verkleidet'):S.alarm?'Alarmbereitschaft':'Unentdeckt',cl=al||ryn.dive&&!ryn.hid?'bad':ryn.hid?'good':S.disg?(fb||S.blown>0||ryn.running?'bad':'good'):'';
  if(hudCache.st!==st){hudCache.st=st;$('st').textContent=st}if(hudCache.cl!==cl){hudCache.cl=cl;$('st').className=cl}
  const sc=S.stones+'/'+S.water;if(hudCache.sc!==sc){hudCache.sc=sc;$('sc').textContent=S.stones;$('wc').textContent=S.water;$('stone').style.opacity=S.stones?1:.45;$('water').style.opacity=S.water?1:.45}}
 
@@ -2358,7 +2452,7 @@ function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
- if(KAN&&kanTap(sx,sy,dbl,u))return;if(DUO&&duoTap(sx,sy,dbl,u))return;
+ if(CAN&&canTap(sx,sy,dbl,u))return;if(KAN&&kanTap(sx,sy,dbl,u))return;if(DUO&&duoTap(sx,sy,dbl,u))return;
  const hs=hideAt(sx,sy);
  for(const g of guards){if(g.down||hs&&M.nohit)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
   if(M.nohit){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;toast('Nicht hier! Fehlt morgens ein Soldat, ändert der Hauptmann den Plan. Nur schleichen.');return}
@@ -2453,7 +2547,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()
 
 /* ---------- loop ---------- */
 let last=performance.now();
-function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
+function frame(now){const rdt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;AT+=rdt;
  /* Spielfeldgröße geändert (Adressleiste, Drehen)? Dann neu einstellen. Verrutschte Seite zurückschieben. */
  /* Spielfeldgröße höchstens 4× pro Sekunde nachführen (am iPhone ändert sie sich beim Wischen ständig durch die Adressleiste;
     jedes Neueinstellen kostet viel Zeit → ruckeliges Verschieben) */
@@ -2466,7 +2560,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(S.cine&&!paused)cineTick(rdt);
  else if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);upDuo(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
- pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);duoDraw(rdt);
+ pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);duoDraw(rdt);canDraw(rdt);
  if(DUO){for(const o of[ryn,bram])if(o.mixer){const v=duoSpeed(o)*(o.job&&o.job.k==='cart'?.5:1);animChar(o,rdt,!o.moving?'idle':o.running?'run':'walk',{walk:o.moving?v:0,run:v})}}
  else if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer&&!DUO){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
@@ -2492,13 +2586,13 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  /* Nach dem Verschieben bleibt die Karte stehen (Laufwege beobachten, zielen), bis Ryn gut ein Feld weitergelaufen ist */
  if(manual&&(ryn.cl&&ryn.cl.ph!=='top'||S.over||Math.hypot(ryn.x-manual.x,ryn.z-manual.z)>1.5))manual=0;
  if(!manual||S.cine){const k=Math.min(1,rdt*3),o=S.cine||ryn;target.x+=(o.x-target.x)*k;target.z+=(o.z-target.z)*k}
- target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=(!ryn.cl||ryn.cl.ph==='top')&&!ryn.raft;
+ target.y+=((ryn.y0||0)*.8-target.y)*Math.min(1,rdt*3);ryn.ring.visible=(!ryn.cl||ryn.cl.ph==='top')&&!ryn.raft&&!ryn.tw;
  if(CLIMB&&CLIMB.mark.visible)CLIMB.mark.material.opacity=.3+.25*Math.sin(AT*3);
  forgeUpd();chestUpd();chestArrow();
- SEE.value.set(ryn.x,.6,ryn.z);
+ SEE.value.set(ryn.x,.6+(ryn.tw?ryn.y0:0),ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={DUO,DU,LAT,HIDES,duoSwap,duoKnock,duoFollow,duoDrop,duoStep,get PEND(){return PEND},KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={CAN,CN,CTR,canCall,canStep,DUO,DU,LAT,HIDES,duoSwap,duoKnock,duoFollow,duoDrop,duoStep,get PEND(){return PEND},KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
  step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);upDuo(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};

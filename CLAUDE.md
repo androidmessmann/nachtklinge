@@ -88,6 +88,16 @@ Entscheidungen des Besitzers (17.12.2026):
 - Testhilfe: mit `#test` gibt es `NK.step(n)` = n×0,05 s Spielzeit im Zeitraffer (Vorschau-Tab läuft sonst sehr langsam).
 - Noch offen: Schwierigkeit vom Besitzer prüfen lassen (Ziel: nur leicht schwerer als Mission 1); hohes Gras; Texttafel mit Bild zwischen den Missionen.
 
+### Mission 2, 2. Fassung mit Baumweg (23.12.2026, noch nicht vom Besitzer getestet)
+- Anlass: Besitzer und Tochter finden alle Missionen „prima, außer dem Nachtwald … langweilig“. Konzept angenommen („Ja, das finde ich gut“), ausdrücklich **ohne** Ryn/Bram-Wechselknopf (bleibt Besonderheit von Mission 9). Alte Fassung: Commit c6fdedb.
+- Karte jetzt 28×25 (`tools/waldkarte.py`): Schlucht (Zeichen `%`, Reihen 13–15) quer durch den Wald, `=` Klappbrücke, `1` Kletterbaum, `!` Seilpfosten. Werte in `canopy:{…}`, Code in den Blöcken „Baumweg über die Schlucht“ (`canTile`, `canBuild`, `canDraw`; Ablauf `canTap`, `upCan`, `canBram`).
+- Ablauf: Kletterbaum antippen → Bram duckt sich in den Busch (`S.bw='wait'`, dort findet ihn niemand) → Ryn von Krone zu Krone (Krone völlig sicher, Ast sichtbar, aber nur halb so schnell entdeckt) → Seil lösen → Kamerafahrt, Brücke kracht, Geräusch 7 Felder → Knopf `#ruf` „Bram rufen“. Kehrt Ryn vorher zurück, folgt Bram wieder.
+- Büsche sind in dieser Mission so sicher wie ein Bett (Laternen laufen dicht vorbei); am Versteck duckt sich Bram neben Ryn mit. Torwache schaut jetzt auch 5 s zum Dorf.
+- Messung Normal blind (20 Startzeiten): Äste 100/80/90 %, Abstieg 80, Seil 75, Rufen 90, Weg zum Dorfrand 70, an der Torwache vorbei 20 (Fenster ~6 s, der kniffligste Teil), Ausgang 85. Entspannt 73–100 %. Alle drei Nordwege mit Abwarten durchspielbar. `tools/waldtest.js`: `seg2`, `wer2`, `sitz2`, `runde2`, `fuzz2`.
+- Lehre: Hohe Kronen verdecken Dinge schräg dahinter (etwa 2 Felder nach Nordwesten) – wichtige Ziele nie dorthin stellen.
+- Offen: Test des Besitzers; evtl. Nebel; Idee Suchhund für später.
+- Mission 9 hat der Besitzer am 23.12.2026 auf Normal geschafft („Dieses Mal hat alles gepasst“).
+
 ## Bildtafeln (17.12.2026)
 - `img/burghof.jpg`, `img/wald.jpg`, `img/dorf.jpg` (Higgsfield Seedream, je ~1,5 Credits, Ryn-Konzept d8be8433-6257-44ff-ba56-2f3e4b387cce und Bram-Konzept 8c0ff86b-7f1e-4a5a-93f5-2870652c8f27 als Vorlage; Jobs 726064d6 / b4c94e6e / 5f7bf794; auf 960 px JPEG verkleinert).
 - In `MISSIONS`: `img` = Bild oben auf der Startkarte, `outImg` = Vorschau auf die nächste Mission auf der Siegkarte (Burghof → Wald, Wald → besetztes Dorf).
