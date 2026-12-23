@@ -287,6 +287,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - Lehre: Auch der **Startplatz** muss langes Stehen aushalten (Text lesen) – in Kapitel 2 und 3 lief anfangs eine Wache vorbei.
 - Offen: Test des Besitzers, Leistung am Handy, echtes Modell für Liora (~35–40 Credits), Bildtafeln (~2–3), Klang der Glocke.
 
+- **Erster Test des Besitzers (23.12.2026):** Kapitel 1 auf Normal im 2. Anlauf („nicht wirklich spannend. Aber ok“). Tochter auf Entspannt ganz durch. Drei Fehler, behoben (noch nicht vom Besitzer bestätigt):
+  - *Kapitel 2 leer:* beide Ablenkungen sofort gedrückt → alle Wachen weg, kamen nie zurück (Rückkehr nur, wenn beide im Versteck). Jetzt **nie beide zugleich** (Knopf gesperrt mit Erklärung), Rückkehr spätestens im übernächsten Raum. `bummel()` = Probe ohne Verstecken: 0 von 20 kommen durch. Lehre: Auch den faulsten Weg testen, nicht nur den vorgesehenen.
+  - *Meisterschloss:* ab dem vorletzten Stift Seite vergrößert, Flackern, nichts ging mehr. Vermutlich Doppeltipp-Zoom des iPhones beim schnellen Tippen (hier nicht nachstellbar); der eigene Gestenschutz sperrte das Zurückzoomen. Jetzt `touchend` abgefangen (alle Missionen), Zoom stellt sich selbst zurück. Roter Warnrand = `#lkr` mit Deckkraft statt neu gezeichnetem Schatten.
+  - *Diadem:* Ryn lief neben den Sockel. Jetzt zählt jeder Tipp rund um den Sockel, und steht sie davor, greift sie von selbst zu; Tausch 1,8 statt 2,4 s.
+- **Handy wird warm (Besitzer, 23.12.2026):** Mission 10 zeichnet nicht mehr als andere. Alle Missionen: Pixeldichte am Handy höchstens 1,7 statt 2, Schatten jedes zweite Bild, hinter Karten/Schloss nur 15 Bilder/s. Nächste Stufe falls nötig: 30 Bilder/s als Schalter „Akku sparen“.
+
 ### Konzept (angenommen am 23.12.2026)
 Wunsch: „Da müssen wir noch mal alles geben... Finaaaale!“
 - **Ziel:** das Sternendiadem holen, Liora befreien, zu dritt mit dem Boot hinaus. Ryn und Bram, Wechselknopf wie Mission 9.

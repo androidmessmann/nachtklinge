@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
 /* Schloss-Minispiel: verdeckt die Umgebung, die Welt läuft weiter; roter Rand = jemand kommt näher */
-#lock{position:fixed;inset:0;z-index:4;background:rgba(6,8,16,.94);display:grid;place-items:center;touch-action:none;transition:box-shadow .15s}
+#lock{position:fixed;inset:0;z-index:4;background:rgba(6,8,16,.94);display:grid;place-items:center;touch-action:none}#lkr{position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(255,60,50,.95);opacity:0;pointer-events:none;will-change:opacity}#lock .lk{position:relative}
 .lk{width:min(92vw,420px);text-align:center}.lk h2{margin:0;font:700 22px Georgia,serif;letter-spacing:.04em}.lk p{margin:6px 0;opacity:.85}
 #pins{display:flex;gap:20px;justify-content:center;height:230px;margin:18px 0 10px}
 .pin{position:relative;width:52px;background:#161a28;border:2px solid #3e4458;border-radius:12px;overflow:hidden}
@@ -111,7 +111,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="load">Nachtklinge wird geladen …</div>
 <canvas id="c" aria-label="Spielfeld bei Nacht in 3D"></canvas>
 <div id="flash"></div>
-<div id="lock" hidden><div class="lk"><h2>Brams Schloss</h2><p>Tippe, wenn der leuchtende Stift die goldene Linie berührt.</p><div id="pins"></div><p id="lkw"></p><button id="lkx" class="alt">Zurückziehen</button></div></div>
+<div id="lock" hidden><div id="lkr"></div><div class="lk"><h2>Brams Schloss</h2><p>Tippe, wenn der leuchtende Stift die goldene Linie berührt.</p><div id="pins"></div><p id="lkw"></p><button id="lkx" class="alt">Zurückziehen</button></div></div>
 <div id="top" class="hud">
   <div class="chip" id="obj"><b id="objn"></b><span id="objt"></span><div id="duoc"></div></div>
   <div class="row">
@@ -168,7 +168,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt class="duo m9">Heuwagen, Winde</dt><dd class="duo m9">antippen, wenn du Bram steuerst</dd>
       <dt class="coup" data-k="1">Im Wasser stillhalten</dt><dd class="coup" data-k="1">Ryn und Bram tauchen unter und sind unsichtbar</dd>
       <dt class="coup" data-k="2">Tür antippen</dt><dd class="coup" data-k="2">öffnen – sie bleibt offen, das fällt hier niemandem auf</dd>
-      <dt class="coup" data-k="2">Glocke · Pferde</dt><dd class="coup" data-k="2">locken je einmal Wachen fort, bis ihr beide im nächsten Raum im Versteck seid</dd>
+      <dt class="coup" data-k="2">Glocke · Pferde</dt><dd class="coup" data-k="2">locken je einmal Wachen fort, bis ihr beide im nächsten Raum im Versteck seid; nie beide zugleich</dd>
       <dt class="coup" data-k="3">Kurbel (Bram)</dt><dd class="coup" data-k="3">dreht der Reihe nach eine der drei Lichtwände weg</dd>
       <dt class="coup" data-k="3">Schatten</dt><dd class="coup" data-k="3">in den grün umrandeten Kreisen trifft Ryn kein Mondlicht</dd>
       <dt class="duo m9">Bewusstlose</dt><dd class="duo m9">wachen nach einer Weile auf. Bram kann sie ins Heu tragen, dort schlafen sie bis zum Morgen</dd>
@@ -702,8 +702,8 @@ const MISSIONS=[
   coup:{n:1,from:[[1.5,13.5],[.5,13.5]],goal:[[7.5,9.5],[12.5,4.5],[24.5,2.5]]}},
  {kap:'Die Ablenkungen',
   story:'Zwei dünne Schnüre hat Bram gestern durch die alten Rohre gezogen. An der einen hängt die große Glocke, an der anderen hängen die Riegel im Stall. „Jede hält genau einen Zug aus“, sagt er.',
-  text:'Durch die Halle, den Gang und den Vorraum zur Treppe hinab. Hier stehen zu viele Wachen, aber ihr habt zwei Ablenkungen: Glocke lockt die Wachen mit goldenen Punkten fort, Pferde die mit blauen. Sie bleiben weg, bis ihr beide im nächsten Raum im Versteck seid. Jede geht nur einmal. Wann, entscheidest du.',
-  goMsg:'Links unten: Glocke lockt die Wachen mit goldenen Punkten weg, Pferde die mit blauen. Beides geht nur einmal.',
+  text:'Durch die Halle, den Gang und den Vorraum zur Treppe hinab. Hier stehen zu viele Wachen, aber ihr habt zwei Ablenkungen: Glocke lockt die Wachen mit goldenen Punkten fort, Pferde die mit blauen. Sie bleiben weg, bis ihr beide im nächsten Raum im Versteck seid. Jede geht nur einmal und nie beide zugleich. Welche zuerst und wo, entscheidest du.',
+  goMsg:'Links unten: Glocke lockt die Wachen mit goldenen Punkten weg, Pferde die mit blauen. Jede geht nur einmal, nie beide zugleich.',
   win:'Über euch läuft die halbe Burg durcheinander. Vor euch führt die Treppe hinab.',exitHint:'',
   map:[
 "############################",
@@ -813,8 +813,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- renderer, camera, light ---------- */
 const cv=$('c'),renderer=new T3.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Math.min(innerWidth,innerHeight)<700?1.7:2));/* Handy: 1,7 statt 2 = gut ein Viertel weniger Bildpunkte, weniger Wärme */
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new T3.Scene();scene.background=new T3.Color(0x0b1226);scene.fog=new T3.Fog(0x0b1226,46,95);
 const cam=new T3.OrthographicCamera(-1,1,1,-1,.1,300),DIR=new T3.Vector3(1,1.35,1).normalize();
 let zoom=1,manual=0,VS=14;const target=new T3.Vector3(START.x,0,START.z),CX=W/2,CZ=H/2,SR=Math.max(17,Math.max(W,H)*.78);
@@ -824,7 +824,15 @@ let RW=0,RH=0;
 function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;RW=w;RH=h;renderer.setSize(w,h,false);VS=(w<h?14:11)/zoom;const a=w/h;cam.left=-VS*a/2;cam.right=VS*a/2;cam.top=VS/2;cam.bottom=-VS/2;cam.updateProjectionMatrix()}
 let RSAT=0;resize();addEventListener('resize',resize);
 /* Seite darf nie verrutschen oder per Zwei-Finger-Geste gezoomt werden (iPhone ignoriert user-scalable=no) – sonst stimmen Tipps nicht und Verschieben ruckelt */
-addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});const VV=window.visualViewport,vz=()=>VV&&VV.scale>1.02;for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(!vz())e.preventDefault()},{passive:false});
+/* Schnelles Tippen (Schloss knacken!) macht das iPhone sonst zum Doppeltipp-Zoom: Seite vergrößert, Tipps daneben, nichts ging mehr (Mission 10, 23.12.2026).
+   Deshalb: im Schloss und bei schnellen zweiten Tipps die Browser-Reaktion abschalten; Knöpfe lösen wir selbst aus. */
+let teT=-1e9,tmv=false;addEventListener('touchstart',e=>{if(e.touches.length===1)tmv=false},{passive:true});addEventListener('touchmove',()=>{tmv=true},{passive:true});
+document.addEventListener('touchend',e=>{const n=performance.now(),q=n-teT<450,el=e.target.closest?e.target:document.body;teT=n;if(!e.cancelable)return;
+ if(el.closest('#lock')&&el.id!=='lkx'){e.preventDefault();return}if(!q)return;const b=el.closest('button,a,input');e.preventDefault();if(b&&!tmv)b.click()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
+/* Ist die Seite doch einmal vergrößert: von selbst zurückstellen (Finger auseinander/zusammen geht dann auch) */
+if(VV){let vt=0;const vm=document.querySelector('meta[name=viewport]'),vc=vm.content;VV.addEventListener('resize',()=>{clearTimeout(vt);if(vz())vt=setTimeout(()=>{vm.content=vc.replace('maximum-scale=1','maximum-scale=1.001');setTimeout(()=>{vm.content=vc;scrollTo(0,0);resize()},60)},120)})}
 scene.add(new T3.HemisphereLight(0x5a70b8,0x141a2a,.42));
 const mobile=Math.min(innerWidth,innerHeight)<700;
 const moon=new T3.DirectionalLight(0x9fb4ff,.5);moon.position.set(CX-15,20,CZ-6);moon.target.position.set(CX,0,CZ);scene.add(moon,moon.target);
@@ -2330,7 +2338,7 @@ const bandOn=k=>CP.n===3&&!S.got&&S.mir!==k+1;
 /* Läuft jemand von selbst in eine helle Lichtwand? Dann vorher anhalten – ein falscher Tipp darf nie alles verderben */
 const cpBlk=(o,p)=>CP&&CP.n===3?CP.bands.findIndex((r,k)=>bandOn(k)&&(o.z|0)!==r&&((p.z|0)===r||(o.z-r-.5)*(p.z-r-.5)<0)):-1;
 function cpStop(o){if(!CP||CP.n!==3||!o.path.length)return;const k=cpBlk(o,o.path[0]);if(k<0)return;o.path=[];o.job=null;o.run=false;if(o===ryn&&!(S.bh>0)){S.bh=3;toast('Halt! Mondlicht. '+(o.isB?'Bram dreht die Lichtwand mit der Kurbel im Westen weg.':'Wechsle zu Bram: Er dreht die Lichtwand mit der Kurbel weg.'))}}
-function cpReset(){const st=S;Object.assign(st,{bell:0,horse:0,mir:0,key:false,pin:false,free:false,kp:0,gp:0,cp:0,fp:0,bh:0,spotted:CPS.sp,kos:CPS.ko,cz:0,sh:0});
+function cpReset(){const st=S;Object.assign(st,{bell:0,horse:0,mir:0,key:false,pin:false,free:false,kp:0,gp:0,gt:0,cp:0,fp:0,bh:0,spotted:CPS.sp,kos:CPS.ko,cz:0,sh:0});
  for(const g of guards){g.lv=null;g.kn=0;g.stored=false;g.g.visible=true;g.y0=0;if(g.spear)g.spear.visible=true}
  const F=CP.from;Object.assign(ryn,{job:null,cl:null,y0:0,x:F[0][0],z:F[0][1],sw:false,dive:false,bed:false,freed:true});Object.assign(bram,{x:F[1][0],z:F[1][1],freed:true,job:null,cl:null,y0:0,run:false,intent:null,sw:false,dive:false,bed:false});
  Object.assign(S,{follow:false,carry:null,kn:0,trail:[]});const fin=CP.n===4;$('duo').hidden=fin;$('coupb').hidden=CP.n!==2;for(const k of CP.doors||[]){const D=DOORS[k];D.unl=true;D.glow.visible=true}
@@ -2340,10 +2348,11 @@ function cpReset(){const st=S;Object.assign(st,{bell:0,horse:0,mir:0,key:false,p
  if(fin)finStart()}
 /* Glocke / Pferde */
 function cpLure(k){if(!CP||CP.n!==2||paused||S.over||S.cine)return;if(S[k]){toast(k==='bell'?'Die Schnur zur Glocke ist gerissen. Sie läutet nur einmal.':'Die Pferde sind schon draußen.');return}
+ const an=k==='bell'?'horse':'bell';if(S[an]===1){toast('Erst müssen die Wachen von '+(an==='bell'?'der Glocke':'den Pferden')+' zurück sein, sonst merken sie den Trick. Geht beide in den nächsten Raum und versteckt euch dort.');return}
  S[k]=1;S[k+'R']=Math.max(cpRoom(ryn),cpRoom(bram));if(k==='bell'){sfx('bell');setTimeout(()=>sfx('bell',undefined,undefined,.7),900)}else{sfx('neigh');setTimeout(()=>sfx('neigh',undefined,undefined,.8),700)}
  let n=0;for(const g of guards)if(g.def[k]&&!g.down&&g!==S.carry){n++;Object.assign(g,{lv:'out',state:'patrol',meter:0,sus:false,wait:0});g.path=path(g.x,g.z,g.def.out[0],g.def.out[1])||[]}
  if(!guards.some(g=>g.state==='alert'))S.slow=0;toast((k==='bell'?'Die große Glocke läutet! „Feuer im Turm?!“ ':'Die Pferde sind los! „Haltet sie auf!“ ')+'Die Wachen mit den '+(k==='bell'?'goldenen':'blauen')+' Punkten laufen hinaus. Sie bleiben weg, bis ihr beide im nächsten Raum im Versteck seid.');cpBtns()}
-function cpBtns(){for(const[k,id]of[['bell','bglo'],['horse','bpfe']]){const b=$(id);b.classList.toggle('used',S[k]===2);b.classList.toggle('run',S[k]===1);b.lastElementChild.textContent=S[k]===1?'läuft …':S[k]===2?'vorbei':k==='bell'?'Glocke':'Pferde'}}
+function cpBtns(){for(const[k,id]of[['bell','bglo'],['horse','bpfe']]){const b=$(id);b.classList.toggle('used',S[k]===2||!S[k]&&S[k==='bell'?'horse':'bell']===1);b.classList.toggle('run',S[k]===1);b.lastElementChild.textContent=S[k]===1?'läuft …':S[k]===2?'vorbei':k==='bell'?'Glocke':'Pferde'}}
 /* Fortgelockte Wachen: true = die normale Wache denkt gerade nicht */
 function cpGuard(g,dt){if(!CP)return false;if(CP.n===4)return true;if(!g.lv)return false;const D=g.def;g.v=3.2;
  if(g.lv==='out'){if(stepPath(g,3.2,dt)){g.lv='away';g.x=-40;g.z=-40;g.g.visible=false;if(g.spear)g.spear.visible=false}else turn(g,g.ta,9,dt);return true}
@@ -2371,7 +2380,7 @@ function cpTap(sx,sy,dbl,u){const R=ryn,B=R.isB,hit=(x,y,z,r)=>{const[px,py]=scr
  if(CP.n!==3)return false;const[dx,dz]=CP.door,c=CP.crank;
  if(!CQ.door.open&&(hit(dx+.5,.6,dz+.8,.8)||hit(dx+.5,1.1,dz+.8,.6))){if(B)return S.pin?say('Brams Schloss ist offen. Jetzt fehlt noch der Schlüssel. Den hat Ryn.'):to(dx+.5,dz+1.5,{k:'pins'});return S.key?say('Der Schlüssel hat gepasst. Jetzt fehlt noch das Meisterschloss. Das kann nur Bram.'):to(dx+.5,dz+1.5,{k:'key'})}
  if(hit(c[0]-.1,.95,c[1],.75)||hit(c[0],.3,c[1],.5)){if(B)return to(c[0],c[1],{k:'crank'});if(near(R,c[0],c[1],.6))return say('Die Kurbel ist zu schwer für Ryn. Das macht Bram.')}
- if(!S.got&&(hit(CQ.gem.x,1.1,1.5,.75)||hit(CQ.gem.x,.5,1.7,.6))){if(B)return say('Das Diadem holt Ryn. Bram ist zu langsam für das Mondlicht.');return to(CP.gem[0]-.5,CP.gem[1],{k:'gem'})}
+ const gg=S.got?null:ground(sx,sy);if(gg&&(hit(CQ.gem.x,1.1,1.5,1.1)||hit(CQ.gem.x,.5,1.7,1)||Math.abs(gg.x-CQ.gem.x)<1.9&&gg.z<3.3)){if(B)return say('Das Diadem holt Ryn. Bram ist zu langsam für das Mondlicht.');return to(CP.gem[0]-.5,CP.gem[1],{k:'gem'})}
  if(!S.free&&hit(CP.cell[0],.6,CP.cell[1]-.5,.85)){if(!S.got)return say('Die Stimme aus der Zelle: „Erst das Diadem. Bitte.“');if(B)return say('Den Schlüssel zur Zelle hat Ryn.');return to(CP.cell[0]-.5,CP.cell[1],{k:'cell'})}
  return false}
 function cpJob(o,dt){const J=o.job;if(!J||o.path.length)return;if(guards.some(g=>g.state==='alert')){o.job=null;return}
@@ -2380,14 +2389,16 @@ function cpJob(o,dt){const J=o.job;if(!J||o.path.length)return;if(guards.some(g=
  if(J.k==='pins'){o.job=null;face(D.i+.5,D.j+.5);if(o===ryn)openLock(D);return}
  if(J.k==='key'){face(D.i+.5,D.j+.5);S.kp+=dt/2;tick(.7,'clack',.4);if(S.kp>=1){S.key=true;o.job=null;sfx('pin',o.x,o.z);sfx('chime',undefined,undefined,.5);if(S.pin)opn();else toast('Klick! Der Zwilling passt. Jetzt Brams Meisterschloss: Wechsle zu ihm und tippe die Tür an.')}return}
  if(J.k==='crank'){face(o.x-1,o.z);const nx=S.mir%3+1,on=CP.bands[S.mir-1];if(S.mir&&[ryn,bram].some(q=>(q.z|0)===on)){o.job=null;toast('Warte! '+nm(Rm())+' steht noch mitten in der Lücke.');return}S.cp+=dt/1.8;tick(.4,'chain',.6);if(S.cp>=1){S.cp=0;S.mir=nx;o.job=null;sfx('clang',o.x,o.z,.4);S.cine={t:0,l:0,k:'mir',x:11.5,z:CP.bands[nx-1]+.5,end:3}}return}
- if(J.k==='gem'){face(CQ.gem.x,1.5);S.gp+=dt/(EASY?1.6:2.4);if(S.gp>=1){o.job=null;S.got=true;CQ.wt.visible=true;S.cine={t:0,l:0,k:'gem',x:11.8,z:3,end:15,beats:[5,10]}}return}
+ if(J.k==='gem'){face(CQ.gem.x,1.5);if(!S.gt){S.gt=1;toast('Ganz ruhig … Ryn tauscht das Diadem gegen das Gewicht.')}tick(.6,'clack',.3);S.gp+=dt/(EASY?1.4:1.8);if(S.gp>=1){o.job=null;S.got=true;CQ.wt.visible=true;S.cine={t:0,l:0,k:'gem',x:11.8,z:3,end:15,beats:[5,10]}}return}
  if(J.k==='cell'){face(CP.cell[0],CP.cell[1]-1);S.fp+=dt/(EASY?1.5:2.2);tick(.6,'clack',.4);if(S.fp>=1){o.job=null;S.free=true;S.cine={t:0,l:0,k:'free',x:20.5,z:13.6,end:19,beats:[4.5,9,14]}}}}
 /* Bild für Bild: Wasser, Verstecke, Ablenkungen, Mondlicht */
 function cpUp(dt){if(S.over||CP.n===4)return;S.kn=Math.max(0,S.kn-dt);S.bh=Math.max(0,S.bh-dt);cpJob(ryn,dt);cpJob(bram,dt);
  for(const o of[ryn,bram]){const c=tile(o.x|0,o.z|0),was=o.sw;o.sw=c==='a';if(o.sw!==was)sfx('swim',o.x,o.z,.8);if(o.sw){o.dt=o.moving?0:(o.dt||0)+dt;o.dive=o.dt>.25;o.hid=o.bed=o.dive;if(o.moving){S.sf=(S.sf||0)-dt;if(S.sf<=0){S.sf=1.3;sfx('swim',o.x,o.z,.35)}}}else{o.dive=false;o.bed='iv'.includes(c)||o===bram&&S.follow&&o.hid&&ryn.bed}
   o.y0+=((o.sw?-.62:0)-o.y0)*Math.min(1,dt*8)}
  const B=Bm(),c=S.carry;if(c){let ox=0,oz=0,oy=.25;if(c.hips&&fell(c)){const h=_c.setFromMatrixPosition(c.hips.matrixWorld);ox=h.x-c.g.position.x;oz=h.z-c.g.position.z;oy=h.y-c.g.position.y}c.x=B.x-clamp(ox,-1.5,1.5);c.z=B.z-clamp(oz,-1.5,1.5);c.y0=1.28-clamp(oy,0,1);c.a=B.a+Math.PI/2;if(!B.moving&&!B.path.length&&tile(B.x|0,B.z|0)==='v')duoDrop()}
- for(const k of['bell','horse'])if(S[k]===1&&ryn.hid&&bram.hid&&cpRoom(ryn)>S[k+'R']&&cpRoom(bram)>S[k+'R'])cpBack(k);
+ /* steht Ryn am Sockel, greift sie von selbst zu */
+ if(CP.n===3&&!S.got&&S.key&&S.pin){const r=Rm();if(!r.job&&!r.path.length&&Math.abs(r.x-CQ.gem.x)<1.7&&r.z<3.2)r.job={k:'gem'}}
+ for(const k of['bell','horse'])if(S[k]===1){const a=Math.min(cpRoom(ryn),cpRoom(bram))-S[k+'R'];if(a>1||a===1&&ryn.hid&&bram.hid)cpBack(k)}/* wer am Versteck vorbeiläuft: spätestens im übernächsten Raum sind sie zurück */
  if(CP.n===3&&!S.got&&S.key&&S.pin){let h=null;for(const o of[ryn,bram])if(o.z<10&&!SHADE.has((o.x|0)+','+(o.z|0)))for(const s of CP.spots)if(near(o,spotX(s),s.z,.95))h=o;S.sh=h?S.sh+dt:0;if(S.sh>(EASY?.4:.1)){S.spotted++;sfx('bell');finish(false,'Das Mondlicht hat '+nm(h)+' gestreift. Das Läutwerk weckt die ganze Burg.');return}}
  cpTurnUpd();$('swap').classList.toggle('warn',guards.some(g=>!g.down&&(g.meter>.15||g.state==='alert')&&g.last&&near(bram,g.last.x,g.last.z,1.5)&&!near(ryn,bram.x,bram.z,2)))}
 function cpDraw(dt){const n=CP.n,pu=.35+.25*Math.sin(AT*3);
@@ -2685,7 +2696,7 @@ function doorNotice(g){if(DUO||g.state==='alert'||g.def.tower)return;for(const k
 let LOCK=null;const PINF=[.5,.62,.74,.86,.98];
 function openLock(D){LOCK={D,n:D.pins,t:0,ph:PINF.map(()=>Math.random())};const P=$('pins');P.innerHTML='';P.style.gap=D.pins>3?'12px':'20px';
  for(let k=0;k<LOCK.n;k++){const e=document.createElement('div');e.className='pin';e.innerHTML='<b></b><i></i>';P.appendChild(e)}
- $('lkw').textContent='';$('lock').style.boxShadow='none';$('lock').hidden=false;ryn.path=[];setAim(false);lockDraw()}
+ $('lkw').textContent='';$('lkr').style.opacity=0;$('lock').hidden=false;ryn.path=[];setAim(false);lockDraw()}
 function closeLock(msg){if(!LOCK)return;LOCK=null;$('lock').hidden=true;if(msg)toast(msg)}
 const pinY=k=>{const u=LOCK.t*PINF[k]+LOCK.ph[k];return Math.abs((u%1)*2-1)};
 function lockDraw(){const D=LOCK.D,ps=$('pins').children;for(let k=0;k<LOCK.n;k++){const e=ps[k],set=k<D.set;e.classList.toggle('set',set);e.classList.toggle('act',k===D.set);e.lastChild.style.top=((set?.5:pinY(k))*100)+'%'}}
@@ -2697,7 +2708,7 @@ function lockTick(rdt){if(!LOCK)return;if(S.over){closeLock();return}LOCK.t+=rdt
  let look=false;for(const g of guards){if(g.down)continue;const d=Math.hypot(g.x-ryn.x,g.z-ryn.z);w=Math.max(w,clamp((7-d)/4.5,0,1)*(g.moving?1:.3),g.meter>.05?1:0);
   /* steht eine Wache still, warnt der Rand erst, wenn sie in Ryns Richtung schaut */
   if(d<7.5&&Math.abs(wrap(Math.atan2(ryn.x-g.x,ryn.z-g.z)-g.a))<(g.def.knight?KHA:HA)+.25){w=Math.max(w,.8);look=true}}
- const L=$('lock');L.style.boxShadow=w>0?`inset 0 0 ${30+90*w}px rgba(255,60,50,${((.35+.55*w)*(.75+.25*Math.sin(AT*(6+8*w)))).toFixed(2)})`:'none';
+ $('lkr').style.opacity=w>0?((.35+.55*w)*(.75+.25*Math.sin(AT*(6+8*w)))).toFixed(2):0;
  $('lkw').textContent=look?'Jemand schaut in deine Richtung!':w>.7?'Ganz nah! Zurückziehen?':w>.2?'Schritte … jemand kommt näher':'';
  if(guards.some(g=>g.state==='alert'))closeLock('Entdeckt! Du springst vom Schloss weg.')}
 $('lock').addEventListener('pointerup',e=>{if(e.target.id!=='lkx')tryPin()});
@@ -2891,7 +2902,9 @@ function frame(now){const rdt=Math.max(0,Math.min(.05,(now-last)/1000));last=now
  forgeUpd();chestUpd();chestArrow();
  SEE.value.set(ryn.x,.6+(ryn.tw?ryn.y0:0),ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
- renderer.render(scene,cam);requestAnimationFrame(frame)}
+ /* Strom sparen: Schatten nur jedes zweite Bild neu; hinter Karten und dem Schloss reichen 15 Bilder pro Sekunde (die Spieluhr läuft normal weiter) */
+ RN++;if(!(paused||LOCK)||RN%4===0||RP!==paused){renderer.shadowMap.needsUpdate=RN%2===0||RP!==paused;RP=paused;renderer.render(scene,cam)}requestAnimationFrame(frame)}
+let RN=0,RP=null;
 if(location.hash==='#test')window.NK={CP,CQ,KAP,LIO,VGT,cineTick,cpLure,cpTurn,cpRoom,spotX,duoSpeed,CAN,CN,CTR,canCall,canStep,DUO,DU,LAT,HIDES,duoSwap,duoKnock,duoFollow,duoDrop,duoStep,get PEND(){return PEND},KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */

@@ -69,3 +69,10 @@ function runde2(lure='',l2=''){RST(0);const R=[],st=()=>N.guards.map(g=>g.lv?g.l
  const geh=(...P)=>{for(const q of P){R.push(q+': '+weg(q[0],q[1],{end:q[0]===23.5}));step(3);R.push(z())}};
  if(lure){N.cpLure(lure);cine();step(10)}geh([1.5,9.5],[1.5,5.5],[10.5,2.5]);R.push('Tür 1: '+tuer('11,3'));geh([10.5,2.5],[12.5,1.5]);if(l2){N.cpLure(l2);cine();step(10)}geh([16.5,7.5],[16.5,12.5]);R.push('Tür 2: '+tuer('17,14'));geh([16.5,12.5],[18.5,15.5],[26.5,9.5],[26.5,4.5],[23.5,1.5]);return R}
 Object.assign(window,{runde2})
+/* Schlenderprobe: beide Knöpfe sofort drücken und ohne Verstecken durchlaufen – wie viele von n Startzeiten kommen an? (soll wenig sein) */
+function bummel(n=20){let g=0;const wo={};for(let k=0;k<n;k++){RST(k*2.3);const b=N.S.spotted;for(const q in N.DOORS)N.DOORS[q].open=true;N.S.follow=true;N.cpLure('bell');cine();N.cpLure('horse');cine();step(6);
+ for(const[x,z]of[[10.5,3.5],[14.5,3.5],[14.5,14.5],[18.5,14.5],[23.5,13.5],[23.5,1.5]]){if(N.S.over)break;N.go(x,z);idle();step(1.5)}
+ const s=N.S.spotted>b||N.S.over&&N.ryn.z>3;if(!s)g++;else{const r=N.ryn.x<11.5?'Halle':N.ryn.x<17.5?'Gang':'Vorraum';wo[r]=(wo[r]||0)+1}}return[g+'/'+n,wo]}
+/* Diadem: Tipps rund um den Sockel */
+function gemtipps(){let ok=0,n=0,bad=[];for(let a=-1.5;a<=1.5;a+=.5)for(let b=0;b<=1.6;b+=.4){RST(0);N.guards.forEach(q=>Object.assign(q,{down:true,found:true,downT:1e9,stored:true}));Object.assign(N.S,{key:true,pin:true,mir:3});N.CQ.door.open=true;N.S.follow=false;N.ryn.x=10.5;N.ryn.z=5.5;draw(40);const p=N.scr(N.CQ.gem.x+a,b>1?1.2:0,1.5+(b>1?.1:b));N.tap(p[0],p[1]);n++;const J=N.ryn.job;if(J&&J.k==='gem')ok++;else bad.push([a,b])}return[ok,n,bad]}
+Object.assign(window,{bummel,gemtipps})
