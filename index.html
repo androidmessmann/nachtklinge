@@ -542,7 +542,7 @@ const MISSIONS=[
    [10.5,11.5,.8,'h',0x8a5a2a],[11.5,12.5,-2.3,'d',0x3f7a8c],[20.5,11.5,-.3,'d',0x7a4a9a],[20.5,13.5,Math.PI-.2,'h',0x7a3030],[17.5,7.5,-2.4,'h',0x47658f],[13.5,7.5,2.4,'d',0xc06a4a]]},
  decor(){wallTorch(12.5,1,1.6,[0,1]);wallTorch(22.5,1,1.6,[0,1]);festDecor()}},
 /* Mission 7: Schlafende, knarrende Dielen, Schnarcher als Geräuschdeckung, Dienstplan nur abschreiben. Karte: tools/kasernenkarte.py */
-{name:'Die Kaserne',img:'img/kaserne.jpg',
+{name:'Die Kaserne',img:'img/kaserne.jpg',outImg:'img/kanal.jpg',
  story:'„Den Dienstplan stehlen? Dann schreibt der Hauptmann morgen einen neuen“, brummt Bram und drückt Ryn Papier und Kohlestift in die Hand. „Schreib ihn ab. Und rühr keinen der Männer an – niemand darf merken, dass du da warst.“',
  text:'Schleich dich durch den Schlafsaal und die Wachstube zum Hauptmann und schreib den Dienstplan ab. Die hellen Dielen knarren: Beim ersten Knarren wird ein Schläfer unruhig, beim zweiten ist er wach. Solange einer laut schnarcht oder die Würfelspieler jubeln, hört dich im farbigen Kreis niemand. Ryn hält vor den Dielen von selbst an – warte auf den richtigen Moment und tipp dann weiter. In einem leeren Bett hält dich jeder für einen schlafenden Soldaten.',
  obj:['Schreib in der Stube des Hauptmanns den Dienstplan ab','Zurück zum Ausgang im Südwesten – durch die Waffenkammer oder den Schlafsaal'],
@@ -585,7 +585,7 @@ const MISSIONS=[
   cheer:{x:21,z:11,per:12,on:5,r:6}},
  decor(){wallTorch(17.5,6,1.6,[0,1])}},
 /* Mission 8: zwei Wasserstände, tauchen mit Schilfrohr, nasse Spuren, Bootswache, Zelle, Floßfahrt. Karte: tools/kanalkarte.py */
-{name:'Die Kanäle',beta:true,
+{name:'Die Kanäle',img:'img/kanal.jpg',outImg:'img/ablenkung.jpg',
  story:'„Den Kanal haben sie vor meiner Zeit zugemauert – dachte ich“, murmelt Bram über dem Grundriss. „Zwei Schleusenräder, ein Wassertor. Wenn du das aufbekommst, haben wir einen Weg hinein, an den niemand denkt.“ Ryn schneidet sich ein Schilfrohr. „Und eine Zelle, von der niemand spricht.“',
  text:'Dein Auftrag: Öffne das alte Wassertor, damit ihr einen geheimen Weg in die Burg habt – und finde heraus, wer in der Zelle sitzt. Schwimm dazu durch den Hauptkanal hinein. Hältst du im tiefen Wasser still, taucht Ryn unter und atmet durch ein Schilfrohr – solange du willst. Nur direkt im Fackelschein sieht man dich auch dort. Nach dem Schwimmen hinterlässt du einige Sekunden nasse Spuren, denen Wachen folgen; am Feuer trocknest du sofort. Mit dem Schleusenrad senkst du das Wasser: Dann läufst du auf dem Grund und kommst durch den Durchlass im Osten, kannst aber nicht mehr tauchen.',
  obj:['Schwimm hinein und dreh das Schleusenrad','Geh durch den trockenen Kanal und den Durchlass im Osten zur geheimen Zelle','Öffne das Wassertor: Dreh das zweite Rad neben der Zelle','Das Tor ist offen! Tipp auf das Floß und lass dich hinaustreiben'],
@@ -624,7 +624,7 @@ const MISSIONS=[
  canal:{river:14,keeper:1,raft:[5.2,4.85],route:[[20,4.85],[20,15.3],[1.2,15.3],[-2.5,15.3]],
   lines:['Hinter dem Gitter summt eine Frau. Ryn bleibt stehen. Das Schlaflied … ihre Mutter hat es gesungen.','„Du kennst es“, flüstert die Stimme. Eine Hand legt sich um den Gitterstab.','Ryn tastet nach dem Schloss. Kein Dietrich der Welt passt hier hinein.']},
  decor(){wallTorch(11,13,1.05,[0,1]);wallTorch(13.5,1,1.6,[0,1])}},
-{name:'Die Ablenkung',beta:true,
+{name:'Die Ablenkung',img:'img/ablenkung.jpg',
  story:'„Eine Glocke, die die halbe Grafschaft weckt, und zwei Pferde, die nichts mehr hält“, zählt Bram auf. „Wenn beides gleichzeitig losgeht, schaut niemand mehr zur Schatzkammer.“ Er nimmt seinen Hammer vom Haken. „Diesmal komme ich mit. Allein bekommst du das Gitter nicht hoch.“',
  text:'Ihr seid zu zweit! Mit dem runden Knopf rechts wechselst du zwischen Ryn und Bram. Wer gerade nicht dran ist, wartet – im Versteck ist er sicher. Bereitet zwei Ablenkungen vor: Lockert die Riegel der beiden Pferdeboxen und bindet ein Seil an die große Glocke im Turm. Bram lockt Wachen mit seinem Hammer an, schiebt den Heuwagen als Deckung und hält das Fallgitter hoch, bis Ryn drinnen den roten Hebel umlegt. Ryn schleicht, klettert und schlägt nieder – aber die Hofwachen gehen zu zweit, und Ritter sind nicht zu knüppeln. Wird einer von euch gefasst, ist die Mission verloren.',
  obj:['Bram lockt die Torwache weg, Ryn öffnet innen die Seitentür','Lockert die Riegel der zwei Pferdeboxen im Stall','Fallgitter öffnen: Bram an die Winde, Ryn drinnen an den Hebel','Bram lockt den Ritter weg, Ryn klettert zur Glocke','Beide durch die Seitentür und auf dem Weg nach Osten hinaus'],

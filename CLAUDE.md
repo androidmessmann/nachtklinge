@@ -203,12 +203,13 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Bildtafel** `img/kaserne.jpg` (23.12.2026, Job 120301b7…, ein Bild), auch Vorschau nach Mission 6. „Vorschau“-Schild entfernt. Eine eigene Schlafbewegung ist nicht nötig (Soldaten liegen unter der Decke).
 - Noch offen: neuen Jubel und Knarren vom Besitzer bestätigen lassen.
 
-## Mission 8 „Die Kanäle“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, erster Test bestanden)
+## Mission 8 „Die Kanäle“ (23.12.2026, vom Besitzer geschafft, mit Bildtafel)
 - Konzept (unten) vom Besitzer angenommen („Ja, Rohfassung bauen“). Keine Credits verbraucht, noch keine Bildtafel.
 - Karte 28×17 aus `tools/kanalkarte.py`. Zeichen: `a` Kanal, `E` = Kanalmündung (Wasser), `y` Wassertor, `o` Durchlass und `u` Rohr (nur bei Niedrigwasser), `m` Schleusenrad, `c` Zelle, `n` Uferkante.
 - Code: Blöcke „Kanäle (Mission 8)“ (Aussehen) und „Kanäle: Wasser, Spuren, Schleusen, Boot, Zelle, Floß“ (`upKan`, `upBoat`, `upRide`, `kanDraw`, `kanTap`), Werte in `canal:{…}`. `KS.low`/`KS.gop` = Wasserstand/Tor. `MOV` sagt `walk()`, wer den Weg sucht (Wachen nie durchs Wasser, auf Verfolgung bei Niedrigwasser schon).
 - Regeln: Still im Wasser = getaucht und unsichtbar, außer näher als etwa 2 Felder an einer brennenden Fackel. Nass 8 s, Spuren 12 s; Wachen folgen ihnen, Spur direkt ins Versteck = entdeckt. Feuer trocknet. Rad 4 s drehen (quietscht 2,4 Felder), danach sieht die Schleusenwache nach. Bootswache unerreichbar: ruft andere, zieht Ryn aus dem Wasser, wenn sie näher als 2,6 Felder schwimmt. Goldener Pfeil zeigt zum nächsten Ziel. Floßfahrt unter der Plane = sicherer Abschluss; hinausschwimmen geht auch.
 - Messung Normal (blind losgelaufen, 30 Startzeiten): Hauptkanal 70 %, Steg–Feuer–Nische 47, zur Kammernische 57, Rad 47, Kanal bis Rohr 40, Durchlass 80, Becken 70, Gang 70/73/93, Zelle 100, Rad 2 93. Entspannt 70–100, Rad 45. Ganze Runde lösbar (150 s), ohne Warten 0 von 20. Tipps auf Verstecke, Räder, Zelle, Kanal 67 von 67.
+- **Bildtafel** `img/kanal.jpg` (Job 9827606f…), auch Vorschau nach Mission 7. „Vorschau“-Schild entfernt.
 - Lehre: Der Raum mit dem Feuer ist kein sicherer Warteplatz (die Runde schaut hinein) – daneben ist die Nische `(5,7)`.
 - **Erster Test des Besitzers (23.12.2026): auf Anhieb im Ziel – im 5. Versuch geschafft**, „gut gebaut“, „die Tauchidee mag ich“. Zwei Punkte:
   - Zu nah vor Wachen getaucht = trotzdem gesehen. **Bleibt so (Besitzer: „schnell genug … war mein Fehler“):** nicht dort abtauchen, wo Wachen gerade hinschauen (Abtauchen dauert 0,3 s; ein Versuch mit 0,08 s wurde zurückgenommen).
@@ -229,11 +230,12 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten** grob bis 12 Credits (Bildtafel 1–2, evtl. Schwimmbewegung 8); Rohfassung 0.
 - Lehren einplanen: Verstecke mit echten Tipps prüfen, großzügige Fenster an Stellen, an denen Tippen und Takt zusammenkommen.
 
-## Mission 9 „Die Ablenkung“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, noch nicht vom Besitzer getestet)
+## Mission 9 „Die Ablenkung“ (23.12.2026, vom Besitzer auf Normal geschafft, mit Bildtafel)
 - Konzept (unten) angenommen („Ja, zu zweit bauen“). Keine Credits verbraucht, noch keine Bildtafel. Abweichungen vom Konzept: **keine Schleuder** (Bram ist der Lärm), Bram startet im Osten, Ausgang im Osten statt durchs Hoftor.
 - Karte 28×18 aus `tools/ablenkungskarte.py`. Code: Blöcke „Zu zweit (Mission 9)“ (Aussehen) und „Zu zweit: Wechsel, Klopfen, Wagen, Gitter“, Werte in `duo:{…}`. `ryn` ist immer die gesteuerte Figur (`swapSt` tauscht die Inhalte, `isB` = ist Bram). Aufgaben (`duoJob`) laufen nach dem Wechsel weiter.
 - Regeln: Klopfen 6,5 Felder, **nicht durch die Außenmauer (Reihe 13)**. Bewusstlose im Heu werden nie gefunden und wachen nie auf. Unterstand der Winde ist ein sicheres Versteck (wie Bett). Lässt Bram die Winde los, bevor der Haken sitzt, fällt das Gitter. Rollt der Wagen in Sicht einer Wache (< 5,9 Felder), kommt sie nachsehen. Rennen neben Pferden = Wiehern.
 - Messung Normal (blind losgelaufen, 30 Startzeiten): Tor 100, Tür 90, Bram hinein 100, Hof–Stall 63, Wagen/Riegel 90–100, Winde 93, Haken 83, Heu am Turm 73, Ritter locken 97 %. Entspannt 90–100 % (20 Startzeiten). Bot-Runde mit Abwarten rund 7 min. Einzeln leichter als die Abschnitte der Missionen 6–8 → evtl. zu leicht, Test des Besitzers abwarten.
+- **Bildtafel** `img/ablenkung.jpg` (Job 92ab4d73…, Ryn an der Glocke, Bram klopft hinterm Heuwagen), auch Vorschau nach Mission 8. „Vorschau“-Schild entfernt.
 - Tipps auf alle Verstecke geprüft (52 Punkte). `tools/duotest.js`: `runde(t0)` spielt alles durch, `meas9()` misst die Abschnitte.
 - Offen: Test durch den Besitzer (ist die Steuerung zu zweit verständlich?), Klang von Hammer/Kette/Wiehern, Bildtafel (~1 Credit), Pferde aus einfachen Formen, Leistung am Handy.
 
