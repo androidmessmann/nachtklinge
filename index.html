@@ -1726,7 +1726,7 @@ function upKan(dt){if(!KAN||S.over)return;const R=ryn,it=R.intent;
  if(S.ride){upRide(dt);return}
  /* Schwimmen, Tauchen (von selbst, sobald Ryn stillhält), nass werden */
  const w=inWat(R.x,R.z),sw=w&&!KS.low;if(sw!==R.sw){if(sw){sfx('swim',R.x,R.z,.9);if(!S.swHint){S.swHint=true;toast('Halt still, dann taucht Ryn unter und atmet durch ein Schilfrohr. So sieht sie niemand.')}}else if(!w){S.wet=8;S.pa=1;if(!S.wetHint){S.wetHint=true;toast('Nass! Ryn hinterlässt kurz Spuren, denen Wachen folgen. Am Feuer trocknet sie.')}}R.sw=sw}
- R.dt=sw&&!R.moving?R.dt+dt:0;const dv=R.dt>.3;if(dv&&!R.dive)sfx('dive',R.x,R.z,.6);R.dive=dv;R.bed=dv;
+ R.dt=sw&&!R.moving?R.dt+dt:0;const dv=R.dt>.08;if(dv&&!R.dive)sfx('dive',R.x,R.z,.6);R.dive=dv;R.bed=dv;
  if(dv&&torchL(R.x,R.z)>.8&&!S.litHint){S.litHint=true;toast('Im Fackelschein sieht man dich auch unter Wasser – weiter in den Schatten!')}
  const ty=sw?-.66:w?KFL:0;R.y0+=(ty-R.y0)*Math.min(1,dt*9);if(Math.abs(R.y0)<.004)R.y0=0;
  if(S.wet>0){S.wet-=dt;if(torches.some(t=>t.lit&&t.fixed&&Math.hypot(t.x-R.x,t.z-R.z)<2.1)){S.wet=0;sfx('douse',R.x,R.z,.35);toast('Trocken – keine Spuren mehr.')}
@@ -1747,7 +1747,7 @@ function upKan(dt){if(!KAN||S.over)return;const R=ryn,it=R.intent;
  if(S.insp>0){S.insp-=dt;if(S.insp<=0){const g=guards[KAN.keeper],q=WHEEL.find(o=>!o.second);if(!g.down&&g.state==='patrol'){investigate(g,q.x,q.z+1);sfx('sus',g.x,g.z,.9);toast('„Wieso läuft das Wasser ab?“ – die Wache kommt zum Rad. Versteck dich!')}}}
  /* Zelle: lauschen, solange Ryn still davorsteht; Fortschritt bleibt */
  S.lsn=!S.got&&!R.moving&&Math.hypot(CELL.x-R.x,CELL.z-R.z)<1.25&&!guards.some(g=>g.state==='alert');
- if(S.lsn){turn(R,Math.atan2(CELL.x-R.x,CELL.z-R.z),10,dt);R.ta=R.a;S.lis+=dt/(EASY?9:12);const L=KAN.lines,n=Math.min(L.length,1+(S.lis*L.length|0));if(n>S.ll){S.ll=n;toast(L[n-1]);toastT=6}if(S.lis>=1){S.got=true;S.lsn=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg);toastT=7}}
+ if(S.lsn){turn(R,Math.atan2(CELL.x-R.x,CELL.z-R.z),10,dt);R.ta=R.a;S.lis+=dt/20;const L=KAN.lines,n=Math.min(L.length,1+(S.lis*L.length|0));if(n>S.ll){S.ll=n;toast(L[n-1])}if(S.lis>=1){S.got=true;S.lsn=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}}
  else if(!S.got){S.hum-=dt;S.humT-=dt;if(S.hum<=0){S.hum=11;S.humT=7;sfx('hum',CELL.x,CELL.z,1.3)}}}
 /* Bootswache: gleitet hin und her, schaut im Takt zurück (back). Kann nicht ans Ufer: entdeckt sie Ryn, ruft sie die anderen –
    ist Ryn aber in ihrer Nähe im Wasser, zieht sie sie heraus. Bei Niedrigwasser liegt das Boot fest (moor) und sie hält Ausschau. */
@@ -1817,7 +1817,8 @@ function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.
  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
  el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
-function toast(m){setHint(m,true);toastT=4.5}
+/* Anzeigedauer nach Textlänge, damit auch Kinder in Ruhe zu Ende lesen können */
+function toast(m){setHint(m,true);toastT=clamp(1.5+m.length*.08,4.5,15)}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
 /* Helligkeit 0..1 an einer Stelle: voll bis 1,2 Felder um eine brennende Fackel, weich auslaufend bis 4 Felder */
 /* Laternen der Suchtrupps: voll bis 2,5 Felder um die Wache, auslaufend bis 6 – so reicht ihr eigener Kegel weiter.

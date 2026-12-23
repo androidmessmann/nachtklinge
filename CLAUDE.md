@@ -193,14 +193,18 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Bildtafel** `img/kaserne.jpg` (23.12.2026, Job 120301b7…, ein Bild), auch Vorschau nach Mission 6. „Vorschau“-Schild entfernt. Eine eigene Schlafbewegung ist nicht nötig (Soldaten liegen unter der Decke).
 - Noch offen: neuen Jubel und Knarren vom Besitzer bestätigen lassen.
 
-## Mission 8 „Die Kanäle“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, wartet auf den ersten Test)
+## Mission 8 „Die Kanäle“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, erster Test bestanden)
 - Konzept (unten) vom Besitzer angenommen („Ja, Rohfassung bauen“). Keine Credits verbraucht, noch keine Bildtafel.
 - Karte 28×17 aus `tools/kanalkarte.py`. Zeichen: `a` Kanal, `E` = Kanalmündung (Wasser), `y` Wassertor, `o` Durchlass und `u` Rohr (nur bei Niedrigwasser), `m` Schleusenrad, `c` Zelle, `n` Uferkante.
 - Code: Blöcke „Kanäle (Mission 8)“ (Aussehen) und „Kanäle: Wasser, Spuren, Schleusen, Boot, Zelle, Floß“ (`upKan`, `upBoat`, `upRide`, `kanDraw`, `kanTap`), Werte in `canal:{…}`. `KS.low`/`KS.gop` = Wasserstand/Tor. `MOV` sagt `walk()`, wer den Weg sucht (Wachen nie durchs Wasser, auf Verfolgung bei Niedrigwasser schon).
 - Regeln: Still im Wasser = getaucht und unsichtbar, außer näher als etwa 2 Felder an einer brennenden Fackel. Nass 8 s, Spuren 12 s; Wachen folgen ihnen, Spur direkt ins Versteck = entdeckt. Feuer trocknet. Rad 4 s drehen (quietscht 2,4 Felder), danach sieht die Schleusenwache nach. Bootswache unerreichbar: ruft andere, zieht Ryn aus dem Wasser, wenn sie näher als 2,6 Felder schwimmt. Goldener Pfeil zeigt zum nächsten Ziel. Floßfahrt unter der Plane = sicherer Abschluss; hinausschwimmen geht auch.
 - Messung Normal (blind losgelaufen, 30 Startzeiten): Hauptkanal 70 %, Steg–Feuer–Nische 47, zur Kammernische 57, Rad 47, Kanal bis Rohr 40, Durchlass 80, Becken 70, Gang 70/73/93, Zelle 100, Rad 2 93. Entspannt 70–100, Rad 45. Ganze Runde lösbar (150 s), ohne Warten 0 von 20. Tipps auf Verstecke, Räder, Zelle, Kanal 67 von 67.
 - Lehre: Der Raum mit dem Feuer ist kein sicherer Warteplatz (die Runde schaut hinein) – daneben ist die Nische `(5,7)`.
-- Offen: Test durch den Besitzer, Klang von Summen/Wasser (nie gehört), Bildtafel, evtl. Schwimmbewegung (8 Credits), Leistung am Handy. Mission 9 steht als „Die Ablenkung“ (`soon`, Arbeitstitel) in der Liste.
+- **Erster Test des Besitzers (23.12.2026): auf Anhieb im Ziel – im 5. Versuch geschafft**, „gut gebaut“, „die Tauchidee mag ich“. Zwei Punkte, beide geändert:
+  - Zu nah vor Wachen getaucht = trotzdem gesehen (Abtauchen dauerte 0,3 s, genau so lange wie das Entdecken im inneren Kegel). Jetzt 0,08 s: Abtauchen klappt auch 1 Feld vor Boot oder Steg. Weiter sichtbar: im Fackelschein und für eine Wache, die sie schon verfolgt und näher als 1,5 Felder ist.
+  - Texte an der Zelle zu kurz („ein Kind dann erst recht nicht“): Hinweise bleiben jetzt **in allen Missionen** je nach Länge 4,5–15 s stehen (`toast`), Lauschen dauert 20 statt 12 s, der Schlusssatz bleibt 13 s.
+- `tools/kanaltest.js` = Messprogramm für die Abschnitte.
+- Offen: Klang von Summen/Wasser (Besitzer hat nichts dazu gesagt), Bildtafel, evtl. Schwimmbewegung (8 Credits), Leistung am Handy. Mission 9 steht als „Die Ablenkung“ (`soon`, Arbeitstitel) in der Liste.
 
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** den alten Kanal unter der Burg öffnen (Fluchtweg für den großen Coup) und die geheime Zelle aus dem Dienstplan finden. Ryn allein, Schleuder dabei.
