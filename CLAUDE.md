@@ -205,7 +205,7 @@ Entscheidungen des Besitzers (17.12.2026):
   - Texte an der Zelle zu kurz („ein Kind dann erst recht nicht“): Hinweise bleiben jetzt **in allen Missionen** je nach Länge 4,5–15 s stehen (`toast`), Lauschen dauert 20 statt 12 s, der Schlusssatz bleibt 13 s.
   - Besitzer hatte das Öffnen des Wassertors komplett übersehen („warum war ich nun da?“), seine Tochter hatte es gesehen. Jetzt **Kamerafahrt zum Tor** nach dem zweiten Rad (`S.cine`, `cineTick`, 5,6 s, Welt hält an, Tipp überspringt), Kettengeräusch `gate`, Ziel im Einleitungstext, in der Zielanzeige und im Siegtext klar benannt. Lehre: Wichtiges, das außerhalb des Bildes passiert, immer kurz zeigen.
 - `tools/kanaltest.js` = Messprogramm für die Abschnitte.
-- Offen: Klang von Summen/Wasser (Besitzer hat nichts dazu gesagt), Bildtafel, evtl. Schwimmbewegung (8 Credits), Leistung am Handy. Mission 9 steht als „Die Ablenkung“ (`soon`, Arbeitstitel) in der Liste.
+- Offen: Klang von Summen/Wasser (Besitzer hat nichts dazu gesagt), Bildtafel, evtl. Schwimmbewegung (8 Credits), Leistung am Handy.
 
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** den alten Kanal unter der Burg öffnen (Fluchtweg für den großen Coup) und die geheime Zelle aus dem Dienstplan finden. Ryn allein, Schleuder dabei.
@@ -219,7 +219,15 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Kosten** grob bis 12 Credits (Bildtafel 1–2, evtl. Schwimmbewegung 8); Rohfassung 0.
 - Lehren einplanen: Verstecke mit echten Tipps prüfen, großzügige Fenster an Stellen, an denen Tippen und Takt zusammenkommen.
 
-## Mission 9 „Die Ablenkung“ (KONZEPT vom 23.12.2026 – vom Besitzer noch nicht abgenommen, nichts gebaut)
+## Mission 9 „Die Ablenkung“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, noch nicht vom Besitzer getestet)
+- Konzept (unten) angenommen („Ja, zu zweit bauen“). Keine Credits verbraucht, noch keine Bildtafel. Abweichungen vom Konzept: **keine Schleuder** (Bram ist der Lärm), Bram startet im Osten, Ausgang im Osten statt durchs Hoftor.
+- Karte 28×18 aus `tools/ablenkungskarte.py`. Code: Blöcke „Zu zweit (Mission 9)“ (Aussehen) und „Zu zweit: Wechsel, Klopfen, Wagen, Gitter“, Werte in `duo:{…}`. `ryn` ist immer die gesteuerte Figur (`swapSt` tauscht die Inhalte, `isB` = ist Bram). Aufgaben (`duoJob`) laufen nach dem Wechsel weiter.
+- Regeln: Klopfen 6,5 Felder, **nicht durch die Außenmauer (Reihe 13)**. Bewusstlose im Heu werden nie gefunden und wachen nie auf. Unterstand der Winde ist ein sicheres Versteck (wie Bett). Lässt Bram die Winde los, bevor der Haken sitzt, fällt das Gitter. Rollt der Wagen in Sicht einer Wache (< 5,9 Felder), kommt sie nachsehen. Rennen neben Pferden = Wiehern.
+- Messung Normal (blind losgelaufen, 30 Startzeiten): Tor 100, Tür 90, Bram hinein 100, Hof–Stall 63, Wagen/Riegel 90–100, Winde 93, Haken 83, Heu am Turm 73, Ritter locken 97 %. Entspannt 90–100 % (20 Startzeiten). Bot-Runde mit Abwarten rund 7 min. Einzeln leichter als die Abschnitte der Missionen 6–8 → evtl. zu leicht, Test des Besitzers abwarten.
+- Tipps auf alle Verstecke geprüft (52 Punkte). `tools/duotest.js`: `runde(t0)` spielt alles durch, `meas9()` misst die Abschnitte.
+- Offen: Test durch den Besitzer (ist die Steuerung zu zweit verständlich?), Klang von Hammer/Kette/Wiehern, Bildtafel (~1 Credit), Pferde aus einfachen Formen, Leistung am Handy.
+
+### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.
   - *Ryn:* schleicht, passt durch Lücken, klettert am Seil, Schleuder, schlägt nieder.

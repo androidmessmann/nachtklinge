@@ -26,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px;border:1px solid rgba(239,230,210,.22);background:rgba(9,12,24,.84);display:inline-grid;place-items:center}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ammo{display:flex;gap:12px;flex:none}
-#chestArrow{position:fixed;z-index:2;width:0;height:0;border-top:20px solid transparent;border-bottom:20px solid transparent;border-left:40px solid #ffd36b;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 10px rgba(255,200,80,.95));pointer-events:none;animation:arrowPulse 1s ease-in-out infinite}
+#chestArrow{position:fixed;z-index:2;width:58px;height:46px;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 9px rgba(255,200,80,.9));pointer-events:none;animation:arrowPulse 1s ease-in-out infinite}#chestArrow::before{content:'';position:absolute;inset:0;background:#ffd36b;clip-path:polygon(0 31%,48% 31%,48% 0,100% 50%,48% 100%,48% 69%,0 69%)}
 @keyframes arrowPulse{50%{opacity:.55}}
 #doorb,#press{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:3;padding:0 22px;min-height:50px;font-weight:700;font-size:17px;border-color:rgba(203,184,255,.75);box-shadow:0 0 14px rgba(203,184,255,.35)}
 #press{min-height:58px;border-color:#f3dc9a;box-shadow:0 0 16px rgba(243,220,154,.45);text-shadow:0 1px 3px #000}
@@ -34,6 +34,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #stone.on,#water.on{background:var(--crim);border-color:#fff}
 #stone span,#water span{position:absolute;right:-2px;top:-2px;background:var(--parch);color:var(--brown);font-weight:700;font-size:13px;border-radius:10px;padding:0 6px;line-height:20px}
 #stone small,#water small,#dress small{position:absolute;bottom:-18px;font-size:12px;opacity:.8;white-space:nowrap}
+#duo{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#swap,#klopf{border-radius:50%;position:relative;margin-bottom:14px;border-width:2px}#swap{width:76px;height:76px;border-color:#cbb8ff;box-shadow:0 0 14px rgba(203,184,255,.4)}#swap.toB{border-color:#ffd98a;box-shadow:0 0 14px rgba(255,217,138,.4)}#klopf{width:66px;height:66px;border-color:#ffd98a}
+#swap .fB,#swap.toB .fR{display:none}#swap.toB .fB{display:block}#swap small,#klopf small{position:absolute;bottom:-21px;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000}
+#swap.warn{border-color:#ff5a4a;box-shadow:0 0 22px #ff5a4a;animation:arrowPulse .5s infinite}#komm{font-size:14px;font-weight:700;padding:0 12px}
 #flash{position:fixed;inset:0;background:#c81e1e;opacity:0;pointer-events:none;z-index:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif;z-index:9;background:#0b1226;text-align:center;padding:20px}
 /* Schloss-Minispiel: verdeckt die Umgebung, die Welt läuft weiter; roter Rand = jemand kommt näher */
@@ -111,6 +115,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </div>
 </div>
 <button id="doorb" hidden>Tür schließen</button>
+<div id="duo" hidden>
+ <button id="swap"><svg class="fR" width="46" height="46" viewBox="0 0 46 46"><path d="M23 3C11 3 5 14 6 27c1 9 7 16 17 16s16-7 17-16C41 14 35 3 23 3z" fill="#5a3f96"/><path d="M23 9c-8 0-11 7-11 14s4 13 11 13 11-6 11-13S31 9 23 9z" fill="#f0c4a0"/><path d="M12 24c4 2 18 2 22 0 0 8-4 14-11 14s-11-6-11-14z" fill="#7a58c0"/><path d="M13 17c4-6 16-6 20 0l-3-6-7-3-7 3z" fill="#6a3420"/><circle cx="18.500" cy="20.500" r="1.900" fill="#2c6a4a"/><circle cx="27.500" cy="20.500" r="1.900" fill="#2c6a4a"/></svg><svg class="fB" width="46" height="46" viewBox="0 0 46 46"><path d="M23 5c-9 0-13 7-13 15s4 16 13 16 13-8 13-16S32 5 23 5z" fill="#dba27c"/><path d="M10 17C9 7 16 3 23 3s14 4 13 14c-2-5-5-7-13-7s-11 2-13 7z" fill="#6a4426"/><path d="M10 22c2 4 5 4 8 3 3-1 7-1 10 0 3 1 6 1 8-3 1 13-5 21-13 21S9 35 10 22z" fill="#7a4e2a"/><path d="M19 30c2 1.500 6 1.500 8 0" stroke="#3a2010" stroke-width="1.500" fill="none"/><circle cx="18" cy="18.500" r="1.800" fill="#2a1c14"/><circle cx="28" cy="18.500" r="1.800" fill="#2a1c14"/></svg><small id="swapn">Zu Bram</small></button>
+ <button id="klopf" hidden aria-label="Mit dem Hammer klopfen"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M14 13l4 3-9 13-4-3z" fill="#a07a48"/><path d="M9 5l16 11-4 6L5 11z" fill="#aab2c2" stroke="#3c4252" stroke-width="1.500"/></svg><small id="klopfn">Klopfen</small></button>
+ <button id="komm">Komm mit</button>
+</div>
 <button id="press" hidden>Schlüssel ins Wachs drücken</button>
 <div id="chestArrow" hidden aria-hidden="true"></div>
 <div id="bot" class="hud">
@@ -144,6 +153,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
       <dt class="kan">Im Wasser stillhalten</dt><dd class="kan">Ryn taucht unter und ist unsichtbar – außer dicht an einer brennenden Fackel</dd>
       <dt class="kan">Schleusenrad antippen</dt><dd class="kan">Wasser senken oder heben – das Rad quietscht und dauert ein paar Sekunden</dd>
       <dt class="kan">Nasse Spuren</dt><dd class="kan">Wachen folgen ihnen. Ein paar Sekunden warten oder ans Feuer stellen – oder eine falsche Fährte legen</dd>
+      <dt class="duo">Runder Knopf</dt><dd class="duo">zwischen Ryn und Bram wechseln. „Komm mit“: der andere folgt dir</dd>
+      <dt class="duo">Klopfen (Bram)</dt><dd class="duo">Wachen in der Nähe gehen genau dorthin – danach schnell ins Versteck</dd>
+      <dt class="duo">Heuwagen, Winde</dt><dd class="duo">antippen, wenn du Bram steuerst</dd>
+      <dt class="duo">Bewusstlose</dt><dd class="duo">wachen nach einer Weile auf. Bram kann sie ins Heu tragen, dort schlafen sie bis zum Morgen</dd>
       <dt class="sling">Stein (Q)</dt><dd class="sling">Geräusch am Ziel – Wachen schauen oder gehen nach</dd>
       <dt class="sling">Wasserkugel (E)</dt><dd class="sling">auf eine Fackel schießen – sie geht aus, auch hoch oben</dd>
       <dt>Ziehen / Zoom</dt><dd>Karte verschieben · zwei Finger oder Mausrad</dd>
@@ -581,7 +594,46 @@ const MISSIONS=[
  canal:{river:14,keeper:1,raft:[5.2,4.85],route:[[20,4.85],[20,15.3],[1.2,15.3],[-2.5,15.3]],
   lines:['Hinter dem Gitter summt eine Frau. Ryn bleibt stehen. Das Schlaflied … ihre Mutter hat es gesungen.','„Du kennst es“, flüstert die Stimme. Eine Hand legt sich um den Gitterstab.','Ryn tastet nach dem Schloss. Kein Dietrich der Welt passt hier hinein.']},
  decor(){wallTorch(11,13,1.05,[0,1]);wallTorch(13.5,1,1.6,[0,1])}},
-{name:'Die Ablenkung',soon:true,text:'Bevor der Coup beginnt, muss die halbe Burg in die falsche Richtung schauen.'}
+{name:'Die Ablenkung',beta:true,
+ story:'„Eine Glocke, die die halbe Grafschaft weckt, und zwei Pferde, die nichts mehr hält“, zählt Bram auf. „Wenn beides gleichzeitig losgeht, schaut niemand mehr zur Schatzkammer.“ Er nimmt seinen Hammer vom Haken. „Diesmal komme ich mit. Allein bekommst du das Gitter nicht hoch.“',
+ text:'Ihr seid zu zweit! Mit dem runden Knopf rechts wechselst du zwischen Ryn und Bram. Wer gerade nicht dran ist, wartet – im Versteck ist er sicher. Bereitet zwei Ablenkungen vor: Lockert die Riegel der beiden Pferdeboxen und bindet ein Seil an die große Glocke im Turm. Bram lockt Wachen mit seinem Hammer an, schiebt den Heuwagen als Deckung und hält das Fallgitter hoch. Ryn schleicht, klettert und schlägt nieder. Wird einer von euch gefasst, ist die Mission verloren.',
+ obj:['Bram lockt die Torwache weg, Ryn öffnet innen die Seitentür','Lockert die Riegel der zwei Pferdeboxen im Stall','Bram hält an der Winde das Fallgitter hoch, Ryn sichert es von innen','Bram lockt den Ritter weg, Ryn klettert zur Glocke','Beide durch die Seitentür und auf dem Weg nach Osten hinaus'],
+ gotMsg:'Das Seil sitzt. In der Glocke steht etwas: „Gestiftet von Liora, Herrin dieser Burg.“ … Herrin? Tippe irgendwohin, um hinunterzuklettern.',
+ exitHint:'Noch nicht – erst die Pferdeboxen und die Glocke vorbereiten.',
+ win:'Zwei Riegel sitzen locker, und an der Glocke hängt ein Seil. Morgen Nacht schaut die ganze Burg in die falsche Richtung.',
+ outro:'„Ihr gehörte die Burg“, sagt Ryn leise. „Nicht dem Vogt.“ Bram dreht den Hammer in den Händen. „Ich musste einmal ein Schloss für eine Tür schmieden, die ich nie sehen durfte. Ich hätte fragen sollen.“ – „Morgen fragen wir ihn.“',
+ ff:[1,14,18,3],wake:45,zh:5,locks:{'11,13':{bar:[0,-1]}},
+ /* Karte aus tools/ablenkungskarte.py */
+ map:[
+"############################",
+"#CCwqqwwqqwwCCwC....ZZZZ..R#",
+"#xxwqqwxqqwxCCw.....ZZZZ...#",
+"#.............w....x.L.....#",
+"#.............w...........T#",
+"#w.wwwwwwwwww.w.B..........#",
+"#R....x.......w.........B..#",
+"#..........x..w.......C....#",
+"#.......W.....wwwGjjGwwwwww#",
+"#............x..i......x.CC#",
+"#..........................#",
+"#T.........................#",
+"#..x.....x...x......T.....R#",
+"#wwwG..Gwwwdwwwwwwwwwwwwwww#",
+"H,,B,..,,,,,,B,,,,EHHHHHHHHH",
+"H.................EHHHHHHHHH",
+"HSB,,,,,,,B,,,,B,,EHHHHHHHHH",
+"HHHHHHHHHHHHHHHHHHHHHHHHHHHH"],
+ guards:[
+  /* Torwache vor dem Hoftor */
+  {post:[6.5,14.5],a:0,amp:.2,seq:[[0,4],[1.3,4],[-1.3,3]]},
+  /* Hofrunde: Stalltür (schaut kurz hinein) → Hof bis zum Fallgitter */
+  {back:9,wp:[[2.5,7.5,2.5,Math.PI],[2.5,10.5],[17.5,10.5]]},
+  /* Stallwache mit Laterne am Ostende der Gasse: 4,5 s die Gasse entlang, 6,5 s zur Hoftür und zum Heu */
+  {lamp:true,post:[12.5,3.5],a:0,amp:.15,seq:[[-Math.PI/2,4.5],[.1,3.5],[2.4,3]]},
+  /* Ritter vor dem Glockenturm */
+  {knight:true,post:[21.5,4.5],a:0,amp:.15,seq:[[0,4],[-1.5,3.5],[1.4,3.5]]}],
+ duo:{from:[[3.5,14.5],[10.5,16.5]],out:[18.5,15.5],cart:[3,6,10],lat:[[4,5],[8,9]],winch:[16,9],gate:[18,8],hook:[17.5,7.5],lure:[[11.5,15.5],[21.5,9.5]],bell:[22.6,1.75]}},
+{name:'Die Schatzkammer',soon:true,text:'Der große Coup. Alles, was ihr vorbereitet habt, in einer Nacht.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -599,14 +651,16 @@ const CAGE=!!PRIS&&gate.i>=0;
 /* Schleuder (M.sling) und Solo-Mission ohne Bram (M.solo) */
 const SLING=!!M.sling,SOLO=!!M.solo;
 const tile=(i,j)=>(i<0||j<0||i>=W||j>=H)?'#':T[j*W+i];
+const DUO=M.duo||null,DU={cart:0,g:0,hook:false,v:0};
 const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
+if(M.zh)WH.Z=M.zh;
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
 const KAN=M.canal||null,KS={low:false,gop:false,k:1};let MOV=0;/* MOV: wer sucht gerade einen Weg? 0 Ryn, 1 Wache, 2 Wache auf Jagd (darf bei Niedrigwasser in den Kanal) */
 const FEST=M.fest||null,BARR=M.barracks||null,AUTOD=!!(FEST||BARR),BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
-const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
-const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbMcu'.includes(c)||(FEST||KAN)&&c==='v'};
+const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;if(DUO){if(c==='q'||(j===3||j===4)&&Math.abs(i+.5-DU.cart)<.9)return false;if(c==='j')return DU.hook||DU.g>.7}if(KAN){if(c==='a'||c==='E')return !MOV||MOV===2&&KS.low;if(c==='o'||c==='u')return KS.low&&(!MOV||MOV===2&&c==='o');if(c==='y')return KS.gop&&!MOV}return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefrnmcy'.includes(c)};
+const opaque=(i,j)=>{const c=tile(i,j);if(DUO&&(j===3||j===4)&&Math.abs(i+.5-DU.cart)<=.5)return true;return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbMcu'.includes(c)||(FEST||KAN)&&c==='v'};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
 const rnd=(i,j,k=0)=>{let h=(i*374761393+j*668265263+k*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -1033,6 +1087,49 @@ function kanBuild(){for(let i=-9;i<0;i++)for(const j of[KAN.river,KAN.river+1])c
  /* nasse Fußspuren: ein Sammelobjekt */
  PRIM=new T3.InstancedMesh(new T3.CircleGeometry(.11,10),new T3.MeshBasicMaterial({color:0x7fc8e8,transparent:true,opacity:.6,depthWrite:false,fog:false}),48);PRIM.frustumCulled=false;PRIM.renderOrder=1;scene.add(PRIM)}
 
+/* ---------- Zu zweit (Mission 9) ----------
+   Heu, Pferdeboxen, Heuwagen, Winde, Fallgitter, Glocke. Spielregeln stehen im Block „Zu zweit: Wechsel, Klopfen, Wagen, Gitter“. */
+let CART=null,GRID=null,BELL=null,HAYG=null,WINCH=null,HOOK=null;const LAT=[];
+const gspr=(c,x,y,z,s,p)=>{const l=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:c,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6,fog:false}));l.position.set(x,y,z);l.scale.set(s,s,1);(p||scene).add(l);return l};
+/* Heu: runder Haufen mit gemalter Halm-Textur, Rand mit losen Halmen */
+let HAYM=null;
+function hayMesh(w,h,sd){if(!HAYM){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);q.fillStyle='#8a6a2c';q.fillRect(0,0,256,256);q.lineCap='round';
+  for(let k=0;k<1500;k++){const x=R(0,256),y=R(0,256),a=R(-1.1,1.1)+(k%5?0:1.5),l=R(12,34),b=k/1500;q.strokeStyle=`hsl(${R(40,49)},${R(48,68)}%,${28+b*30+R(-6,8)}%)`;q.lineWidth=R(1.2,2.6);for(const ox of[-256,0,256])for(const oy of[-256,0,256]){q.beginPath();q.moveTo(x+ox,y+oy);q.lineTo(x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l);q.stroke()}}
+  const tx=new T3.CanvasTexture(c);tx.wrapS=tx.wrapT=T3.RepeatWrapping;tx.repeat.set(3,1.4);HAYM=new T3.MeshStandardMaterial({map:tx,roughness:.95,emissive:0x5a4312,emissiveIntensity:.35})}
+ const g=new T3.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2),a=g.attributes.position;for(let k=0;k<a.count;k++){const x=a.getX(k),y=a.getY(k),z=a.getZ(k),an=Math.atan2(z,x),n=1+.09*Math.sin(an*3+sd)+.07*Math.sin(an*5+sd*2+y*4);a.setXYZ(k,x*w*n,Math.pow(y,1.25)*h*(1+.06*Math.sin(x*6+sd)),z*w*n)}g.computeVertexNormals();
+ const m=new T3.Mesh(g,HAYM);m.castShadow=m.receiveShadow=true;return m}
+function hayHeap(p,ox,oy,oz,w,h,n,sd){for(let k=0;k<n*2;k++){const a=k*1.7,q=rnd(k,sd,4)*w*1.35;p(new T3.BoxGeometry(.022,.022,.34),k%2?0xf0d690:0xa57d34,ox+Math.cos(a)*q,oy+.04+(1-q/w/1.35)*h,oz+Math.sin(a)*q,rnd(k,sd,5)*2-1,rnd(k,sd,6)*3)}}
+/* Pferd aus einfachen Formen, schaut örtlich nach +z (zur Stallgasse) */
+const horse=(c,mane)=>bakeFig(p=>{const d=col(c,.72).getHex();p(SPH(.34,12,9),c,0,.98,-.12).scale.set(.82,.92,1.75);p(SPH(.3,10,8),c,0,1.02,-.55).scale.set(1,1,.9);p(SPH(.29,10,8),c,0,1.02,.32).scale.set(.95,1.1,.9);
+ p(CY(.13,.24,.72,9),c,0,1.4,.55,.62);p(SPH(.15,9,7),c,0,1.74,.78).scale.set(.85,.95,1.15);p(CY(.085,.12,.36,8),c,0,1.63,.98,1.95);p(SPH(.09,8,6),d,0,1.55,1.13);
+ for(const s of[-1,1]){p(new T3.ConeGeometry(.045,.15,5),c,s*.08,1.93,.72,-.15);p(SPH(.022,6,5),0x120c08,s*.125,1.76,.86);for(const z of[-.58,.34]){p(CY(.085,.06,.5,7),c,s*.17,.62,z);p(CY(.05,.045,.36,7),d,s*.17,.26,z);p(CY(.06,.07,.09,7),0x1c1612,s*.17,.05,z)}}
+ for(let k=0;k<6;k++)p(new T3.BoxGeometry(.05,.2,.16),mane,0,1.88-k*.115,.62-k*.085,.5);p(new T3.BoxGeometry(.06,.16,.1),mane,0,1.86,.86,.5);p(CY(.05,.09,.7,7),mane,0,.8,-.86,-.2)});
+function duoTile(i,j,c){const x=i+.5,z=j+.5;
+ if(c==='q'){dirt(i,j);BR.push([x,.08,z,.98,.05,.98,col(0xc9a552,.7+rnd(i,j)*.25)]);return true}
+ if(c==='x'){stones(i,j);const h=hayMesh(.56,.98,i*7+j);h.add(bakeFig(p=>hayHeap(p,0,0,0,.5,.8,14,i*7+j)));h.position.set(x,.08,z);scene.add(h);HIDES.push({x,z,q:[[x-.55,.05,z+.45],[x+.45,.05,z-.55],[x+.45,1.15,z-.55],[x-.55,1.15,z+.45]]});return true}
+ if(c==='i'){stones(i,j);const g=new T3.Group();g.position.set(x,.1,z);scene.add(g);
+  g.add(bakeFig(p=>{for(const s of[-1,1])p(new T3.BoxGeometry(.1,1.75,.1),0x5a3d22,s*.52,.87,-.42);for(let k=0;k<5;k++)p(new T3.BoxGeometry(.25,.05,.75),k%2?0x7a5634:0x6a4a2c,-.52+k*.26,1.82,-.2,.28);p(new T3.BoxGeometry(.18,.7,.2),0x4a3220,-.42,.35,-.36);p(new T3.BoxGeometry(.18,.7,.2),0x4a3220,.42,.35,-.36)}));
+  const w=bakeFig(p=>{p(CY(.13,.13,.7,10),0x8a6238,0,0,0,0,Math.PI/2);for(let k=0;k<5;k++)p(new T3.TorusGeometry(.14,.022,5,12),0x4a4d57,-.2+k*.1,0,0).rotation.y=Math.PI/2;for(let k=0;k<2;k++)for(const s of[-1,1])p(new T3.BoxGeometry(.05,.62,.05),0xa07a48,s*.42,0,0,k*Math.PI/2)});w.position.set(0,.72,-.36);g.add(w);
+  WINCH={x,z,r:w,gl:gspr(0xffd98a,0,.9,-.1,1.8,g)};HIDES.push({x,z,q:[[x-.55,.05,z+.3],[x+.55,.05,z-.3],[x+.55,1.9,z-.3],[x-.55,1.9,z+.3]]});return true}
+ if(c==='j'){stones(i,j);return true}
+ return false}
+function duoBuild(){
+ for(const[a,b]of DUO.lat){const x=(a+b+1)/2,h=horse(a<6?0x7a4a2a:0x8d8a88,a<6?0x20140e:0xe6e0d2);h.position.set(x,.1,1.75);scene.add(h);
+  const g=new T3.Group();g.position.set(x-1,.1,2.94);scene.add(g);g.add(bakeFig(p=>{for(const y of[.3,.62,.94])p(new T3.BoxGeometry(1.96,.13,.07),y===.62?0x7a5634:0x8a6440,1,y,0);for(const s of[.06,1.94])p(new T3.BoxGeometry(.12,1.12,.12),0x5a3d22,s,.56,0);p(new T3.BoxGeometry(.09,1.05,.05),0x5a3d22,1,.6,.05,0,1.02)}));
+  const bolt=bakeFig(p=>{p(new T3.BoxGeometry(.5,.09,.09),0xd8dde8,0,0,0);p(CY(.03,.03,.16,6),0xe8bf4a,.12,.06,.05,Math.PI/2)});bolt.position.set(1.7,.8,.1);g.add(bolt);
+  LAT.push({x,z:3.5,fx:x+.5,h,g,bolt,gl:gspr(0xffd98a,x+.7,.95,3.1,1.5),p:0,done:false,seed:a})}
+ CART=new T3.Group();CART.add(bakeFig(p=>{p(new T3.BoxGeometry(.92,.1,1.86),0x6a4a2c,0,.5,0);for(const s of[-1,1]){p(new T3.BoxGeometry(.08,.62,1.86),0x8a6440,s*.44,.86,0);p(new T3.BoxGeometry(.92,.62,.08),0x7a5634,0,.86,s*.92);for(const e of[-1,1])p(new T3.BoxGeometry(.1,.95,.1),0x5a3d22,s*.44,.9,e*.9)}p(new T3.BoxGeometry(.07,.07,1.3),0xa07a48,-.62,.95,0);for(const s of[-1,1])p(new T3.BoxGeometry(.3,.06,.06),0xa07a48,-.52,.95,s*.55);
+   hayHeap(p,0,.95,-.4,.36,.5,9,91);hayHeap(p,0,.95,.4,.36,.5,9,92)}));{const h=hayMesh(.5,.75,3);h.scale.z=1.75;h.position.y=.95;CART.add(h)}
+ CART.wh=[];for(const z of[-.98,.98]){const w=bakeFig(p=>{p(new T3.TorusGeometry(.4,.055,6,16),0x4a3422,0,0,0);for(let k=0;k<4;k++)p(new T3.BoxGeometry(.05,.78,.05),0x7a5634,0,0,0,0,k*Math.PI/4);p(CY(.08,.08,.12,8),0x3a3d46,0,0,0,Math.PI/2)});w.position.set(0,.45,z);CART.add(w);CART.wh.push(w)}
+ CART.gl=gspr(0xffd98a,-.3,1.2,0,2.6,CART);scene.add(CART);CART.position.set(0,.1,4);
+ const[gx,gz]=DUO.gate;GRID=bakeFig(p=>{for(let k=0;k<9;k++){p(new T3.BoxGeometry(.07,1.85,.07),0x565b68,.12+k*.22,.95,0);p(new T3.ConeGeometry(.055,.16,4),0x7a8090,.12+k*.22,-.02,0,Math.PI)}for(const y of[.45,1,1.55])p(new T3.BoxGeometry(2,.08,.09),0x454a56,1,y,0)});GRID.position.set(gx,.1,gz+.5);scene.add(GRID);
+ const st=bakeFig(p=>{for(const s of[-.02,2.02])p(new T3.BoxGeometry(.12,2.6,.2),0x4a3a2a,s,1.3,0);p(new T3.BoxGeometry(2.3,.2,.26),0x5a4632,1,2.62,0)});st.position.set(gx,.1,gz+.5);scene.add(st);
+ HOOK={x:DUO.hook[0],z:DUO.hook[1],p:0,m:bakeFig(p=>{p(new T3.BoxGeometry(.28,.34,.08),0x3a3d46,0,0,0);p(CY(.03,.03,.42,6),0xe8bf4a,0,.16,.06,.5)})};HOOK.m.position.set(HOOK.x,1.05,gz-.05);HOOK.m.rotation.y=Math.PI;scene.add(HOOK.m);HOOK.gl=gspr(0xffd98a,HOOK.x,1.2,gz-.3,1.7);
+ /* Glocke im offenen Glockenstuhl auf dem Turm */
+ const[bx,bz]=DUO.bell,Y=WH.Z+.1;const fr=bakeFig(p=>{for(const s of[-1,1])for(const e of[-1,1])p(new T3.BoxGeometry(.14,2.3,.14),0x5a3d22,s*.85,1.15,e*.6);for(const e of[-1,1])p(new T3.BoxGeometry(1.95,.14,.14),0x6b4a2a,0,2.2,e*.6);p(new T3.BoxGeometry(.18,.18,1.3),0x6b4a2a,0,2.12,0);for(const s of[-1,1])p(new T3.BoxGeometry(.12,.12,1.34),0x5a3d22,s*.85,2.2,0)});fr.position.set(bx,Y,bz);scene.add(fr);
+ BELL=new T3.Group();BELL.position.set(bx,Y+2,bz);BELL.scale.setScalar(1.25);const lm=new T3.Mesh(new T3.LatheGeometry([[.02,0],[.2,-.03],[.27,-.14],[.3,-.45],[.38,-.72],[.52,-.9],[.5,-.95],[.4,-.9]].map(([a,b])=>new T3.Vector2(a,b)),20),new T3.MeshStandardMaterial({color:0xc8923a,metalness:.55,roughness:.35,emissive:0x4a2c08,emissiveIntensity:.7,side:T3.DoubleSide}));lm.castShadow=true;BELL.add(lm);BELL.add(bakeFig(p=>{p(CY(.03,.03,.8,6),0x3a3d46,0,-.55,0);p(SPH(.09),0x3a3d46,0,-1,0)}));
+ BELL.rope=mk(new T3.CylinderGeometry(.025,.025,1.5,5),mat(0xe0cfa0),.2,-1.4,.25,BELL);BELL.rope.visible=false;scene.add(BELL);
+ if(CLIMB)while(CLIMB.item.children.length)CLIMB.item.remove(CLIMB.item.children[0])}
 /* ---------- Burg innen ---------- */
 /* Teppich: rot mit goldener Kante; darauf rennt Ryn lautlos */
 function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+a,j+b)!=='~';BR.push([x,.105,z,1.001,.03,1.001,col(0x7a1e24,.85+rnd(i,j,90)*.12)]);
@@ -1223,7 +1320,7 @@ function bars(x,z,alongX,p){const g=new T3.Group();g.position.set(x,0,z);(p||sce
  for(let k=0;k<4;k++){const t=(k+.5)/4-.5;mk(new T3.CylinderGeometry(.035,.035,1.5,5),mat(0x3d4048,IRON),alongX?t:0,.85,alongX?0:t,g)}
  for(const y of[.2,1.55])mk(new T3.BoxGeometry(alongX?1.02:.08,.07,alongX?.08:1.02),mat(0x3d4048,IRON),0,y,0,g);return g}
 
-for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&&kanTile(i,j,c))continue;
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&&kanTile(i,j,c))continue;if(DUO&&duoTile(i,j,c))continue;
  if(c==='H'){hedge(i,j);continue}
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
@@ -1236,7 +1333,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;if(KAN&
 if(BARR){woodFloor();const c=BARR.cheer;c.disc=coverDisc(c.x,c.z,c.r,0xffd36b);c.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));c.lab.scale.set(.7,.7,1);c.lab.position.set(c.x,2,c.z);c.lab.renderOrder=30;scene.add(c.lab);
  scene.add(bakeFig(p=>{for(const[x,z]of[[20.8,10.8],[21.05,11.1]])p(new T3.BoxGeometry(.09,.09,.09),0xf4ecd8,x,.83,z,.3,.2);p(CY(.07,.09,.14,8),0x6a4a2a,21.4,.86,10.6);for(const[x,z]of[[20.4,11.4],[21.6,11.3]])p(CY(.05,.045,.14,8),0x9a7a3a,x,.86,z);for(let k=0;k<7;k++)p(CY(.03,.03,.012,7),0xe8bf4a,20.6+k*.09,.79,11.45+(k%3)*.06)}));
  const l=new T3.PointLight(0xffb868,1.3,8,1.2);l.position.set(c.x,2.4,c.z);scene.add(l)}
-if(KAN)kanBuild();
+if(KAN)kanBuild();if(DUO)duoBuild();
 if(M.decor)M.decor();
 sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -1493,7 +1590,7 @@ function pathNear(ax,az,x,z){const i=x|0,j=z|0;if(walk(i,j))return path(ax,az,i+
 /* ---------- state ---------- */
 let S={},aim=false,paused=true,AT=0,toastT=0,EASY=false;
 try{EASY=localStorage.getItem('nk-diff')==='easy'}catch(_){}
-const ryn={g:makeRyn()},bram={g:makeBram()};addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);if(SOLO)bram.g.visible=false;
+const ryn={g:makeRyn()},bram={g:makeBram(),isB:true};let PEND=0;addSil(ryn.g,0xcbb8ff);addSil(bram.g,0xe6d6a8);if(SOLO)bram.g.visible=false;
 /* echte 3D-Modelle (Higgsfield/Meshy); bis sie geladen sind, bleiben die Baukasten-Figuren */
 const SNEAK=2.3,RUN=4.2;/* Ryns Tempo in Feldern pro Sekunde */
 const GL={},SPD=new WeakMap();
@@ -1550,8 +1647,8 @@ function addFists(e){const m=e.g.userData.model;let sk=null;m.traverse(o=>{if(o.
    const f=new T3.Mesh(src.geometry,fm);f.castShadow=true;f.matrixAutoUpdate=false;f.matrix.makeBasis(F.X,F.Y,F.Z).scale(new T3.Vector3(F.L*.9,F.L*.9,F.L*.9));b.add(f);(e.fists||(e.fists=[])).push(f);
    /* Speer sitzt jetzt mitten in der Faust (zwischen Handballen und eingerollten Fingern) */
    if(b===e.hand)e.handOff=F.Y.clone().multiplyScalar(F.L*.9*.36).addScaledVector(F.Z,-F.L*.9*.05)}})}
-function loadChar(e,f,h,sil,clips,first='walk',then){if(!T3.GLTFLoader)return;glb(f).then(gl=>{useModel(e,gl,h,sil);if(then)then(e);if(e.def&&e.def.knight)knightLook(e);if(/wache\.glb$/.test(f))addFists(e);addClip(e,first,gl.animations[0]);if(first==='talk')restFrom(e,first,.72,.97);
- for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{})}).catch(err=>console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err))}
+function loadChar(e,f,h,sil,clips,first='walk',then){if(!T3.GLTFLoader)return;const own=!e.def&&(e===ryn||e===bram),fin=()=>{if(own)PEND--};if(own)PEND+=clips.length+1;glb(f).then(gl=>{useModel(e,gl,h,sil);if(then)then(e);if(e.def&&e.def.knight)knightLook(e);if(/wache\.glb$/.test(f))addFists(e);addClip(e,first,gl.animations[0]);if(first==='talk')restFrom(e,first,.72,.97);
+ for(const[k,cf,once]of clips)glb(cf).then(g2=>addClip(e,k,g2.animations[0],once)).catch(()=>{}).then(fin);fin()}).catch(err=>{console.warn('Modell nicht geladen, nutze Ersatzfigur: '+f,err);if(own)PEND-=clips.length+1})}
 /* Ruhehaltung aus dem stillen Ende eines Rede-Clips schneiden (vor und zurück abgespielt) – passt genau zur Figur und kostet keine Credits */
 function restFrom(e,k,from,to){const c=e.acts[k].getClip(),r=T3.AnimationUtils.subclip(c,c.name+'_ruhe',Math.round(from*c.duration*30),Math.round(to*c.duration*30),30);addClip(e,'idle',r);e.acts.idle.setLoop(T3.LoopPingPong,Infinity)}
 /* Bewegung überblenden; sp = gewünschtes Tempo je Clip, daraus die Abspielgeschwindigkeit */
@@ -1784,7 +1881,7 @@ function kanDraw(dt){if(!KAN)return;KS.k+=clamp((KS.low?0:1)-KS.k,-dt/3.5,dt/3.5
  for(let k=0;k<48;k++){const p=PRN[k];if(p){PD.position.set(p.x+Math.cos(p.a)*.1*p.sd,.125,p.z-Math.sin(p.a)*.1*p.sd);PD.rotation.set(-Math.PI/2,0,p.a);const s=Math.min(1,p.t/4);PD.scale.set(.75*s,1.35*s,1)}else PD.scale.setScalar(0);PD.updateMatrix();PRIM.setMatrixAt(k,PD.matrix)}PRIM.instanceMatrix.needsUpdate=true;
  const b=$('press'),on=(S.turn||S.lsn)&&!S.over;b.hidden=!on;if(on){const p=Math.round((S.turn?S.turn.p:S.lis)*100);b.textContent=(S.turn?'Ryn dreht das Rad · ':'Ryn lauscht · ')+p+' %';b.style.background=`linear-gradient(90deg,rgba(120,90,190,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}}
 /* Bewusstlose kommen ab Mission 6 nach M.wake Sekunden wieder zu sich (die letzten 8 s regen sie sich sichtbar) */
-function wakeTick(g,dt){if(!M.wake)return;g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
+function wakeTick(g,dt){if(!M.wake||g.stored||g===S.carry)return;g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
  toast('Eine Wache ist wieder zu sich gekommen und schlägt Alarm!');for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.x,g.z)}
 /* Kleid an- und ablegen – nur, wenn gerade niemand zuschaut */
 function swapDress(){if(!S.dress||paused||S.over)return;if(guards.some(g=>!g.down&&seesRaw(g,ryn))||!ryn.hid&&inR(FEST.hall,ryn.x,ryn.z)){toast('Nicht hier – jemand könnte zusehen.');return}S.disg=!S.disg;setAim(false);sfx('step',undefined,undefined,.9,false,true);ammoShow();toast(S.disg?'Verkleidet als Magd.':'Kleid abgelegt – jetzt hast du die Hände frei, aber jeder erkennt dich.')}
@@ -1801,7 +1898,7 @@ function festDraw(dt){if(!FEST)return;const V=VOGT,u=ryn.g.userData;MAID.visible
  const k=V.warn||V.look?'?':speaking()?'rede':null;V.lab.visible=!!k;if(k&&V.lab.material.map!==TEX[k]){V.lab.material.map=TEX[k];V.lab.material.needsUpdate=true}V.lab.position.set(V.x,2.2+Math.sin(AT*4)*.04,V.z);V.kg.visible=!S.got;V.kg.material.opacity=.45+.3*Math.sin(AT*4);
  for(const q of GUESTS){q.g.rotation.y=q.a;if(q.mixer)animChar(q,dt,!speaking()&&Math.sin(AT*.35+q.seed*2.3)>.1?'talk':'idle',{});else{q.g.rotation.z=Math.sin(AT*1.3+q.seed)*.02;q.g.position.y=.1+Math.abs(Math.sin(AT*1.1+q.seed))*.008}}
  if(!S.dress&&!S.got)WARD.glow.material.opacity=.5+.3*Math.sin(AT*3);pressBtn()}
-function reset(){
+function reset(){if(ryn.isB)swapSt();
  gate.open=false;for(const t of torches)t.lit=true;
  Object.assign(ryn,{x:START.x,z:START.z,a:Math.PI/4,ta:Math.PI/4,path:[],ph:0,moving:false,run:false,running:false,intent:null,hid:false,blow:0});
  Object.assign(bram,CAGE?{x:PRIS.x,z:PRIS.z,a:-Math.PI/2,ta:-Math.PI/2,freed:false,sit:true}:{x:START.x-.6,z:START.z-.6,a:Math.PI/4,ta:Math.PI/4,freed:true,sit:false},{path:[],ph:0,moving:false,ti:0,hid:false,running:false});
@@ -1812,16 +1909,81 @@ function reset(){
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
  closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
- festReset();barrReset();kanReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
-function setObj(){$('objt').textContent=M.obj[KAN?(KS.gop?3:S.got?2:S.lowd?1:0):FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
+ festReset();barrReset();kanReset();duoReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+function setObj(){$('objt').textContent=M.obj[DUO?duoStep():KAN?(KS.gop?3:S.got?2:S.lowd?1:0):FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
 /* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
-function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:kanGoal();if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
+function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:DUO?duoGoal():kanGoal();if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
  const inside=px>r.left+m&&px<r.right-m&&py>r.top+m+40&&py<r.bottom-m-50;if(inside){el.hidden=true;return}
  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=px-cx,dy=py-cy,k=Math.min((r.width/2-m)/Math.abs(dx||1e-6),(r.height/2-m-50)/Math.abs(dy||1e-6));
  el.hidden=false;el.style.left=(cx+dx*k)+'px';el.style.top=(cy+dy*k)+'px';el.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)}rad)`}
 function setHint(m,msg){$('hint').textContent=m;$('hint').classList.toggle('msg',!!msg)}
 /* Anzeigedauer nach Textlänge, damit auch Kinder in Ruhe zu Ende lesen können */
 function toast(m){setHint(m,true);toastT=clamp(1.5+m.length*.08,4.5,15)}
+/* ---------- Zu zweit: Wechsel, Klopfen, Wagen, Gitter (Mission 9) ----------
+   „ryn“ ist im ganzen Spiel die gesteuerte Figur. Beim Wechsel tauschen ryn und bram einfach ihren kompletten Inhalt (Ort, Modell, Bewegung);
+   isB sagt, wer gerade Bram ist. Deshalb funktionieren Kamera, Tippen, Wachen und Ton ohne Sonderfälle. job = Arbeit am Ort, läuft auch nach dem Wechsel weiter. */
+function swapSt(){const a=Object.assign({},ryn),b=Object.assign({},bram),rg=ryn.ring;for(const k in ryn)delete ryn[k];for(const k in bram)delete bram[k];Object.assign(ryn,b);Object.assign(bram,a);delete bram.ring;ryn.ring=rg;ryn.g.add(rg)}
+const nm=o=>o.isB?'Bram':'Ryn',near=(o,x,z,d)=>Math.hypot(o.x-x,o.z-z)<d,Bm=()=>ryn.isB?ryn:bram,Rm=()=>ryn.isB?bram:ryn;
+function duoSwap(){if(!DUO||paused||S.over||S.cine)return;if(PEND>0){toast('Einen Moment, Bram bindet sich noch die Schuhe …');return}if(ryn.cl&&ryn.cl.ph!=='top'){toast('Erst muss Ryn vom Seil herunter.');return}
+ ryn.intent=null;S.follow=false;setAim(false);swapSt();S.trail=[];manual=0;S.nt=0;hudCache={};duoBtn();if(!S.swN){S.swN=1;toast('Jetzt steuerst du '+nm(ryn)+'. '+(ryn.isB?'Bram klopft mit dem Hammer – Wachen in der Nähe gehen nachsehen. Danach schnell ins Versteck!':''))}}
+const duoStep=()=>S.got&&LAT.every(l=>l.done)?4:!S.door9?0:!LAT.every(l=>l.done)?1:!DU.hook?2:3;
+function duoGoal(){if(S.over||S.cine)return null;const k=duoStep(),B=ryn.isB;
+ if(k===0)return B?{x:DUO.lure[0][0],z:DUO.lure[0][1]}:{x:11.5,z:12.5};
+ if(k===1){const n=LAT.findIndex(l=>!l.done),q=DUO.cart[n+1]+.5;return B&&DU.cart<q-.05?{x:DU.cart,z:4}:LAT[n]}
+ if(k===2)return B?WINCH:HOOK;if(k===3)return B?{x:DUO.lure[1][0],z:DUO.lure[1][1]}:CLIMB;return{x:DUO.out[0],z:DUO.out[1]}}
+function duoReset(){$('duo').hidden=!DUO;if(!DUO)return;Object.assign(DU,{cart:DUO.cart[0]+.5,g:0,v:0,hook:false,mv:false});for(const l of LAT){l.p=0;l.done=false;l.wh=0}HOOK.p=0;for(const g of guards){g.stored=false;g.g.visible=true;g.ct=0;g.y0=0;if(g.spear)g.spear.visible=true}
+ Object.assign(ryn,{job:null,cl:null,y0:0});Object.assign(ryn,{x:DUO.from[0][0],z:DUO.from[0][1]});Object.assign(bram,{x:DUO.from[1][0],z:DUO.from[1][1],freed:true,job:null,cl:null,y0:0,run:false,intent:null});ryn.freed=true;Object.assign(S,{follow:false,carry:null,kn:0,door9:false,trail:[]});duoBtn()}
+function duoBtn(){const B=ryn.isB;$('swap').classList.toggle('toB',!B);$('swapn').textContent=B?'Zu Ryn':'Zu Bram';$('swap').setAttribute('aria-label',B?'Zu Ryn wechseln':'Zu Bram wechseln');$('klopf').hidden=!B;$('klopfn').textContent=S.carry?'Ablegen':'Klopfen';$('komm').textContent=S.follow?'Warte hier':'Komm mit'}
+/* Klopfen: Wachen bis 6,5 Felder gehen genau dorthin. Beliebig oft */
+function duoKnock(){if(!DUO||!ryn.isB||paused||S.over||S.kn>0)return;const R=ryn;if(S.carry){duoDrop();return}S.kn=1.3;R.path=[];R.job=null;R.intent=null;sfx('hammer',R.x,R.z);noise(R.x,R.z,6.5);
+ if(R.hid&&!S.knH){S.knH=true;toast('Vorsicht: Sie gehen genau dorthin, wo es klopft – also nicht im Versteck klopfen!')}}
+function duoDrop(){const g=S.carry,B=Bm();if(!g)return;S.carry=null;g.y0=0;g.x=B.x;g.z=B.z;let hay=null;for(const h of HIDES)if(tile(h.x|0,h.z|0)==='x'&&near(B,h.x,h.z,1.6))hay=h;
+ if(hay){g.x=hay.x;g.z=hay.z;g.stored=g.found=true;g.g.visible=false;if(g.spear)g.spear.visible=false;sfx('step',B.x,B.z,1,1,true);toast('Tief im Heu – hier findet ihn niemand, und er schläft bis zum Morgen.')}else toast('Bram legt den Bewusstlosen ab. Im Heu wäre er besser versteckt.');duoBtn()}
+function duoFollow(){if(!DUO||paused||S.over)return;if(!S.follow){if(bram.cl){toast('Ryn ist noch oben auf dem Turm.');return}const p=path(bram.x,bram.z,ryn.x,ryn.z);if(!p){toast(nm(bram)+' kommt von dort nicht zu dir.');return}S.follow=true;S.trail=p;S.trail.push({x:ryn.x,z:ryn.z});bram.ti=0;bram.path=[];bram.job=null;toast(nm(bram)+' folgt jetzt. Versteckst du dich, duckt sich '+nm(bram)+' mit.')}else{S.follow=false;bram.path=[];toast(nm(bram)+' wartet hier.')}duoBtn()}
+/* Tipps auf die besonderen Dinge; true = erledigt */
+function duoTap(sx,sy,dbl,u){const R=ryn,B=R.isB,hit=(x,y,z,r)=>{const[px,py]=scr(x,y,z);return Math.hypot(px-sx,py-sy)<r*u};R.job=null;
+ const say=m=>{toast(m);return true},to=(x,z,job)=>{if(near(R,x,z,.3)&&R.path.length<1){R.job=job;return true}if(go(x,z,dbl)){R.intent=null;R.job=job;mark(x,z)}return true};
+ if(B)for(const g of guards)if(g.down&&!g.stored&&g!==S.carry&&!g.def.knight&&hit(g.x,.3,g.z,.75)){if(S.carry)return say('Einer reicht. Erst ablegen.');return to(g.x,g.z,{k:'carry',g})}
+ if(hit(DU.cart,.9,4,.75)||hit(DU.cart,1.3,3.5,.55)){if(!B){const h=hideAt(sx,sy);if(h&&path(R.x,R.z,h.x,h.z))return false;/* Heuhaufen neben dem Wagen geht für Ryn vor */return say('Der Wagen ist zu schwer für Ryn. Bram kann ihn schieben.')}if(DU.cart>=DUO.cart[DUO.cart.length-1]+.45)return say('Weiter geht es nicht – dort steht die Stallwache.');if(S.carry)return say('Mit einer Wache auf der Schulter geht das nicht.');if(!walk(DU.cart-1|0,4)||!go(DU.cart-1,4.5,dbl))return say('Bram kommt nicht hinter den Wagen.');R.job={k:'cart'};mark(DU.cart-1,4.5);return true}
+ for(const l of LAT)if(!l.done&&hit(l.x,.8,2.9,.85)){if(!walk(l.fx|0,3))return say('Hier steht der Heuwagen davor.');return to(l.fx,3.5,{k:'lat',l})}
+ if(!DU.hook&&(hit(HOOK.x,1.1,HOOK.z+.4,.55)||DU.g>.7&&hit(HOOK.x,.1,HOOK.z,.5))){if(path(R.x,R.z,HOOK.x,HOOK.z))return to(HOOK.x,HOOK.z,{k:'hook'});return say('Der Sperrhaken sitzt auf der anderen Seite des Gitters. Bram muss es an der Winde hochhalten.')}
+ if(!DU.hook&&DU.g<.7&&(hit(19,.8,8.5,.95)))return say(B?'Das Gitter geht mit der Winde links daneben auf.':'Zu schwer für Ryn. Bram kann es an der Winde hochhalten.');
+ if(B&&CLIMB&&!S.got&&(hit(CLIMB.x,.1,CLIMB.z,.5)||hit(CLIMB.fx,1.6,CLIMB.fz,.6)))return say('Klettern ist nichts für Bram. Das macht Ryn.');
+ return false}
+/* Arbeit am Ort – für beide Figuren, auch wenn sie gerade nicht gesteuert werden */
+function duoJob(o,dt){const J=o.job;if(!J||o.path.length)return;
+ if(guards.some(g=>g.state==='alert')){o.job=null;return}
+ if(J.k==='carry'){o.job=null;const g=J.g;if(g.down&&!g.stored&&near(o,g.x,g.z,1.2)){S.carry=g;g.found=false;duoBtn();toast('Bram wirft ihn sich über die Schulter. Trag ihn ins Heu, dort findet ihn niemand.')}return}
+ if(J.k==='lat'){const l=J.l;turn(o,Math.PI,10,dt);o.ta=o.a;l.p+=dt/(EASY?3:4.5);S.tn=(S.tn||0)-dt;if(S.tn<=0){S.tn=.9;sfx('clack',l.x,l.z,.35)}if(l.p>=1){l.done=true;o.job=null;sfx('pin',l.x,l.z);sfx('chime',undefined,undefined,.6);setObj();toast(LAT.every(q=>q.done)?'Beide Boxen halten nur noch zum Schein. Jetzt zur Glocke: Bram an die Winde neben dem Fallgitter!':'Riegel gelockert – ein kräftiger Stoß, und das Pferd ist frei. Jetzt die zweite Box: Bram schiebt den Wagen weiter.')}return}
+ if(J.k==='hook'){turn(o,0,10,dt);o.ta=o.a;HOOK.p+=dt/1.5;if(HOOK.p>=1){o.job=null;DU.hook=true;sfx('clack',HOOK.x,HOOK.z);setObj();toast('Eingehakt! Das Gitter bleibt oben, Bram kann loslassen.')}return}
+ if(J.k==='cart'){const t2=J.to||(J.to=DUO.cart.map(c=>c+.5).find(c=>c>DU.cart+.05));if(t2===undefined){o.job=null;return}
+  const f=DU.cart+1.15,q=[...guards.filter(g=>!g.down),o===ryn?bram:ryn].some(g=>g.z>2.9&&g.z<5.1&&g.x>DU.cart&&g.x<f+.1);if(q){o.moving=false;return}
+  const st=Math.min(.95*dt,t2-DU.cart);DU.cart+=st;DU.mv=true;o.x=DU.cart-1;o.z+=(4.05-o.z)*Math.min(1,dt*6);o.moving=true;o.running=false;turn(o,Math.PI/2,10,dt);o.ta=o.a;S.cs=(S.cs||0)-dt;if(S.cs<=0){S.cs=.75;sfx('creak',DU.cart,4,.6)}
+  if(DU.cart>=t2-.001){DU.cart=t2;o.job=null;if(!S.ctH){S.ctH=true;toast('Dahinter sieht euch niemand. Hol jetzt Ryn nach – aber schieb nie, wenn die Stallwache herschaut!')}}}}
+const duoSpeed=R=>R.isB?(S.carry?1.35:R.run?3.5:2):R.run?RUN:SNEAK;
+function upDuo(dt){if(!DUO||S.over)return;S.kn=Math.max(0,S.kn-dt);DU.mv=false;duoJob(ryn,dt);duoJob(bram,dt);
+ if(!S.door9){const D=DOORS['11,13'];if(D.unl){S.door9=true;setObj();toast('Die Seitentür ist offen. Hol Bram herein – dann in den Stall!')}}
+ for(const o of[ryn,bram])o.bed=tile(o.x|0,o.z|0)==='i';/* im Unterstand der Winde sieht ihn auch im Vorbeigehen niemand */
+ const B=Bm(),c=S.carry;if(c){/* Körpermitte (Hüftknochen) auf Brams Schulter legen */let ox=0,oz=0,oy=.25;if(c.hips&&fell(c)){const h=_c.setFromMatrixPosition(c.hips.matrixWorld);ox=h.x-c.g.position.x;oz=h.z-c.g.position.z;oy=h.y-c.g.position.y}c.x=B.x-clamp(ox,-1.5,1.5);c.z=B.z-clamp(oz,-1.5,1.5);c.y0=1.28-clamp(oy,0,1);c.a=B.a+Math.PI/2;if(!B.moving&&!B.path.length&&tile(B.x|0,B.z|0)==='x')duoDrop()}
+ /* Winde: Gitter oben, solange Bram dort steht */
+ const on=tile(B.x|0,B.z|0)==='i'&&!B.moving,inG=[ryn,bram,...guards].some(o=>o.z>8&&o.z<9&&o.x>18&&o.x<20),was=DU.g;
+ if(DU.hook)DU.g=Math.min(1,DU.g+dt*.5);else if(on){DU.g=Math.min(1,DU.g+dt*.4);turn(B,Math.PI,8,dt);B.ta=B.a;if(was<1){S.gs=(S.gs||0)-dt;if(S.gs<=0){S.gs=.35;sfx('chain',WINCH.x,WINCH.z,.8)}if(DU.g>=1&&!S.gH){S.gH=true;toast('Bram hält das Gitter. Wechsle zu Ryn und leg innen den Sperrhaken ein!')}}}
+ else if(DU.g>0&&!inG){DU.g=Math.max(0,DU.g-dt*2.5);if(!DU.g){sfx('thud',19,8.5,1.2);sfx('clang',19,8.5,.5);noise(19,8.6,4)}}
+ /* Rennen macht Pferde unruhig: Wiehern holt Wachen */
+ for(const l of LAT){l.wh=Math.max(0,l.wh-dt);if(l.wh<=0&&[ryn,bram].some(o=>o.running&&o.moving&&o.z<5&&near(o,l.x,2.5,3))){l.wh=5;sfx('neigh',l.x,2,1.1);noise(l.x,3,8);toast('Das Pferd scheut und wiehert! Im Stall lieber schleichen.')}}
+ /* Rollender Wagen fällt auf */
+ for(const g of guards){if(g.down||g.state==='alert')continue;const dx=DU.cart+.4-g.x,dz=4-g.z,d=Math.hypot(dx,dz),an=Math.atan2(dx,dz);const see=DU.mv&&d<5.9&&Math.abs(wrap(an-g.a))<HA+.1&&ray(g.x,g.z,an,d)>=d-.75;g.ct=see?g.ct+dt:Math.max(0,g.ct-dt*.4);
+  if(g.ct>(EASY?1.6:.8)){g.ct=0;for(const o of[ryn,bram])if(o.job&&o.job.k==='cart')o.job=null;sfx('sus',g.x,g.z,.9);toast('„Rollt der Wagen von allein?“ – die Wache kommt nachsehen. Bleibt dahinter und rührt euch nicht!');investigate(g,DU.cart+1.5,3.5)}}
+ $('swap').classList.toggle('warn',guards.some(g=>!g.down&&(g.meter>.15||g.state==='alert')&&g.last&&near(bram,g.last.x,g.last.z,1.5)&&!near(ryn,bram.x,bram.z,2)))}
+/* Die nicht gesteuerte Figur: geht ihren Weg zu Ende, wartet oder folgt */
+function upBuddy(dt){const p=bram,R=ryn;p.moving=false;p.running=false;if(p.cl){p.hid=p.cl.ph==='top';return}
+ if(S.follow){const v=(R.run?4.2:p.isB?2.1:2.4)*(near(R,p.x,p.z,2.6)?1:1.2);let rem=(S.carry&&p.isB?1.35:v)*dt;while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9&&near(R,p.x,p.z,1.3))break;if(!walk(q.x|0,q.z|0)){p.moving=false;break}const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}p.running=p.moving&&R.running}
+ else{stepPath(p,duoSpeed(p),dt);p.running=!!p.run&&p.moving;if(!p.path.length)p.run=false}
+ if(p.moving)turn(p,p.ta,12,dt);p.hid='Bxi'.includes(tile(p.x|0,p.z|0))||S.follow&&!p.moving&&R.hid&&!R.moving&&near(R,p.x,p.z,1.6)}
+function duoDraw(dt){if(!DUO)return;CART.position.x=DU.cart;for(const w of CART.wh)w.rotation.z=-DU.cart/.42;const pu=.35+.25*Math.sin(AT*3),k=duoStep(),n=LAT.findIndex(l=>!l.done);
+ CART.gl.material.opacity=k===1&&DU.cart<DUO.cart[n+1]+.45?pu:0;GRID.position.y=.1+(DU.hook?1:DU.g)*1.75;WINCH.r.rotation.x=DU.g*9;WINCH.gl.material.opacity=k===2?pu:0;HOOK.gl.material.opacity=!DU.hook&&DU.g>.5?pu:0;HOOK.m.rotation.z=DU.hook?1.2:0;
+ for(const l of LAT){l.gl.material.opacity=l.done?0:pu;l.bolt.position.x=1.7-(l.done?.45:l.p*.3);l.bolt.rotation.z=l.done?-.5:0;l.h.rotation.x=(l.wh>3.5?-.12*Math.sin((5-l.wh)*4):0)+Math.sin(AT*.6+l.seed)*.012;l.h.rotation.y=Math.sin(AT*.35+l.seed)*.05}
+ BELL.rope.visible=S.got;if(CLIMB&&S.got)CLIMB.rope.visible=true;for(const g of guards)if(g.spear)g.spear.visible=!g.stored&&g!==S.carry}
 const targets=()=>bram.freed?[ryn,bram]:[ryn];
 /* Helligkeit 0..1 an einer Stelle: voll bis 1,2 Felder um eine brennende Fackel, weich auslaufend bis 4 Felder */
 /* Laternen der Suchtrupps: voll bis 2,5 Felder um die Wache, auslaufend bis 6 – so reicht ihr eigener Kegel weiter.
@@ -1847,8 +2009,8 @@ function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>
  if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.sw)r*=.6;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
 function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower||g.def.boat){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};const mv=MOV;MOV=2;g.path=pathNear(g.x,g.z,x,z)||[];MOV=mv}
-function noise(x,z,r){if(BARR){if(covered(x,z))return;hear(x,z,r);if(S.over)return}ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
-function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
+function noise(x,z,r){if(BARR){if(covered(x,z))return;hear(x,z,r);if(S.over)return}ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r&&!(DUO&&g.z<13.2!==z<13.2))investigate(g,x,z)}/* Mission 9: durch die Außenmauer (Reihe 13) hört man nichts */
+function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast(DUO&&g.last&&near(bram,g.last.x,g.last.z,.6)?nm(bram)+' wurde entdeckt! Wechsle und bring '+(bram.isB?'ihn':'sie')+' ins Versteck.':'Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 /* Wache auf einem Gerüst ohne Horn (horn:false): kann nicht herunter, ruft aber die anderen herbei und schaut 3 s zu Ryn */
 function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
@@ -1867,7 +2029,7 @@ function upGuard1(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)retu
  for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;b.downT=Math.min(b.downT,8);/* Kollegen rütteln ihn wach */sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
-  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<(o.sw?1.5:.7)){finish(false,o===ryn&&o.sw?'Eine Wache hat dich mit dem Spieß aus dem Wasser gefischt.':o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
+  for(const o of targets())if(Math.hypot(o.x-g.x,o.z-g.z)<(o.sw?1.5:.7)){finish(false,o===ryn&&o.sw?'Eine Wache hat dich mit dem Spieß aus dem Wasser gefischt.':DUO?'Eine Wache hat '+nm(o)+' gestellt.':o===ryn?'Eine Wache hat dich gestellt.':'Eine Wache hat Bram gestellt.');return}
   if(done&&!seen&&g.lost>(EASY?.2:.6)||EASY&&!seen&&g.lost>2.5){g.state='look';g.timer=4;g.base=g.a;g.meter=0}return}
  if(g.meter>.3){if(!g.sus)sfx('sus',g.x,g.z,.9);g.sus=true;g.moving=false;turn(g,Math.atan2(g.last.x-g.x,g.last.z-g.z),5,dt);return}
  if(g.sus&&g.meter<.05){g.sus=false;investigate(g,g.last.x,g.last.z)}
@@ -1914,15 +2076,15 @@ function upRyn(dt){const R=ryn,it=R.intent;if(S.ride)return;if(R.cl){upClimb(dt)
  if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;$('chestArrow').hidden=true;ammoShow();setObj();toast(M.slingMsg)}
  /* Ohne Schleuder zur Sperre: rechtzeitig warnen (die Turmwachen sehen Ryn an den hohen Fackeln sofort) */
  if(CHEST&&!S.sling){const near=torches.some(t=>t.high&&t.lit&&Math.hypot(t.x-R.x,t.z-R.z)<6);if(near&&!S.slingWarn){S.slingWarn=true;toast('Halt! Ohne Schleuder kommst du an den hohen Fackeln nicht vorbei. Hol sie zuerst aus Brams Truhe – folge dem goldenen Pfeil.')}else if(!near&&!torches.some(t=>t.high&&Math.hypot(t.x-R.x,t.z-R.z)<8))S.slingWarn=false}
- plankStop(R);stepPath(R,KAN?kanSpeed(R):R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
- R.running=R.run&&R.moving;R.hid='Bvs'.includes(tile(R.x|0,R.z|0))||KAN&&(tile(R.x|0,R.z|0)==='u'||R.dive&&!R.moving&&torchL(R.x,R.z)<=.8);
+ plankStop(R);stepPath(R,KAN?kanSpeed(R):DUO?duoSpeed(R):R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
+ R.running=R.run&&R.moving;R.hid=(DUO?'Bxi':'Bvs').includes(tile(R.x|0,R.z|0))||KAN&&(tile(R.x|0,R.z|0)==='u'||R.dive&&!R.moving&&torchL(R.x,R.z)<=.8);
  /* Schreibtisch des Vogts: Notizen im Vorbeigehen einstecken */
  if(DESK&&!BARR&&!S.got&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45){S.got=true;DESK.item.visible=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  /* Rennen ist laut – außer auf Teppich */
- if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~'){const cl=BARR&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tile((R.x|0)+a,(R.z|0)+b)==='r');if(cl)sfx('kstep',R.x,R.z,1.2);noise(R.x,R.z,cl?5.5:2.6)}}}else S.nt=0;
- if(tile(R.x|0,R.z|0)==='E'){if(KAN?KS.gop:SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint&&(!KAN||S.got)){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
-function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
+ if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~'){const cl=BARR&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tile((R.x|0)+a,(R.z|0)+b)==='r');if(cl)sfx('kstep',R.x,R.z,1.2);noise(R.x,R.z,cl?5.5:R.isB?3.6:2.6)}}}else S.nt=0;
+ if(tile(R.x|0,R.z|0)==='E'){if(DUO){if(duoStep()===4&&near(bram,R.x,R.z,3))finish(true);else if(!S.exitHint&&S.t>20){S.exitHint=true;toast(duoStep()===4?nm(bram)+' fehlt noch – hol '+(bram.isB?'ihn':'sie')+' her.':M.exitHint)}}else if(KAN?KS.gop:SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint&&(!KAN||S.got)){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
+function upBram(dt){if(DUO){upBuddy(dt);return}const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
  while(rem>0&&p.ti<S.trail.length){const q=S.trail[p.ti];if(Math.hypot(R.x-q.x,R.z-q.z)<.9)break;const dx=q.x-p.x,dz=q.z-p.z,dd=Math.hypot(dx,dz);if(dd>1e-4)p.ta=Math.atan2(dx,dz);
   if(dd<=rem){p.x=q.x;p.z=q.z;rem-=dd;p.ti++}else{p.x+=dx/dd*rem;p.z+=dz/dd*rem;rem=0}p.moving=true}
@@ -2002,6 +2164,9 @@ const SFX={
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
  swim(o,t){const f=nz(o,t,.4,'bandpass',500,1.2,.3);f.frequency.linearRampToValueAtTime(1100,t+.25);tone(o,t+.08,.12,'sine',300,520,.06,.03);tone(o,t+.2,.1,'sine',420,700,.04,.03)},
+ hammer(o,t){for(let k=0;k<3;k++){const a=t+k*.27;tone(o,a,.5,'triangle',1180,1150,.2);tone(o,a,.3,'sine',2710,2690,.08);tone(o,a,.09,'sine',190,90,.5);nz(o,a,.04,'bandpass',2600,2,.35)}},
+ chain(o,t){for(let k=0;k<3;k++){nz(o,t+k*.09,.05,'bandpass',1500+Math.random()*500,4,.3);tone(o,t+k*.09,.05,'square',420+Math.random()*60,380,.035)}},
+ neigh(o,t){voc(o,t,1.15,560,880,300,.06,.3,[[900,2300],[600,1500]]);for(let k=0;k<9;k++)voc(o,t+.35+k*.085,.075,780-k*50,740-k*50,680-k*50,.015,.22,[[900,2200],[650,1600]]);nz(o,t+1.25,.4,'bandpass',420,2,.4)},
  gate(o,t){for(let k=0;k<13;k++){const a=t+k*.18;nz(o,a,.05,'bandpass',1500+Math.random()*500,4,.3);tone(o,a,.05,'square',420+Math.random()*60,380,.035)}tone(o,t,2.3,'sawtooth',58,74,.07,.2);tone(o,t+2.4,.35,'sine',110,45,.6);nz(o,t+2.4,.2,'lowpass',420,1,.5)},
  dive(o,t){for(let k=0;k<6;k++)tone(o,t+k*.09+Math.random()*.05,.09,'sine',260+k*40,520+k*60,.09,.02)},
  drain(o,t){for(let k=0;k<26;k++){const a=t+k*.11+Math.random()*.08;tone(o,a,.12,'sine',170+Math.random()*240,330+Math.random()*320,.07,.02)}tone(o,t,.9,'sine',70,48,.3,.1)},
@@ -2048,9 +2213,9 @@ function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – vo
 /* nur wenn die Riegelseite wirklich nah ist – sonst liefe Ryn auf einem langen Umweg los */
 function walkable_inside(D){const p=path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5);return !!p&&p.length<13}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
-function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
+function doorBtn(){const D=S.over||ryn.cl||DUO?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
-function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||AUTOD&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
+function doorNotice(g){if(DUO||g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||AUTOD&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
  const cx=D.i+.5,cz=D.j+.5,d=Math.hypot(cx-g.x,cz-g.z);if(d>7||d<.4)continue;const an=Math.atan2(cx-g.x,cz-g.z);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)+.15)continue;if(ray(g.x,g.z,an,d)<d-.6)continue;
  D.chk=true;const sd=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).sort((p,q)=>Math.hypot(D.i+q[0]+.5-g.x,D.j+q[1]+.5-g.z)-Math.hypot(D.i+p[0]+.5-g.x,D.j+p[1]+.5-g.z))[0];
  if(!sd)continue;let tx=D.i+sd[0]*2+.5,tz=D.j+sd[1]*2+.5;if(!walk(tx|0,tz|0)){tx=D.i+sd[0]+.5;tz=D.j+sd[1]+.5}
@@ -2124,12 +2289,12 @@ function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t
   const m=k==='stone'?mk(stoneGeo,mat(0xb8b3ab),ryn.x,.5,ryn.z):mk(waterGeo,mat(0xb5653a),ryn.x,.5,ryn.z);
   ryn.ta=Math.atan2(h.x-ryn.x,h.z-ryn.z);sfx('whoosh',undefined,undefined,.7);S.proj.push({k,tt,ax:ryn.x,az:ryn.z,bx:h.x,bz:h.z,y0:.4+(ryn.y0||0),ey:tt?tt.fy||1.55:.4,t:0,m});mark(h.x,h.z);return}
  if(ryn.cl){if(ryn.cl.ph==='top')startClimb(true);return}
- if(CLIMB&&!S.got){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
+ if(CLIMB&&!S.got&&!ryn.isB){const C=CLIMB,[ax,ay]=scr(C.x,.1,C.z),[bx,by]=scr(C.fx,1.6,C.fz),gh=ground(sx,sy);
   if(Math.hypot(ax-sx,ay-sy)<.6*u||Math.hypot(bx-sx,by-sy)<.7*u||gh&&Math.hypot(gh.x-C.x,gh.z-C.z)<.6){if(go(C.x,C.z,dbl)){ryn.intent={k:'climb'};mark(C.x,C.z)}return}}
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
- if(KAN&&kanTap(sx,sy,dbl,u))return;
+ if(KAN&&kanTap(sx,sy,dbl,u))return;if(DUO&&duoTap(sx,sy,dbl,u))return;
  const hs=hideAt(sx,sy);
  for(const g of guards){if(g.down||hs&&M.nohit)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
   if(M.nohit){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;toast('Nicht hier! Fehlt morgens ein Soldat, ändert der Hauptmann den Plan. Nur schleichen.');return}
@@ -2137,12 +2302,13 @@ function tap(sx,sy){if(paused||S.over)return;if(S.cine){if(S.cine.t>1.6)S.cine.t
   if(g.def.boat){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)<4.5)toast('Im Boot kommst du nicht an sie heran.');break}
   if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
   if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;
+  if(ryn.isB){toast('Lautlos ausschalten kann nur Ryn. Bram lockt die Wache lieber mit dem Hammer weg.');return}
   ryn.intent={k:'ko',g,rp:0};ryn.run=dbl;mark(g.x,g.z,0xff5a4a);return}}
  if(CAGE&&!bram.freed){const[px,py]=scr(bram.x,.5,bram.z),[dx,dy]=scr(gate.i+.5,.8,gate.j+.5),h=ground(sx,sy),inCage=h&&h.x>=gate.i-.3&&h.x<gate.i+4&&h.z>=gate.j-1.3&&h.z<gate.j+2.3;
   if(inCage||Math.hypot(px-sx,py-sy)<.7*u||Math.hypot(dx-sx,dy-sy)<.8*u){go(gate.i+.5,gate.j+.5,dbl);ryn.intent={k:'free'};mark(gate.i-.5,gate.j+.5);return}}
  /* verschlossene Tür antippen: zur nächstgelegenen Seite davor gehen und das Schloss knacken */
  /* offene, geknackte Tür antippen: auf Ryns Seite davor stellen und schließen */
- for(const k in DOORS){const D=DOORS[k];if(!D.open||!D.unl)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);
+ for(const k in DOORS){const D=DOORS[k];if(DUO||!D.open||!D.unl)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);
   if(Math.hypot(px-sx,py-sy)<.6*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.55){const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'shut',d:D};mark(ap.x,ap.z);if(!ap.p.length)setDoor(D,false)}return}}
  for(const k in DOORS){const D=DOORS[k];if(D.open)continue;const[px,py]=scr(D.i+.5,.6,D.j+.5),gh=ground(sx,sy);/* auch geknackte, geschlossene Türen: hingehen und öffnen */
@@ -2173,7 +2339,7 @@ $('pause').addEventListener('click',openPause);
 $('resume').addEventListener('click',()=>{$('pausem').hidden=true;paused=false});
 $('restart').addEventListener('click',()=>{reset();$('pausem').hidden=true;paused=false});
 $('again').addEventListener('click',()=>{reset();$('endm').hidden=true;paused=false});
-$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false;if(FEST&&S.t<1)toast('Zuerst das Kleid holen: Der goldene Pfeil zeigt dir den Weg zur Gesindestube.');if(CHEST&&!S.sling&&S.t<1)toast('Zuerst die Schleuder holen: Der goldene Pfeil zeigt dir den Weg zu Brams Truhe.')});
+$('go').addEventListener('click',()=>{$('brief').hidden=true;paused=false;if(DUO&&S.t<1)toast('Ryn wartet im Busch neben dem Tor. Wechsle mit dem runden Knopf zu Bram und lock die Torwache mit dem Hammer weg.');if(FEST&&S.t<1)toast('Zuerst das Kleid holen: Der goldene Pfeil zeigt dir den Weg zur Gesindestube.');if(CHEST&&!S.sling&&S.t<1)toast('Zuerst die Schleuder holen: Der goldene Pfeil zeigt dir den Weg zu Brams Truhe.')});
 /* Texte der aktuellen Mission */
 document.title='Nachtklinge – '+M.name;cv.setAttribute('aria-label','Spielfeld: '+M.name+' bei Nacht in 3D');
 $('objn').textContent=$('bh').textContent=M.name;$('bs').textContent='Nachtklinge · Mission '+MI;$('ps').textContent=M.name;
@@ -2186,7 +2352,8 @@ if(M.nohit){document.querySelectorAll('.hit').forEach(e=>e.hidden=true);const t=
 document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
 document.querySelectorAll('.climb').forEach(e=>e.hidden=!CLIMB);
 document.querySelectorAll('.pick').forEach(e=>e.hidden=!Object.values(DOORS).some(D=>!D.bar));
-document.querySelectorAll('.kan').forEach(e=>e.hidden=!KAN);
+document.querySelectorAll('.kan').forEach(e=>e.hidden=!KAN);document.querySelectorAll('.duo').forEach(e=>e.hidden=!DUO);
+$('swap').addEventListener('click',duoSwap);$('klopf').addEventListener('click',duoKnock);$('komm').addEventListener('click',duoFollow);
 document.querySelectorAll('.fest').forEach(e=>e.hidden=!FEST);
 document.querySelectorAll('.knight').forEach(e=>e.hidden=!GUARDS.some(d=>d.knight));
 document.querySelectorAll('.rug').forEach(e=>e.hidden=!MAP.some(r=>r.includes('~')));
@@ -2210,7 +2377,7 @@ function setDiff(e){EASY=e;try{localStorage.setItem('nk-diff',e?'easy':'normal')
  document.querySelectorAll('.diffd').forEach(p=>p.textContent=e?'Wachen brauchen länger, um dich zu entdecken, und geben schneller auf. Gut für Kinder und zum Kennenlernen.':'Vorne im Sichtkegel bist du sofort entdeckt.')}
 document.querySelectorAll('.diff:not(.snd) button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.d==='easy')));
 setDiff(EASY);
-addEventListener('keydown',e=>{if(LOCK&&(e.key===' '||e.key==='Enter')){e.preventDefault();tryPin();return}if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(e.key==='q'||e.key==='Q')ammoBtn('stone');else if(e.key==='e'||e.key==='E')ammoBtn('water')});
+addEventListener('keydown',e=>{if(LOCK&&(e.key===' '||e.key==='Enter')){e.preventDefault();tryPin();return}if(e.key==='Escape'){if(!$('pausem').hidden){$('pausem').hidden=true;paused=false}else openPause()}else if(DUO&&(e.key==='Tab'||e.key==='w'||e.key==='W')){e.preventDefault();duoSwap()}else if(DUO&&(e.key==='k'||e.key==='K'))duoKnock();else if(e.key==='q'||e.key==='Q')ammoBtn('stone');else if(e.key==='e'||e.key==='E')ammoBtn('water')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)openPause()});
 
 /* ---------- loop ---------- */
@@ -2226,11 +2393,12 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused)lockTick(rdt);
  doorBtn();
  if(S.cine&&!paused)cineTick(rdt);
- else if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
+ else if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);upDuo(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
- pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);
- if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
- if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
+ pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);kanDraw(rdt);duoDraw(rdt);
+ if(DUO){for(const o of[ryn,bram])if(o.mixer){const v=duoSpeed(o)*(o.job&&o.job.k==='cart'?.5:1);animChar(o,rdt,!o.moving?'idle':o.running?'run':'walk',{walk:o.moving?v:0,run:v})}}
+ else if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
+ if(bram.mixer&&!DUO){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
  blowUpd(ryn,rdt);
  for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving&&!g.def.boat?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
@@ -2244,10 +2412,10 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  const fp=ffGeo.attributes.position.array;FF.forEach((f,k)=>{fp[k*3]=f.x+Math.sin(AT*.4+f.p)*.5;fp[k*3+1]=f.y+Math.sin(AT*1.3+f.p*2)*.25;fp[k*3+2]=f.z+Math.cos(AT*.33+f.p)*.5});ffGeo.attributes.position.needsUpdate=true;
  gateG.rotation.y+=((gate.open?1.7:0)-gateG.rotation.y)*Math.min(1,rdt*3);
  for(const k in DOORS){const D=DOORS[k];D.g.rotation.y+=((D.open?D.swing:0)-D.g.rotation.y)*Math.min(1,rdt*3);if(!D.open)D.glow.material.opacity=.35+.3*Math.sin(AT*3)}
- exitGlow.material.opacity=(KAN?KS.gop:SOLO?S.got:bram.freed)?.16+.1*Math.sin(AT*4):0;
+ exitGlow.material.opacity=(DUO?duoStep()===4:KAN?KS.gop:SOLO?S.got:bram.freed)?.16+.1*Math.sin(AT*4):0;
  for(const r of rings){r.t+=rdt;const k=r.t/r.dur;r.m.visible=k<1;r.m.scale.setScalar(Math.max(.01,r.r*k));r.m.material.opacity=(1-k)*.6;if(k>=1)scene.remove(r.m)}
  for(let k=rings.length-1;k>=0;k--)if(rings[k].t>=rings[k].dur)rings.splice(k,1);
- ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:0xcbb8ff);
+ ryn.ring.material.opacity=.4+.15*Math.sin(AT*3);ryn.ring.material.color.setHex(ryn.hid?0x7dffa0:ryn.isB?0xffd98a:0xcbb8ff);
  aimRing.visible=aim;aimRing.position.set(ryn.x,.18,ryn.z);
  if(toastT>0){toastT-=rdt;if(toastT<=0)setHint(DEF)}
  /* Nach dem Verschieben bleibt die Karte stehen (Laufwege beobachten, zielen), bis Ryn gut ein Feld weitergelaufen ist */
@@ -2259,10 +2427,10 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={DUO,DU,LAT,HIDES,duoSwap,duoKnock,duoFollow,duoDrop,duoStep,get PEND(){return PEND},KAN,KS,PRN,WHEEL,get RAFT(){return RAFT},get CELL(){return CELL},light,walk,groundK,board,pathNear,VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
- step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
+ step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);upKan(dt);upDuo(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 /* ---------- Hauptmenü und Abspann ----------
    Ohne ?m= in der Adresse (frischer Aufruf) erscheint das Hauptmenü. „Weiterspielen“ führt zur ersten noch nicht geschafften Mission. */
 const CREDIT_NAME='Messmann';
