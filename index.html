@@ -604,7 +604,7 @@ const MISSIONS=[
  exitHint:'Noch nicht – erst die Pferdeboxen und die Glocke vorbereiten.',
  win:'Zwei Riegel sitzen locker, und an der Glocke hängt ein Seil. Morgen Nacht schaut die ganze Burg in die falsche Richtung.',
  outro:'„Ihr gehörte die Burg“, sagt Ryn leise. „Nicht dem Vogt.“ Bram dreht den Hammer in den Händen. „Ich musste einmal ein Schloss für eine Tür schmieden, die ich nie sehen durfte. Ich hätte fragen sollen.“ – „Morgen fragen wir ihn.“',
- ff:[1,14,18,3],wake:45,zh:5,locks:{'11,13':{bar:[0,-1]}},
+ ff:[1,14,18,3],wake:90,zh:5,locks:{'11,13':{bar:[0,-1]}},
  /* Karte aus tools/ablenkungskarte.py */
  map:[
 "############################",
@@ -616,7 +616,7 @@ const MISSIONS=[
 "#R....x.......w.........B..#",
 "#..........x..w.......C....#",
 "#.......W.....wwwGjjGwwwwww#",
-"#............x..i......x.CC#",
+"#............x..i...x..x.CC#",
 "#..........................#",
 "#T.........................#",
 "#..x.....x...x......T.....R#",
@@ -633,11 +633,11 @@ const MISSIONS=[
   /* Stallwache = Ritter mit Laterne am Ostende der Gasse (nicht auszuschalten, sonst wäre der Heuwagen überflüssig): 6 s die Gasse entlang, 5,5 s weg */
   {knight:true,lamp:true,post:[12.5,3.5],a:0,amp:.1,seq:[[-Math.PI/2,6],[.1,3],[2.4,2.5]]},
   /* Ritter vor dem Glockenturm */
-  {knight:true,post:[21.5,4.5],a:0,amp:.15,seq:[[0,4],[-1.5,3.5],[1.4,3.5]]},
+  {knight:true,post:[21.5,4.5],a:0,amp:.15,seq:[[0,4.5],[-1.5,2.5],[1.4,4]]},
   /* Begleiter der Hofrunde: sieht sofort, wenn der Anführer umfällt */
   {follow:1,wp:[[3.5,8.5]]},
-  /* Hofposten im Osten: Fallgitter 4 s, Hof nach Westen 4 s, Südmauer 3 s */
-  {post:[24.5,11.5],a:0,amp:.15,seq:[[-2.2,4],[-Math.PI/2,4],[0,3]]}],
+  /* Hofposten im Osten: Fallgitter 3 s, Hof nach Westen 3,5 s, Südmauer 4,5 s (dann ist der Weg zum Gitter frei) */
+  {post:[24.5,11.5],a:0,amp:.15,seq:[[-2.2,3],[-Math.PI/2,3.5],[0,4.5]]}],
  duo:{from:[[3.5,14.5],[10.5,16.5]],out:[18.5,15.5],cart:[3,6,10],lat:[[4,5],[8,9]],winch:[16,9],gate:[18,8],hook:[17.5,4.5],lure:[[11.5,15.5],[19.5,9.5]],bell:[22.6,1.75]}},
 {name:'Die Schatzkammer',soon:true,text:'Der große Coup. Alles, was ihr vorbereitet habt, in einer Nacht.'}
 ];
@@ -1912,7 +1912,11 @@ function kanDraw(dt){if(!KAN)return;KS.k+=clamp((KS.low?0:1)-KS.k,-dt/3.5,dt/3.5
  for(let k=0;k<48;k++){const p=PRN[k];if(p){PD.position.set(p.x+Math.cos(p.a)*.1*p.sd,.125,p.z-Math.sin(p.a)*.1*p.sd);PD.rotation.set(-Math.PI/2,0,p.a);const s=Math.min(1,p.t/4);PD.scale.set(.75*s,1.35*s,1)}else PD.scale.setScalar(0);PD.updateMatrix();PRIM.setMatrixAt(k,PD.matrix)}PRIM.instanceMatrix.needsUpdate=true;
  const b=$('press'),on=(S.turn||S.lsn)&&!S.over;b.hidden=!on;if(on){const p=Math.round((S.turn?S.turn.p:S.lis)*100);b.textContent=(S.turn?'Ryn dreht das Rad · ':'Ryn lauscht · ')+p+' %';b.style.background=`linear-gradient(90deg,rgba(120,90,190,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}}
 /* Bewusstlose kommen ab Mission 6 nach M.wake Sekunden wieder zu sich (die letzten 8 s regen sie sich sichtbar) */
-function wakeTick(g,dt){if(!M.wake||g.stored||g===S.carry)return;g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
+/* Mission 9: Der Entdecker muss erst hinlaufen und 3 s rütteln (g.fb). Liegt er selbst flach, vergisst man den Fund – sonst stünden beide trotzdem gleich wieder auf. */
+function rouse(g,dt){if(!g.found)return;const h=g.fb;if(!h||h.down){g.found=false;g.shk=0;g.fb=null;return}
+ if(h.state==='alert'||!near(h,g.x,g.z,1.6)){g.shk=0;if(h.state!=='alert'&&h.state!=='investigate'){g.found=false;g.fb=null}return}
+ if(h.state==='look')h.timer=Math.max(h.timer,.5);g.shk=(g.shk||0)+dt;if(g.shk>=3)g.downT=0}
+function wakeTick(g,dt){if(!M.wake||g.stored||g===S.carry)return;if(DUO)rouse(g,dt);g.downT-=dt;if(g.downT>0)return;Object.assign(g,{down:false,found:false,state:'look',timer:4,meter:0,base:g.a,path:[],sus:false,wait:0});S.alarm=true;sfx('alarm',g.x,g.z);
  toast('Eine Wache ist wieder zu sich gekommen und schlägt Alarm!');for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.x,g.z)}
 /* Kleid an- und ablegen – nur, wenn gerade niemand zuschaut */
 function swapDress(){if(!S.dress||paused||S.over)return;if(guards.some(g=>!g.down&&seesRaw(g,ryn))||!ryn.hid&&inR(FEST.hall,ryn.x,ryn.z)){toast('Nicht hier – jemand könnte zusehen.');return}S.disg=!S.disg;setAim(false);sfx('step',undefined,undefined,.9,false,true);ammoShow();toast(S.disg?'Verkleidet als Magd.':'Kleid abgelegt – jetzt hast du die Hände frei, aber jeder erkennt dich.')}
@@ -2010,7 +2014,7 @@ function duoJob(o,dt){const J=o.job;if(!J||o.path.length)return;
 const duoSpeed=R=>R.isB?(S.carry?1.35:R.run?3.5:2):R.run?RUN:SNEAK;
 function upDuo(dt){if(!DUO||S.over)return;S.kn=Math.max(0,S.kn-dt);DU.mv=false;duoJob(ryn,dt);duoJob(bram,dt);
  if(!S.door9){const D=DOORS['11,13'];if(D.unl){S.door9=true;setObj();toast('Die Seitentür ist offen. Hol Bram herein – dann in den Stall!')}}
- for(const o of[ryn,bram])o.bed=tile(o.x|0,o.z|0)==='i';/* im Unterstand der Winde sieht ihn auch im Vorbeigehen niemand */
+ for(const o of[ryn,bram])o.bed='ix'.includes(tile(o.x|0,o.z|0)||'-');/* im Heu und im Unterstand der Winde sieht ihn auch im Vorbeigehen niemand (die Hofrunde läuft 1 Feld am Heu (13,9) vorbei) */
  const B=Bm(),c=S.carry;if(c){/* Körpermitte (Hüftknochen) auf Brams Schulter legen */let ox=0,oz=0,oy=.25;if(c.hips&&fell(c)){const h=_c.setFromMatrixPosition(c.hips.matrixWorld);ox=h.x-c.g.position.x;oz=h.z-c.g.position.z;oy=h.y-c.g.position.y}c.x=B.x-clamp(ox,-1.5,1.5);c.z=B.z-clamp(oz,-1.5,1.5);c.y0=1.28-clamp(oy,0,1);c.a=B.a+Math.PI/2;if(!B.moving&&!B.path.length&&tile(B.x|0,B.z|0)==='x')duoDrop()}
  /* Winde: Gitter oben, solange Bram dort steht */
  const on=tile(B.x|0,B.z|0)==='i'&&!B.moving,inG=[ryn,bram,...guards].some(o=>o.z>8&&o.z<9&&o.x>18&&o.x<20),was=DU.g;
@@ -2063,7 +2067,7 @@ function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait
 function towerCall(g){sfx('alarm');S.spotted++;S.alarm=true;g.meter=0;g.state='look';g.timer=3;g.base=Math.atan2(ryn.x-g.x,ryn.z-g.z);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  toast('Die Wache auf dem Gerüst ruft: „Da ist jemand!“ – die anderen kommen nachsehen.');
  for(const o of guards)if(o!==g&&!o.down&&!o.def.tower&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<10)investigate(o,ryn.x,ryn.z)}
-function knock(g){g.downT=M.wake||0;g.hitAt=AT+HIT;ryn.blow=.001;ryn.a=ryn.ta=Math.atan2(g.x-ryn.x,g.z-ryn.z);sfx('whoosh',ryn.x,ryn.z,.6);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast('Wache ausgeschaltet. Andere Wachen können sie finden!')}}
+function knock(g){g.downT=M.wake||0;g.hitAt=AT+HIT;ryn.blow=.001;ryn.a=ryn.ta=Math.atan2(g.x-ryn.x,g.z-ryn.z);sfx('whoosh',ryn.x,ryn.z,.6);g.down=true;g.state='down';g.moving=false;g.path=[];S.kos++;noise(g.x,g.z,1.8);if(!S.koHint){S.koHint=true;toast(DUO?'Wache ausgeschaltet! Bram kann sie ins Heu tragen: zu ihm wechseln und die Wache antippen. Zeit ist genug – nur finden darf sie niemand.':'Wache ausgeschaltet. Andere Wachen können sie finden!')}}
 function postDir(D){if(!D.seq)return D.a;const tot=D.seq.reduce((s,q)=>s+q[1],0);let t=S.t%tot;for(const[a,d]of D.seq){if(t<d)return a;t-=d}return D.a}
 /* Wachen gehen nie durchs Wasser; auf Verfolgung dürfen sie bei Niedrigwasser in den Kanal */
 function upGuard(g,dt){if(g.def.boat){if(!S.over)upBoat(g,dt);return}MOV=KAN&&(g.state==='alert'||g.state==='investigate'||inWat(g.x,g.z))?2:1;upGuard1(g,dt);MOV=0}
@@ -2073,7 +2077,7 @@ function upGuard1(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)retu
  if(!seen&&g.state!=='alert')g.meter=Math.max(0,g.meter-.3*dt);
  if(g.meter>=1&&g.state!=='alert'){if(D.tower){if(D.horn){S.spotted++;sfx('horn');finish(false,'Die Turmwache hat dich entdeckt und ins Horn gestoßen.');return}towerCall(g);return}alertG(g)}
  doorNotice(g);
- for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;b.downT=Math.min(b.downT,8);/* Kollegen rütteln ihn wach */sfx('alarm');toast('Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(DUO&&D.follow!==undefined&&guards[D.follow]===b&&g.state!=='alert'&&near(b,Rm().x,Rm().z,3)){g.last={x:Rm().x,z:Rm().z};alertG(g);toast('Der Hintere hat alles gesehen! Bei zwei Wachen immer zuerst den Hinteren.')}/* Kollege fällt direkt vor ihm um: sofort Alarm */
+ for(const b of guards)if(b.down&&!b.found&&sees(g,b,true)){b.found=true;S.alarm=true;if(DUO){b.fb=g;b.shk=0}else b.downT=Math.min(b.downT,8);/* Kollegen rütteln ihn wach */sfx('alarm');toast(DUO?'Eine Wache hat einen Bewusstlosen entdeckt und läuft hin, um ihn zu wecken!':'Eine Wache hat einen Bewusstlosen gefunden – jetzt sind alle in Alarmbereitschaft!');if(DUO&&D.follow!==undefined&&guards[D.follow]===b&&g.state!=='alert'&&near(b,Rm().x,Rm().z,3)){g.last={x:Rm().x,z:Rm().z};alertG(g);toast('Der Hintere hat alles gesehen! Bei zwei Wachen immer zuerst den Hinteren.')}/* Kollege fällt direkt vor ihm um: sofort Alarm */
  else if(g.state!=='alert')investigate(g,b.x,b.z)}
  if(g.state==='alert'){g.lost=seen?0:g.lost+dt;g.rp-=dt;if(g.rp<=0){g.rp=.35;g.path=pathNear(g.x,g.z,g.last.x,g.last.z)||[]}
   const done=stepPath(g,sp,dt);turn(g,seen?Math.atan2(seen.x-g.x,seen.z-g.z):g.ta,9,dt);
@@ -2462,7 +2466,7 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  else if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer&&!DUO){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
  blowUpd(ryn,rdt);
- for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving&&!g.def.boat?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&g.downT<8&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
+ for(const g of guards){if(g.hitAt&&(AT>=g.hitAt||!g.down)){g.hitAt=0;if(g.down)sfx('thud',g.x,g.z)}pose(g,rdt);if(g.mixer){animChar(g,rdt,fell(g)?'down':g.moving&&!g.def.boat?'walk':'idle',{walk:g.moving?g.v||1.25:0});spearArm(g);spearUpd(g)}lampUpd(g);drawCone(g);const l=g.g.userData.lab,k=g.down?!fell(g)?null:(M.wake&&(g.downT<8||g.shk>0)&&AT%.6<.35?'?':'z'):g.state==='alert'?'!':(g.state==='look'||g.state==='investigate'||g.meter>.3)?'?':null;
   l.visible=!!k;if(k&&l.material.map!==TEX[k]){l.material.map=TEX[k];l.material.needsUpdate=true}l.position.y=g.down?.7+Math.sin(AT*2)*.08:1.85}
  const sp=spGeo.attributes.position.array;
  torches.forEach((t,ti)=>{const on=t.lit,f=1+Math.sin(AT*13+t.f)*.1+Math.sin(AT*21+t.f*2)*.07;

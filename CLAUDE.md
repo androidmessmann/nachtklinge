@@ -242,6 +242,12 @@ Entscheidungen des Besitzers (17.12.2026):
 
 - **Heuwagen neu (23.12.2026, Besitzer: „nicht als Wagen erkennbar … wie ein eingebautes Stallteil“):** Leiterwagen längs zur Gasse, rote Speichenräder, Schiebegriffe. Stallmauer davor nur 0,45 hoch (`whAt`, Sichtlinien unverändert). Goldene Bodenpfeile in Fahrtrichtung (`CART.ar`) – vom Besitzer gelobt („super“), auch für andere schiebbare Dinge nehmen. Wagen ruckelt, wenn er dran ist; Kamerafahrt `S.cine.k='cart'`, sobald Bram zum ersten Mal im Stall steht. Tipps auf den Wagen 9/9 (vor dem Messen `S.cartSeen=true` setzen, sonst schluckt die Kamerafahrt die Tipps).
 
+- **Dritter Test (23.12.2026): Tochter auf Entspannt durch.** Besitzer scheitert auf Normal nach dem Stall: Hofwachen standen „gefühlt nach 5 Sekunden“ wieder auf, Gitter zu gefährlich. Daraufhin (noch nicht vom Besitzer getestet):
+  - *Fehler:* Sah der zweite Mann den ersten liegen, kurz bevor er selbst fiel, standen trotzdem beide nach 8 s auf. Jetzt (nur Mission 9, `rouse`) muss der Entdecker hinlaufen und 3 s rütteln; wird er selbst ausgeschaltet oder trägt Bram den Bewusstlosen weg, zählt der Fund nicht. `wake` 90 statt 45 s. Bram verstaut beide in 7–13 s. **In Mission 6 und 8 gilt noch die alte Regel (8 s).**
+  - *Gitter:* Entdeckt wurde Ryn meist vom Ritter am Hebel, nicht vom neuen Hofposten (`wer9` zeigt wer/wo). Ritter schaut nur noch 2,5 statt 3,5 s zum Hebel, neues Heu `(20,9)` direkt am Gitter teilt den Weg: 83 % + 79 % blind (vorher 58 % am Stück), Hofposten schaut 4,5 von 11 s weg.
+  - *Heu war nicht sicher:* Verstecke schützen nur ab 1,5 Feldern Abstand; am Heu `(13,9)` läuft die Hofrunde 1 Feld vorbei → wer geduldig wartete, wurde fast immer entdeckt. Jetzt ist Heu in Mission 9 so sicher wie der Unterstand. Lehre: Verstecke immer auch auf **langes Sitzen** prüfen (`sitz9`), nicht nur auf Antippen.
+  - Testfalle: `NK.frame(zeit)` nie mit kleinerer Zeit als beim letzten Mal aufrufen – negative Zeitschritte machen alle Wachen misstrauisch.
+
 ### Konzept (angenommen am 23.12.2026)
 - **Ziel:** zwei Ablenkungen für den Coup vorbereiten: (1) Seil an die große Glocke im Glockenturm, damit man sie später von draußen läuten kann; (2) in den Stallungen die Riegel der Pferdeboxen lockern. Danach beide unbemerkt hinaus.
 - **Neue Idee: zu zweit.** Man steuert abwechselnd Ryn und Bram (großer runder Knopf mit dem Gesicht des anderen, Kamera schwenkt hinüber). Wer nicht gesteuert wird, bleibt stehen, wo er ist – im Versteck also sicher. Kein Zeitdruck, nichts muss gleichzeitig getippt werden.

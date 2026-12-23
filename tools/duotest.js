@@ -49,6 +49,8 @@ window.SEG9={
  Riegel2:[{door:1,cart:10,lat:1,R:[1,2],B:[1,2]},()=>{tapAt(NK.LAT[1].x,.8,2.9);walkTo(1,2)}],
  Winde:[{door:1,cart:10,lat:2,R:[1,2],B:[13,9]},()=>{sel(true);walkTo(16,9)}],
  Haken:[{door:1,cart:10,lat:2,R:[13,9],B:[16,9]},()=>{NK.DU.g=1;tapAt(NK.DUO.hook[0],1.1,NK.DUO.hook[1]-.4);walkTo(16,5)}],
+ ZumGitter:[{door:1,cart:10,lat:2,R:[13,9],B:[16,9]},()=>{walkTo(20,9)}],
+ HakenNah:[{door:1,cart:10,lat:2,R:[20,9],B:[16,9]},()=>{NK.DU.g=1;tapAt(NK.DUO.hook[0],1.1,NK.DUO.hook[1]-.4);walkTo(16,5)}],
  HeuTurm:[{door:1,cart:10,lat:2,hook:1,R:[16,5],B:[16,9]},()=>{walkTo(19,3)}],
  Locken:[{door:1,cart:10,lat:2,hook:1,R:[19,3],B:[16,9]},()=>{sel(true);walkTo(19,9);NK.duoKnock();walkTo(16,9);until(()=>NK.guards[3].z>6.6,8);sel(false);tapAt(21.5,.1,3.5);NK.step(110);if(!NK.S.got)NK.S.spotted=1}]};
 window.meas9=(ks,n=30)=>{const o={};for(const k of ks||Object.keys(SEG9)){let c=0,row='';for(let i=0;i<n;i++){RST9(i*2,SEG9[k][0]);SEG9[k][1]();NK.step(20);const q=NK.S.over?'x':NK.S.spotted?'-':'#';if(q==='#')c++;row+=q}o[k]=Math.round(c/n*100)+' '+row}return o};
@@ -67,3 +69,20 @@ window.fuzz9=(sec=40,seed=7)=>{let sd=seed;const rnd=()=>(sd=(sd*16807)%21474836
 window.ko9=ord=>{const G=NK.guards;let both=0,row='';for(let i=0;i<30;i++){RST9(4+i*1.7,{door:1,R:[9,12],B:[13,14]});G[0].down=true;G[0].downT=1e9;const a=G[ord[0]],b=G[ord[1]];
  const hit=g=>{NK.ryn.path=[];NK.ryn.intent={k:'ko',g,rp:0};let n=0;while(!g.down&&!NK.S.over&&n++<160){NK.step(1);if(!NK.ryn.intent&&!g.down)break}};
  until(()=>Math.hypot(a.x-9.5,a.z-12.5)<4.3&&look(a,9.5,12.5)>1.6,40);hit(a);const k1=a.down;if(k1&&!NK.S.over)hit(b);NK.step(20);const s=NK.S.over?'x':a.down&&b.down&&!NK.S.spotted?'#':NK.S.spotted?'-':k1?'1':'0';if(s==='#')both++;row+=s}return both+'/30 '+row};
+
+/* Beide Hofwachen umhauen (erst Begleiter, dann Anführer) und messen, nach wie vielen Sekunden der Erste wieder steht; „!“ = war schon entdeckt, als der Zweite fiel.
+   tragen=true: Bram (wartet bei der Winde) räumt danach beide ins nächste Heu; Ausgabe dann Sekunden bis beide verstaut sind oder x */
+window.wach9=(n=20,tragen=false)=>{const G=NK.guards,row=[];for(let i=0;i<n;i++){RST9(4+i*2.6,{door:1,cart:10,lat:2,R:[9,12],B:[16,9]});G[0].down=true;G[0].downT=1e9;
+ const hit=g=>{NK.ryn.path=[];NK.ryn.intent={k:'ko',g,rp:0};let k=0;while(!g.down&&!NK.S.over&&k++<160){NK.step(1);if(!NK.ryn.intent&&!g.down)break}};sel(false);
+ until(()=>Math.hypot(G[4].x-9.5,G[4].z-12.5)<4.3&&look(G[4],9.5,12.5)>1.6,40);hit(G[4]);if(G[4].down&&!NK.S.over)hit(G[1]);
+ if(NK.S.over||!G[1].down||!G[4].down){row.push('·');continue}const f=G[1].found||G[4].found?'!':'',t0=NK.S.t;walkTo(9,12);
+ if(tragen){sel(true);let ok=true;for(const g of[G[4],G[1]]){if(NK.S.over||!g.down){ok=false;break}NK.go(g.x,g.z);NK.ryn.job={k:'carry',g};fin();if(NK.S.carry!==g){ok=false;break}
+   const h=NK.HIDES.filter(h=>NK.M.map[h.z|0][h.x|0]==='x'&&h.z>5&&!(Math.hypot(h.x-9.5,h.z-12.5)<.5)).sort((a,b)=>Math.hypot(a.x-g.x,a.z-g.z)-Math.hypot(b.x-g.x,b.z-g.z))[0];walkTo(h.x-.5,h.z-.5);NK.step(3);if(!g.stored){ok=false;break}}
+  row.push((ok?'':'x')+(NK.S.t-t0).toFixed(0)+f)}
+ else{let k=0;while(G[1].down&&G[4].down&&!NK.S.over&&k++<2400)NK.step(1);row.push((NK.S.over?'x':'')+(NK.S.t-t0).toFixed(0)+f)}}return row.join(' ')};
+
+/* Wer entdeckt wen wo? key = Abschnitt aus SEG9, off = Wachen, die ausgeschaltet im Heu liegen */
+window.wer9=(key,off=[],n=24)=>{const G=NK.guards,c={};let ok=0;for(let i=0;i<n;i++){RST9(i*60/n,SEG9[key][0]);for(const k of off)Object.assign(G[k],{down:true,downT:1e9,stored:true,found:true,x:26,z:15});const s0=NK.step;let who=null;NK.step=m=>{for(let q=0;q<m;q++){s0(1);if(who===null){const w=G.findIndex(g=>!g.down&&g.state==='alert');if(w>=0)who=w+'@'+[NK.ryn,NK.bram].map(o=>(o.isB?'B':'R')+o.x.toFixed(0)+','+o.z.toFixed(0)).join('/')}}};SEG9[key][1]();NK.step(20);NK.step=s0;if(who===null&&!NK.S.over)ok++;else c[who]=(c[who]||0)+1}return[ok+'/'+n,c]};
+
+/* Ist jedes Versteck sicher, wenn man 90 s darin sitzt? # = ja, x = entdeckt */
+window.sitz9=(n=5)=>{const o={};for(const h of NK.HIDES){let r='';for(let i=0;i<n;i++){const c=[h.x|0,h.z|0];RST9(i*7,{door:1,cart:10,lat:2,R:c,B:c[0]===16&&c[1]===9?[9,12]:[16,9]});let k=0;while(k++<1800&&!NK.S.over&&!NK.S.spotted)NK.step(1);r+=NK.S.over||NK.S.spotted?'x':'#'}o[h.x+','+h.z]=r}return o};

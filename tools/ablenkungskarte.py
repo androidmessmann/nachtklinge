@@ -16,7 +16,7 @@ row(14, 8, 'wwwGjjGwwwwww'); rect(20, 1, 4, 2, 'Z'); put(21, 3, 'L')  # Glockenh
 put(16, 5, 'B'); put(24, 6, 'B'); put(19, 3, 'x'); put(22, 7, 'C'); put(26, 4, 'T'); put(26, 1, 'R'); put(15, 1, 'C')
 put(16, 9, 'i')                                                  # Winde im Unterstand
 rect(1, 13, 26, 1, 'w'); row(4, 13, 'G..G'); put(11, 13, 'd')    # Hoftor und Seitentür
-for p in [(3, 12), (9, 12), (13, 12), (6, 6), (11, 7), (13, 9), (23, 9)]: put(*p, 'x')
+for p in [(3, 12), (9, 12), (13, 12), (6, 6), (11, 7), (13, 9), (20, 9), (23, 9)]: put(*p, 'x')
 put(8, 8, 'W'); put(1, 6, 'R'); put(20, 12, 'T'); put(1, 11, 'T'); put(25, 9, 'C'); put(26, 9, 'C'); put(26, 12, 'R')
 rect(0, 14, W, 4, ','); rect(0, 17, W, 1, 'H'); rect(27, 14, 1, 3, 'H'); put(0, 14, 'H')
 rect(0, 15, 18, 1, '.'); rect(5, 14, 2, 1, '.'); rect(0, 14, 1, 3, 'H'); put(1, 16, 'S')
