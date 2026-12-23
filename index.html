@@ -528,15 +528,15 @@ const MISSIONS=[
  guards:[
   /* Hauptmann mit Laterne: Stube → Wachstube → durch den Schlafsaal und zurück; am Schreibtisch 9 s */
   {captain:true,lamp:true,wp:[[20.5,2.5,9,Math.PI],[19.5,7.5],[2.5,5.5,3,-Math.PI/2],[19.5,7.5]]},
-  /* Würfelspieler: jubeln alle 12 s (0–4), dann schaut erst der eine zum Schlafsaal, dann der andere nach Nordosten zum Vorhang */
-  {post:[19.5,11.5],a:Math.PI/2,amp:.12,seq:[[1.57,4.5],[-2.6,3.5],[1.57,4]]},
-  {post:[21.5,9.5],a:0,amp:.12,seq:[[0,4.5],[-1.4,3.5],[2.2,4]]},
+  /* Würfelspieler: jubeln alle 12 s (0–5), dann schaut erst der eine zum Schlafsaal, dann der andere nach Nordosten zum Vorhang */
+  {post:[19.5,11.5],a:Math.PI/2,amp:.12,seq:[[1.57,5.5],[-2.6,3],[1.57,3.5]]},
+  {post:[21.5,9.5],a:0,amp:.12,seq:[[0,5.5],[-1.4,3],[2.2,3.5]]},
   /* Waffenkammer */
   {back:8,wp:[[14.5,12.5],[9.5,12.5]]}],
  barracks:{wood:[[1,1,15,8]],
   /* Schnarcher: Bett → Takt, davon laut, Versatz (s) */
   snore:{'8,1':[8,3.8,0],'13,8':[9,3.8,4]},R:5,
-  cheer:{x:21,z:11,per:12,on:3.8,r:6}},
+  cheer:{x:21,z:11,per:12,on:5,r:6}},
  decor(){wallTorch(17.5,6,1.6,[0,1])}},
 {name:'Die Kanäle',soon:true,text:'Ein vergessener Kanal unter der Burg – und eine Zelle, die auf keinem Plan steht.'}
 ];
@@ -923,7 +923,7 @@ function bed(i,j,c){const s=c==='s',up=s?tile(i,j-1)==='f':tile(i,j+1)==='f',cz=
  g.add(bakeFig(p=>{for(const q of[-1,1]){p(new T3.BoxGeometry(.07,.12,1.8),0x5a3c28,q*.36,.3,0);for(const z of[-.88,.88])p(new T3.BoxGeometry(.09,z<0?.75:.5,.09),0x4a3020,q*.36,z<0?.37:.25,z)}
   p(new T3.BoxGeometry(.7,.3,.06),0x5a3c28,0,.5,-.9);p(new T3.BoxGeometry(.68,.14,1.74),0xcfc4a8,0,.37,0);p(new T3.BoxGeometry(.5,.1,.3),0xe8e2d4,0,.48,-.68);if(s)p(new T3.BoxGeometry(.7,.05,.75),cl,0,.45,.48)}));
  const lump=bakeFig(p=>{p(SPH(.33,10,7),cl,0,.45,.2).scale.set(1,.62,2.2);p(new T3.BoxGeometry(.72,.05,1.2),cl,0,.45,.28)});g.add(lump);
- if(s){lump.visible=false;const hood=bakeFig(p=>p(SPH(.16),0x4a2a66,0,.56,-.62));lump.add(hood);BEDS.push({i,j,lump});return}
+ if(s){lump.visible=false;const hood=bakeFig(p=>p(SPH(.16),0x4a2a66,0,.56,-.62));lump.add(hood);BEDS.push({i,j,lump});HIDES.push({x:i+.5,z:j+.5,q:[[i+.1,.45,cz-.95],[i+.9,.45,cz-.95],[i+.9,.45,cz+.95],[i+.1,.45,cz+.95]]});return}
  const tor=new T3.Group();tor.position.set(0,.5,-.1);g.add(tor);const hr=[0x3a2418,0x6a4a2a,0x2a1c14,0x8a6a3a][(i*3+j)%4];
  tor.add(bakeFig(p=>{p(SPH(.24),0xd8d0bc,0,.02,-.22).scale.set(1,.7,1.25);p(SPH(.145),SKIN,0,.07,-.56);p(SPH(.15),hr,0,.05,-.6).scale.set(1.02,.9,.95)}));
  const lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.z,depthTest:false,transparent:true,fog:false}));lab.renderOrder=29;lab.visible=false;scene.add(lab);
@@ -939,8 +939,11 @@ if(BARR)BARR.cheer.disc=null;
 function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+a,j+b)!=='~';BR.push([x,.105,z,1.001,.03,1.001,col(0x7a1e24,.85+rnd(i,j,90)*.12)]);
  if(e(-1,0))BR.push([i+.09,.123,z,.05,.01,1,gold]);if(e(1,0))BR.push([i+.91,.123,z,.05,.01,1,gold]);if(e(0,-1))BR.push([x,.123,j+.09,1,.01,.05,gold]);if(e(0,1))BR.push([x,.123,j+.91,1,.01,.05,gold])}
 /* Vorhang-Nische: Vorhang hängt vor der offenen Seite, dahinter ist Ryn versteckt */
+/* Verstecke zum Antippen: sichtbare Fläche (4 Ecken) → Feld, damit ein Tipp irgendwo auf Vorhang oder Bett sicher trifft */
+const HIDES=[];
 function curtain(i,j){const D=[[0,1],[1,0],[0,-1],[-1,0]].find(([a,b])=>walk(i+a,j+b))||[0,1],ax=D[1]!==0,cx=i+.5+D[0]*.42,cz=j+.5+D[1]*.42;
  for(let k=0;k<6;k++){const o=-.42+k*.168,f=(k%2)*.05,c=col(0x7a1a2e,.68+(k%2)*.28);BR.push([cx+(ax?o:f),1,cz+(ax?f:o),ax?.18:.07,1.9,ax?.07:.18,c])}
+ const ex=ax?.48:0,ez=ax?0:.48;HIDES.push({x:i+.5,z:j+.5,q:[[cx-ex,.05,cz-ez],[cx+ex,.05,cz+ez],[cx+ex,2.05,cz+ez],[cx-ex,2.05,cz-ez]]});
  BR.push([cx,1.97,cz,ax?1:.05,.05,ax?.05:1,col(0xc9a43a,.8)])}
 /* Bücherregal an der Rückwand des Feldes */
 function shelf(i,j){const z=j+.3;BR.push([i+.5,.65,z,.96,1.3,.5,col(0x4a3220,1)]);
@@ -1804,7 +1807,7 @@ const SFX={
  glas(o,t){[0,.16,.32].forEach(d=>{tone(o,t+d,.5,'sine',2637,0,.12);tone(o,t+d,.35,'sine',3951,0,.05)})},
  plank(o,t){tone(o,t,.22,'sawtooth',210,330,.05,.03);tone(o,t+.14,.2,'sawtooth',300,190,.05,.02);nz(o,t,.3,'bandpass',900,8,.14)},
  snore(o,t){for(let k=0;k<2;k++){const a=t+k*1.9;nz(o,a,1.1,'bandpass',190,3,.8);tone(o,a,.95,'sawtooth',62,48,.13,.25);nz(o,a+1.15,.6,'bandpass',620,2,.16)}},
- cheer(o,t){for(let k=0;k<7;k++)tone(o,t+k*.09+Math.random()*.1,.5+Math.random()*.4,'sawtooth',150+Math.random()*160,190+Math.random()*120,.035,.06);nz(o,t,1.6,'bandpass',800,.8,.22);for(let k=0;k<5;k++)nz(o,t+.7+k*.23,.05,'bandpass',1500,2,.25)},
+ cheer(o,t){for(let k=0;k<7;k++)tone(o,t+k*.09+Math.random()*.1,.5+Math.random()*.4,'sawtooth',150+Math.random()*160,190+Math.random()*120,.035,.06);nz(o,t,1.6,'bandpass',800,.8,.22);for(let k=0;k<5;k++)tone(o,t+2.2+k*.13+Math.random()*.2,.5+Math.random()*.4,'sawtooth',150+Math.random()*160,190+Math.random()*120,.028,.06);nz(o,t+2.2,2.2,'bandpass',800,.8,.16);for(let k=0;k<5;k++)nz(o,t+.7+k*.23,.05,'bandpass',1500,2,.25)},
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
  rope(o,t){nz(o,t,.2,'bandpass',800,5,.2)},
@@ -1913,6 +1916,7 @@ let lastTap={t:0,x:0,y:0};
 function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;if(BARR)ryn.okP=nearPlank();return true}return false}
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
 function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
+function hideAt(sx,sy){for(const h of HIDES){const p=h.q.map(c=>scr(...c));let s=0,ok=true;for(let k=0;k<4&&ok;k++){const a=p[k],b=p[(k+1)%4],v=Math.sign((b[0]-a[0])*(sy-a[1])-(b[1]-a[1])*(sx-a[0]));if(v&&s&&v!==s)ok=false;if(v)s=v}if(ok)return h}return null}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
  if(aim){const k=aim;setAim(false);let h=ground(sx,sy);if(!h)return;let tt=null;
   /* Wasser: Ziel rastet auf die nächste brennende Fackel ein (angetippt an der Flamme oder am Fuß) */
@@ -1928,7 +1932,8 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
  /* Wache antippen = Angriff, aber nur wenn sie höchstens 4,5 Felder entfernt ist – sonst läuft Ryn einfach zur angetippten Stelle
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
- for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
+ const hs=hideAt(sx,sy);
+ for(const g of guards){if(g.down||hs&&M.nohit)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
   if(M.nohit){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;toast('Nicht hier! Fehlt morgens ein Soldat, ändert der Hauptmann den Plan. Nur schleichen.');return}
   if(S.disg)break;/* verkleidet: einfach vorbeigehen */
   if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
@@ -1945,7 +1950,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
   if(Math.hypot(px-sx,py-sy)<.7*u||gh&&Math.hypot(gh.x-D.i-.5,gh.z-D.j-.5)<.75){if(D.bar&&!D.unl&&!walkable_inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}const ap=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)&&(!D.bar||D.unl||a===D.bar[0]&&b===D.bar[1])).map(([a,b])=>({x:D.i+a+.5,z:D.j+b+.5,p:path(ryn.x,ryn.z,D.i+a+.5,D.j+b+.5)})).filter(o=>o.p).sort((a,b)=>a.p.length-b.p.length)[0];
    if(ap){ryn.path=ap.p;ryn.run=dbl;ryn.intent={k:'pick',d:D};mark(ap.x,ap.z)}return}}
  if(!S.disg)for(const t of torches){if(!t.lit||t.fixed)continue;const[px,py]=scr(t.x,(t.fy||1.55)-.15,t.z);if(Math.hypot(px-sx,py-sy)<.5*u){if(t.high){toast(SLING&&S.sling?'Die Fackel hängt zu hoch – nimm eine Wasser-Tonkugel.':'Die Fackel hängt zu hoch – mit der Hand kommst du nicht heran.');return}go(t.x,t.z,dbl);ryn.intent={k:'douse',t};mark(t.x,t.z);return}}
- const h=ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
+ const h=hs||ground(sx,sy);if(!h)return;ryn.intent=null;if(go(h.x,h.z,dbl))mark(h.x,h.z,dbl?0xffb060:0)}
 const ptr=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
  if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zoom};for(const p of ptr.values())p.moved=true}});

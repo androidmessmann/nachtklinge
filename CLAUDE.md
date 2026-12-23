@@ -174,17 +174,21 @@ Entscheidungen des Besitzers (17.12.2026):
 - Ryn holt mit einem kurzen Holzknüppel aus und schlägt einmal zu (`blowUpd`, 0,62 s), ohne eigenen Clip und **ohne Credits**: Arm per `aimBone`, leichte Drehung des Oberkörpers. Kein Ninja-Salto.
 - Spielregeln unverändert: Wache zählt sofort als ausgeschaltet, sackt aber erst beim Treffer zusammen (`hitAt`, `fell(g)`, 0,2 s), dann auch der dumpfe Schlag.
 
-## Mission 7 „Die Kaserne“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, vom Besitzer noch nicht getestet)
+## Mission 7 „Die Kaserne“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, Test läuft)
 - Konzept angenommen. **Entscheidung des Besitzers (23.12.2026): „Nein, nur schleichen“** – kein Niederschlagen (`nohit`), Tipp auf eine Wache erklärt den Grund. Plan wird abgeschrieben, nicht gestohlen.
 - Karte 26×18 aus `tools/kasernenkarte.py`. Runde: Waschküche (Start SW) → Schlafsaal (N) → Wachstube mit Würfelspielern (O) → Hauptmannsstube (NO) → Wachstube → Waffenkammer → Riegeltür `(7,14)` (nur von der Waffenkammer aus) → Waschküche. Zurück durch den Schlafsaal geht auch.
 - Neue Zeichen: `e`/`f` belegtes Bett (Kopf/Fuß), `s` leeres Bett (Versteck), `_` knarrende Diele, `r` Rüstungsständer. Mission 6 nutzt `v` als blickdichten Durchgang, hier ist es wieder eine normale Nische.
 - Alles steht im Block „Kaserne (Mission 7)“ und „Kaserne: Schlafende, Dielen, Abschreiben“ (`SLP`, `hear`, `wakeUp`, `plankStop`, `upBarr`, `barrDraw`) und in `barracks:{…}`.
-- **Geräusche:** Diele ohne Deckung = Knarren 3,6 Felder. 1. Mal → Schläfer „?“ (6 s), 2. Mal → wach (8 s, Alarm); sieht er Ryn 1,8 s lang → verloren, im Bett ist sie sicher. Schnarcher alle 8 bzw. 9 s für 3,8 s (Kreis 5 Felder), Würfelspieler jubeln alle 12 s für 3,8 s (Kreis 6). Im Kreis ist nichts zu hören, auch Rennen nicht. Rennen neben Rüstungsständern: 5,5 Felder.
+- **Geräusche:** Diele ohne Deckung = Knarren 3,6 Felder. 1. Mal → Schläfer „?“ (6 s), 2. Mal → wach (8 s, Alarm); sieht er Ryn 1,8 s lang → verloren, im Bett ist sie sicher. Schnarcher alle 8 bzw. 9 s für 3,8 s (Kreis 5 Felder), Würfelspieler jubeln alle 12 s für 5 s (Kreis 6). Im Kreis ist nichts zu hören, auch Rennen nicht. Rennen neben Rüstungsständern: 5,5 Felder.
 - **Ryn hält vor Dielen von selbst an** (auch vor der Stubentür statt mitten darin); der nächste Tipp führt sie hinüber.
 - Hauptmann (`captain`, Laterne, rötlicher Rock): 9 s am Schreibtisch, dann Runde durch den Schlafsaal; die Stube ist rund 35 s leer. Abschreiben 12 s (Entspannt 8), Fortschritt bleibt.
 - Messung mit Bot auf Normal (Startzeitpunkte über 60 s, blind losgelaufen): Schlafsaal 88/42/81 %, Nische 44, in die Stube 27, Schreiben 52, zurück zum Vorhang 46, Südnische 81, Waffenkammer 88, Tür 96, Ausgang 100 %. Ganze Runde lösbar; ohne Warten 0 von 40 bis zum Plan. Erste Fassung war in der Wachstube unlösbar → Nischen `(20,5)` und `(20,17)`, leeres Bett an der Saaltür, Würfelspieler schaut nach Nordosten statt auf die Stubentür.
 - Geschichte: „Zelle unter der Burg – Zutritt nur für den Vogt selbst“ → Mission 8 „Die Kanäle“ (`soon`), Andeutung Liora (offen).
-- Noch offen: Test durch den Besitzer; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
+- **Erster Test des Besitzers (23./24.12.2026): über 10-mal erwischt**, immer in der Wachstube beim Huschen in die Nische `(20,5)`: „rennt vor dem Vorhang noch einen Bogen“, Zeitfenster knapp. Ursache war das Antippen: Tipps auf den oberen Teil des Vorhangs landeten auf dem Boden dahinter (9 von 15 daneben, teils durch die Stubentür). Jetzt:
+  - `HIDES`/`hideAt`: Ein Tipp irgendwo auf Vorhang oder leeres Bett führt genau ins Versteck (15 von 15). **Gilt für alle Missionen.**
+  - Jubel 5 statt 3,8 s, Wachen schauen 5,5 statt 4,5 s auf den Tisch (weiter alle 12 s). In die Stube 27 → 40 %, sonst praktisch unverändert.
+  - Lehre: Der Bot steuert Felder direkt an und merkt Tippfehler nicht – Verstecke auch mit echten Tipps (`NK.tap`) prüfen.
+- Noch offen: zweiter Test durch den Besitzer; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
 
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
