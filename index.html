@@ -441,7 +441,7 @@ const MISSIONS=[
  actEnd:1,
  decor(){wallTorch(7.5,1,1.6,[0,1]);wallTorch(17.5,1,1.6,[0,1])}},
 /* Mission 6: Verkleidung als Dienstmagd, Fest mit Gästen, Wachsabdruck hinter dem Rücken des Vogts. Karte: tools/festkarte.py */
-{name:'Das Burgfest',img:'img/fest.jpg',
+{name:'Das Burgfest',img:'img/fest.jpg',outImg:'img/kaserne.jpg',
  story:'Laternen in allen Fenstern, Musik bis auf den Hof: Der Vogt feiert. Bram gibt Ryn eine kleine Dose mit warmem Wachs. „Einmal kräftig drücken, dann habe ich die Form. Aber der Schlüssel hängt an seinem Gürtel – du musst ganz nah heran.“',
  text:'Hol dir in der Gesindestube das Kleid einer Dienstmagd. Verkleidet darfst du mitten durch den Festsaal gehen – solange du nicht rennst und nicht dorthin gehst, wo Mägde nichts zu suchen haben (rot markiert). Der Vogt wandert zwischen Tafel, Kamin und Podium. Hält er eine Rede, schauen alle nur auf ihn: deine Gelegenheit, dich hinter seinen Rücken zu schleichen. Neu ab jetzt: Bewusstlose Wachen kommen nach einer Weile wieder zu sich und schlagen Alarm.',
  obj:['Hol das Kleid aus dem Schrank in der Gesindestube','Drück den Schlüssel des Vogts ins Wachs – von hinten, während er redet','Zurück zur Küchentür im Südwesten – ohne Kleid, also ungesehen'],
@@ -495,8 +495,8 @@ const MISSIONS=[
   guests:[[13.5,12.5,Math.PI,'d',0x9a3a5a],[16.5,12.5,Math.PI,'h',0x3a6a5a],[18.5,10.5,-Math.PI/2,'d',0xb8862f],[12.5,9.5,.9,'h',0x5a4a8a],
    [10.5,11.5,.8,'h',0x8a5a2a],[11.5,12.5,-2.3,'d',0x3f7a8c],[20.5,11.5,-.3,'d',0x7a4a9a],[20.5,13.5,Math.PI-.2,'h',0x7a3030],[17.5,7.5,-2.4,'h',0x47658f],[13.5,7.5,2.4,'d',0xc06a4a]]},
  decor(){wallTorch(12.5,1,1.6,[0,1]);wallTorch(22.5,1,1.6,[0,1]);festDecor()}},
-/* Mission 7 (Rohfassung): Schlafende, knarrende Dielen, Schnarcher als Geräuschdeckung, Dienstplan nur abschreiben. Karte: tools/kasernenkarte.py */
-{name:'Die Kaserne',beta:true,
+/* Mission 7: Schlafende, knarrende Dielen, Schnarcher als Geräuschdeckung, Dienstplan nur abschreiben. Karte: tools/kasernenkarte.py */
+{name:'Die Kaserne',img:'img/kaserne.jpg',
  story:'„Den Dienstplan stehlen? Dann schreibt der Hauptmann morgen einen neuen“, brummt Bram und drückt Ryn Papier und Kohlestift in die Hand. „Schreib ihn ab. Und rühr keinen der Männer an – niemand darf merken, dass du da warst.“',
  text:'Schleich dich durch den Schlafsaal und die Wachstube zum Hauptmann und schreib den Dienstplan ab. Die hellen Dielen knarren: Beim ersten Knarren wird ein Schläfer unruhig, beim zweiten ist er wach. Solange einer laut schnarcht oder die Würfelspieler jubeln, hört dich im farbigen Kreis niemand. Ryn hält vor den Dielen von selbst an – warte auf den richtigen Moment und tipp dann weiter. In einem leeren Bett hält dich jeder für einen schlafenden Soldaten.',
  obj:['Schreib in der Stube des Hauptmanns den Dienstplan ab','Zurück zum Ausgang im Südwesten – durch die Waffenkammer oder den Schlafsaal'],

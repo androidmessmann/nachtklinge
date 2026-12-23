@@ -184,13 +184,26 @@ Entscheidungen des Besitzers (17.12.2026):
 - Hauptmann (`captain`, Laterne, rötlicher Rock): 9 s am Schreibtisch, dann Runde durch den Schlafsaal; die Stube ist rund 35 s leer. Abschreiben 12 s (Entspannt 8), Fortschritt bleibt.
 - Messung mit Bot auf Normal (Startzeitpunkte über 60 s, blind losgelaufen): Schlafsaal 88/42/81 %, Nische 44, in die Stube 27, Schreiben 52, zurück zum Vorhang 46, Südnische 81, Waffenkammer 88, Tür 96, Ausgang 100 %. Ganze Runde lösbar; ohne Warten 0 von 40 bis zum Plan. Erste Fassung war in der Wachstube unlösbar → Nischen `(20,5)` und `(20,17)`, leeres Bett an der Saaltür, Würfelspieler schaut nach Nordosten statt auf die Stubentür.
 - Geschichte: „Zelle unter der Burg – Zutritt nur für den Vogt selbst“ → Mission 8 „Die Kanäle“ (`soon`), Andeutung Liora (offen).
-- **Erster Test des Besitzers (23./24.12.2026): über 10-mal erwischt**, immer in der Wachstube beim Huschen in die Nische `(20,5)`: „rennt vor dem Vorhang noch einen Bogen“, Zeitfenster knapp. Ursache war das Antippen: Tipps auf den oberen Teil des Vorhangs landeten auf dem Boden dahinter (9 von 15 daneben, teils durch die Stubentür). Jetzt:
+- **Erster Test des Besitzers (23.12.2026): über 10-mal erwischt**, immer in der Wachstube beim Huschen in die Nische `(20,5)`: „rennt vor dem Vorhang noch einen Bogen“, Zeitfenster knapp. Ursache war das Antippen: Tipps auf den oberen Teil des Vorhangs landeten auf dem Boden dahinter (9 von 15 daneben, teils durch die Stubentür). Jetzt:
   - `HIDES`/`hideAt`: Ein Tipp irgendwo auf Vorhang oder leeres Bett führt genau ins Versteck (15 von 15). **Gilt für alle Missionen.**
   - Jubel 5 statt 3,8 s, Wachen schauen 5,5 statt 4,5 s auf den Tisch (weiter alle 12 s). In die Stube 27 → 40 %, sonst praktisch unverändert.
   - Lehre: Der Bot steuert Felder direkt an und merkt Tippfehler nicht – Verstecke auch mit echten Tipps (`NK.tap`) prüfen.
-- **Zweiter Test (24.12.2026): auf Normal im 2. Anlauf geschafft**, Verstecke lassen sich „einfach antippen. Prima“. Schwierigkeit bleibt so.
+- **Zweiter Test (23.12.2026): auf Normal im 2. Anlauf geschafft**, Verstecke lassen sich „einfach antippen. Prima“. Schwierigkeit bleibt so.
 - **Geräusche:** Schnarchen ok. Jubel klang wie „ein Knall mit Nachrauschen“ → neu aus Stimmen (`voc`: Sägezahn durch zwei Vokal-Filter, schwillt an; „Heeey!“, dann Lachen). Knarren doppelt so laut; der Besitzer hat es noch nicht bewusst gehört. Lehre: `nz` setzt sofort voll ein (Knall) – für Stimmen `voc` nehmen.
-- Noch offen: neuer Jubel vom Besitzer bestätigen lassen; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
+- **Bildtafel** `img/kaserne.jpg` (23.12.2026, Job 120301b7…, ein Bild), auch Vorschau nach Mission 6. „Vorschau“-Schild entfernt. Eine eigene Schlafbewegung ist nicht nötig (Soldaten liegen unter der Decke).
+- Noch offen: neuen Jubel und Knarren vom Besitzer bestätigen lassen.
+
+## Mission 8 „Die Kanäle“ (KONZEPT vom 23.12.2026 – vom Besitzer noch nicht abgenommen, nichts gebaut)
+- **Ziel:** den alten Kanal unter der Burg öffnen (Fluchtweg für den großen Coup) und die geheime Zelle aus dem Dienstplan finden. Ryn allein, Schleuder dabei.
+- **Neue Idee: Wasser.**
+  - *Zwei Wasserstände:* Schleusenräder stellen um. Hoch = Rinnen tief, Ryn kann schwimmen und tauchen, das Floß trägt. Niedrig = trockene Trittsteine und Durchgänge am Grund, aber keine Tauchverstecke.
+  - *Tauchen:* im tiefen Wasser stillhalten = versteckt, mit Schilfrohr zum Atmen – **keine Luftanzeige, kein Zeitdruck**. Schwimmen ist langsam und leise.
+  - *Nasse Spuren:* Nach dem Wasser hinterlässt Ryn einige Sekunden lang Fußspuren; Wachen, die sie sehen, folgen ihnen. An Kohlebecken trocknet sie sofort. Spuren lassen sich auch als falsche Fährte nutzen.
+- **Gegner:** Bootswache mit Laterne, gleitet in festem Takt durch den Hauptkanal; zwei Fußwachen auf den Stegen; ein Ritter vor der Zelle. Niederschlagen erlaubt, Bewusstlose wachen nach 45 s auf (wie Mission 6).
+- **Ablauf:** Einstieg am Fluss → 1. Hauptkanal bei Hochwasser (tauchen, wenn das Boot kommt) → 2. Schleusenkammer (Rad drehen, Wasser sinkt) → 3. trockener Grund und Trittsteine → 4. Zellengang mit Ritter → zweites Rad, Rückweg auf dem Floß als ruhige Belohnung. Vier heikle Abschnitte, jeder beginnt und endet an einem Versteck. Ziel 3–5 Versuche.
+- **Geschichte:** Aus der Zelle summt eine Frauenstimme das Schlaflied, das Ryn aus ihrer Kindheit kennt. Ryn kann nicht öffnen (nur der Schlüssel des Vogts passt). Die Stimme: „Nicht heute. Erst das Diadem – er fürchtet, was es zeigt.“ Man sieht nur eine Hand am Gitter; ob es Liora ist, bleibt bis Mission 10 offen.
+- **Kosten** grob bis 12 Credits (Bildtafel 1–2, evtl. Schwimmbewegung 8); Rohfassung 0.
+- Lehren einplanen: Verstecke mit echten Tipps prüfen, großzügige Fenster an Stellen, an denen Tippen und Takt zusammenkommen.
 
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.
