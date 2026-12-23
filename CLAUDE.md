@@ -146,7 +146,7 @@ Entscheidungen des Besitzers (17.12.2026):
 - **Dritter Test (18.12.2026): im 1. Versuch, „finde es aber ok“** (Ritter im Gang musste diesmal umgangen werden). Tür von innen schließen klappte nicht – vermutlich wurde der Knopf am Handy aus der vollen unteren Leiste gedrückt bzw. die Tür selbst angetippt. Jetzt: **offene, geknackte Tür antippen = Ryn stellt sich auf ihrer Seite davor und schließt sie**; Knopf „Tür schließen/öffnen“ groß und mittig über der unteren Leiste; Hinweis, wenn Ryn selbst in der Tür steht. Mission 5 damit vom Besitzer als ok eingestuft (leicht, aber in Ordnung).
 
 ## Mission 6 „Das Burgfest“ (22.12.2026; 23.12.2026 mit Bildtafel und echten Figuren fertig gebaut, auf Normal geschafft)
-- Konzept vom Besitzer angenommen („Ja, Rohfassung bauen“). Mit `beta:true` freigeschaltet = „Vorschau“ in Missionsliste, Hauptmenü und auf der Schlusstafel von Akt 1 (`#actnext`). Mission 7 „Die Kaserne“ steht als „kommt bald“. `beta:true` (= „Vorschau“) am 23.12.2026 entfernt.
+- Konzept vom Besitzer angenommen („Ja, Rohfassung bauen“). Mit `beta:true` freigeschaltet = „Vorschau“ in Missionsliste, Hauptmenü und auf der Schlusstafel von Akt 1 (`#actnext`). `beta:true` (= „Vorschau“) am 23.12.2026 entfernt.
 - Karte 28×19 aus `tools/festkarte.py`. Runde: Küche (Start SW) → Gesindestube (Kleiderschrank `k`) → verkleidet durch den Festsaal → Dienergang (N) → Vorhang `(15,3)` genau hinter dem Rednerplatz → zurück durch den Dienergang → Riegeltür `(4,3)`, nur von Norden zu öffnen → Stube → Küche. Zweiter Weg: Aufgang zum Podium am Kamin, oder Galerie im Osten (Ritter). Neue Zeichen: `k` Kleiderschrank, `g` Geländer. Vorhänge `v` sind in dieser Mission auch blickdichte Durchgänge.
 - Alles Festliche steht im Block „Burgfest (Mission 6)“ und in `fest:{…}` der Mission (hall, forbid, ward, stops, lines, guests).
 - **Verkleidung** (`S.disg`, `masked`): Wachen und Gäste beachten Ryn nicht, außer sie rennt, steht in einem verbotenen Bereich (rot schraffiert, `forb`), drückt gerade den Schlüssel oder wurde eben erkannt (`S.blown`, 10 s). Verkleidet keine Schleuder, kein Knüppel, kein Fackellöschen. Runder Knopf `#dress` = an-/ablegen, nur unbeobachtet. Ohne Kleid im Saal schreien Gäste (`festCall`). Nach dem Abdruck ist das Kleid weg (jemand vermisst es) → Rückweg ungesehen.
@@ -174,13 +174,17 @@ Entscheidungen des Besitzers (17.12.2026):
 - Ryn holt mit einem kurzen Holzknüppel aus und schlägt einmal zu (`blowUpd`, 0,62 s), ohne eigenen Clip und **ohne Credits**: Arm per `aimBone`, leichte Drehung des Oberkörpers. Kein Ninja-Salto.
 - Spielregeln unverändert: Wache zählt sofort als ausgeschaltet, sackt aber erst beim Treffer zusammen (`hitAt`, `fell(g)`, 0,2 s), dann auch der dumpfe Schlag.
 
-## Mission 7 „Die Kaserne“ (KONZEPT vom 23.12.2026 – vom Besitzer noch nicht abgenommen, nichts gebaut)
-- **Neue Idee: Geräusche und Schlafende.** Knarrende Dielen im Schlafsaal, zwei Schnarcher überdecken im Takt jedes Geräusch (sichtbar: Kreis + große „Z“, auch ohne Ton spielbar). Halbwach („?“) → stehen bleiben, schläft wieder ein; zweites Geräusch → wach, Alarm.
-- **Versteck: leeres Bett** unter der Decke. Hauptmann geht mit Laterne in festem Takt durch die Reihen.
-- **Plan nur abschreiben, nicht stehlen**, sonst ändert der Hauptmann ihn. Abschreiben in Etappen, Fortschritt bleibt. Deshalb Vorschlag: **kein Niederschlagen** in dieser Mission (offene Frage an den Besitzer).
-- Räume: Hof/Waschküche → Schlafsaal → Wachstube mit Würfelspielern (jubeln im Takt = zweite Geräuschdeckung) → Hauptmannsstube; zurück durch die Waffenkammer (Rüstungsständer scheppern beim Rennen). Etwa 4 heikle Abschnitte statt 7 wie in Mission 6; Ziel 3–5 Versuche.
-- Geschichte: Im Plan steht „Zelle unter der Burg – nur der Vogt selbst“. Führt zu Mission 8 „Die Kanäle“, Andeutung Liora (offen).
-- Kosten grob bis 25 Credits (Bildtafel, Schlafbewegung, Reserve); Soldaten = vorhandene Wache.
+## Mission 7 „Die Kaserne“ (Rohfassung 23.12.2026, `beta:true` = „Vorschau“, vom Besitzer noch nicht getestet)
+- Konzept angenommen. **Entscheidung des Besitzers (23.12.2026): „Nein, nur schleichen“** – kein Niederschlagen (`nohit`), Tipp auf eine Wache erklärt den Grund. Plan wird abgeschrieben, nicht gestohlen.
+- Karte 26×18 aus `tools/kasernenkarte.py`. Runde: Waschküche (Start SW) → Schlafsaal (N) → Wachstube mit Würfelspielern (O) → Hauptmannsstube (NO) → Wachstube → Waffenkammer → Riegeltür `(7,14)` (nur von der Waffenkammer aus) → Waschküche. Zurück durch den Schlafsaal geht auch.
+- Neue Zeichen: `e`/`f` belegtes Bett (Kopf/Fuß), `s` leeres Bett (Versteck), `_` knarrende Diele, `r` Rüstungsständer. Mission 6 nutzt `v` als blickdichten Durchgang, hier ist es wieder eine normale Nische.
+- Alles steht im Block „Kaserne (Mission 7)“ und „Kaserne: Schlafende, Dielen, Abschreiben“ (`SLP`, `hear`, `wakeUp`, `plankStop`, `upBarr`, `barrDraw`) und in `barracks:{…}`.
+- **Geräusche:** Diele ohne Deckung = Knarren 3,6 Felder. 1. Mal → Schläfer „?“ (6 s), 2. Mal → wach (8 s, Alarm); sieht er Ryn 1,8 s lang → verloren, im Bett ist sie sicher. Schnarcher alle 8 bzw. 9 s für 3,8 s (Kreis 5 Felder), Würfelspieler jubeln alle 12 s für 3,8 s (Kreis 6). Im Kreis ist nichts zu hören, auch Rennen nicht. Rennen neben Rüstungsständern: 5,5 Felder.
+- **Ryn hält vor Dielen von selbst an** (auch vor der Stubentür statt mitten darin); der nächste Tipp führt sie hinüber.
+- Hauptmann (`captain`, Laterne, rötlicher Rock): 9 s am Schreibtisch, dann Runde durch den Schlafsaal; die Stube ist rund 35 s leer. Abschreiben 12 s (Entspannt 8), Fortschritt bleibt.
+- Messung mit Bot auf Normal (Startzeitpunkte über 60 s, blind losgelaufen): Schlafsaal 88/42/81 %, Nische 44, in die Stube 27, Schreiben 52, zurück zum Vorhang 46, Südnische 81, Waffenkammer 88, Tür 96, Ausgang 100 %. Ganze Runde lösbar; ohne Warten 0 von 40 bis zum Plan. Erste Fassung war in der Wachstube unlösbar → Nischen `(20,5)` und `(20,17)`, leeres Bett an der Saaltür, Würfelspieler schaut nach Nordosten statt auf die Stubentür.
+- Geschichte: „Zelle unter der Burg – Zutritt nur für den Vogt selbst“ → Mission 8 „Die Kanäle“ (`soon`), Andeutung Liora (offen).
+- Noch offen: Test durch den Besitzer; danach Bildtafel und evtl. Schlafbewegung (grob bis 25 Credits, vorher fragen). Bisher 0 Credits.
 
 ## Veröffentlichung (Plan des Besitzers, 23.12.2026)
 - Erst Akt 2 fertig, dann **zuerst nur Google Play**, evtl. etwas Werbung; Apple (99 $/Jahr) erst, wenn es dort läuft.

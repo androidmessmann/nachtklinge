@@ -132,7 +132,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <dl class="ctl">
       <dt>Tippen</dt><dd>schleichen</dd>
       <dt>Doppeltipp</dt><dd>rennen (schnell, aber laut)</dd>
-      <dt>Wache antippen</dt><dd>anschleichen und bewusstlos schlagen</dd>
+      <dt class="hit">Wache antippen</dt><dd class="hit">anschleichen und bewusstlos schlagen</dd>
       <dt>Fackel antippen</dt><dd>hinlaufen und löschen</dd>
       <dt class="cage">Käfig antippen</dt><dd class="cage">hinlaufen und die Tür öffnen</dd>
       <dt class="climb">Kletterstelle antippen</dt><dd class="climb">Haken werfen und hochklettern – am Seil bist du schutzlos</dd>
@@ -495,7 +495,50 @@ const MISSIONS=[
   guests:[[13.5,12.5,Math.PI,'d',0x9a3a5a],[16.5,12.5,Math.PI,'h',0x3a6a5a],[18.5,10.5,-Math.PI/2,'d',0xb8862f],[12.5,9.5,.9,'h',0x5a4a8a],
    [10.5,11.5,.8,'h',0x8a5a2a],[11.5,12.5,-2.3,'d',0x3f7a8c],[20.5,11.5,-.3,'d',0x7a4a9a],[20.5,13.5,Math.PI-.2,'h',0x7a3030],[17.5,7.5,-2.4,'h',0x47658f],[13.5,7.5,2.4,'d',0xc06a4a]]},
  decor(){wallTorch(12.5,1,1.6,[0,1]);wallTorch(22.5,1,1.6,[0,1]);festDecor()}},
-{name:'Die Kaserne',soon:true,text:'Der Dienstplan der Wachen – gut verwahrt zwischen lauter Soldaten.'}
+/* Mission 7 (Rohfassung): Schlafende, knarrende Dielen, Schnarcher als Geräuschdeckung, Dienstplan nur abschreiben. Karte: tools/kasernenkarte.py */
+{name:'Die Kaserne',beta:true,
+ story:'„Den Dienstplan stehlen? Dann schreibt der Hauptmann morgen einen neuen“, brummt Bram und drückt Ryn Papier und Kohlestift in die Hand. „Schreib ihn ab. Und rühr keinen der Männer an – niemand darf merken, dass du da warst.“',
+ text:'Schleich dich durch den Schlafsaal und die Wachstube zum Hauptmann und schreib den Dienstplan ab. Die hellen Dielen knarren: Beim ersten Knarren wird ein Schläfer unruhig, beim zweiten ist er wach. Solange einer laut schnarcht oder die Würfelspieler jubeln, hört dich im farbigen Kreis niemand. Ryn hält vor den Dielen von selbst an – warte auf den richtigen Moment und tipp dann weiter. In einem leeren Bett hält dich jeder für einen schlafenden Soldaten.',
+ obj:['Schreib in der Stube des Hauptmanns den Dienstplan ab','Zurück zum Ausgang im Südwesten – durch die Waffenkammer oder den Schlafsaal'],
+ gotMsg:'Abgeschrieben! Ganz unten steht: „Zelle unter der Burg – Zutritt nur für den Vogt selbst.“ Wer sitzt dort?',
+ exitHint:'Erst den Dienstplan abschreiben.',
+ win:'Ryn hat den Dienstplan – und niemand ahnt etwas.',
+ outro:'Bram fährt mit dem Finger über die Zeilen, bis er stockt. „Eine Zelle unter der Burg? Davon steht nichts in meinen Plänen.“ Ryn faltet das Papier zusammen. „Aber der alte Kanal führt genau dorthin.“',
+ sling:true,solo:true,nohit:true,ff:[-60,-60,1,1],
+ locks:{'7,14':{bar:[1,0]}},/* Waffenkammer → Waschküche: nur Rückweg */
+ map:[
+"#########################w",
+"#.e.e.f.e.f.e.e.wbb.hh...w",
+"#.f.f.s.f.s.f.f.w........w",
+"#......__...__..w........v",
+"#......__...__..wR..C....w",
+"#......__...__..wwwwvw.www",
+"#......__...__.......___.w",
+"#C...f.f.f.s.f.sw........w",
+"#C...e.e.e.f.e.fw........v",
+"#ww.wwwwwwwwwwwwwC.......w",
+"#......wCr.r.r.rwR..tt...w",
+"#R...t.w........w...tt...w",
+"#R...t.w........w........w",
+"#......w........w.......Cw",
+"E......d.................w",
+"ES.....w........w........w",
+"#.....CwR.r...r.w.......Rw",
+"wwwwwwwwwwwwvwwwwwwwvwwwww"],
+ guards:[
+  /* Hauptmann mit Laterne: Stube → Wachstube → durch den Schlafsaal und zurück; am Schreibtisch 9 s */
+  {captain:true,lamp:true,wp:[[20.5,2.5,9,Math.PI],[19.5,7.5],[2.5,5.5,3,-Math.PI/2],[19.5,7.5]]},
+  /* Würfelspieler: jubeln alle 12 s (0–4), dann schaut erst der eine zum Schlafsaal, dann der andere nach Nordosten zum Vorhang */
+  {post:[19.5,11.5],a:Math.PI/2,amp:.12,seq:[[1.57,4.5],[-2.6,3.5],[1.57,4]]},
+  {post:[21.5,9.5],a:0,amp:.12,seq:[[0,4.5],[-1.4,3.5],[2.2,4]]},
+  /* Waffenkammer */
+  {back:8,wp:[[14.5,12.5],[9.5,12.5]]}],
+ barracks:{wood:[[1,1,15,8]],
+  /* Schnarcher: Bett → Takt, davon laut, Versatz (s) */
+  snore:{'8,1':[8,3.8,0],'13,8':[9,3.8,4]},R:5,
+  cheer:{x:21,z:11,per:12,on:3.8,r:6}},
+ decor(){wallTorch(17.5,6,1.6,[0,1])}},
+{name:'Die Kanäle',soon:true,text:'Ein vergessener Kanal unter der Burg – und eine Zelle, die auf keinem Plan steht.'}
 ];
 /* Fortschritt im Browser: gewonnene Missionen; Mission n ist frei, wenn n−1 geschafft ist */
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('nk-done')||'{}')||{}}catch(_){}
@@ -517,8 +560,8 @@ const WH={'#':2.1,K:3.5,D:3.5,G:2.7,l:.75,H:1.2,Z:7,w:1.2,b:1.3,d:1.2};
 /* verschlossene Türen (d): offen erst nach dem Schloss-Minispiel */
 const DOORS={},door=(i,j)=>DOORS[i+','+j];
 const tH=(i,j)=>(i<0||j<0||i>=W||j>=H)?0:(WH[tile(i,j)]||0);
-const FEST=M.fest||null,BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
-const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkg'.includes(c)};
+const FEST=M.fest||null,BARR=M.barracks||null,AUTOD=!!(FEST||BARR),BLK=new Set((FEST?FEST.guests:[]).map(q=>(q[0]|0)+','+(q[1]|0)));
+const walk=(i,j)=>{const c=tile(i,j);if(FEST&&BLK.has(i+','+j))return false;return c==='J'?gate.open:c==='d'?!!(door(i,j)&&door(i,j).open):!'#KDlGHCRWTIYOFAXUQNVZwbhtMkgefr'.includes(c)};
 const opaque=(i,j)=>{const c=tile(i,j);return c==='d'?!(door(i,j)&&door(i,j).open):'#KDGHCRWYOAXZwbM'.includes(c)||FEST&&c==='v'};
 /* Wald und Dorf: Gras/Erde statt Pflaster, Sichtkegel über allem, Wachen mit Umriss hinter Bäumen/Häusern */
 const FOREST=M.floor==='forest'||M.floor==='village',GRASS=M.grass||0x3a6a38,MOONS=M.moons||[];
@@ -868,6 +911,29 @@ function festDecor(){const st=mat(0x8d8fa0),st2=mat(0x6d7084);
  scene.add(bakeFig(p=>{p(CY(.2,.2,.04,10),0x7a5638,16.7,.78,4.3);p(CY(.04,.05,.66,6),0x5a3c28,16.7,.44,4.3);p(CY(.17,.19,.04,9),0x5a3c28,16.7,.12,4.3);p(CY(.06,.08,.2,8),0x8a5a3a,16.62,.9,4.26);p(CY(.045,.03,.12,8),0xe8bf4a,16.8,.86,4.36)}));
  for(const x of[5.5,9.5,16.5,25.5])banner(x,1.98,1.0,.5,1)}
 
+/* ---------- Kaserne (Mission 7) ---------- */
+const SLP=[],BEDS=[],woody=(i,j)=>!!BARR&&BARR.wood.some(([a,b,w,h])=>i>=a&&i<a+w&&j>=b&&j<b+h);
+/* knarrende Diele: helle, leicht verzogene Bretter mit dunklen Fugen */
+function plank(i,j){BR.push([i+.5,.07,j+.5,1,.08,1,col(0x2a1c12,1)]);for(let k=0;k<4;k++)BR.push([i+.5+(rnd(i,j,k)-.5)*.05,.125+rnd(i,j,k+9)*.035,j+.125+k*.25,.98,.04,.2,col(0xb98d58,.82+rnd(i,j,k+20)*.3)])}
+function woodFloor(){for(const[i,j,w,h]of BARR.wood){const g=new T3.PlaneGeometry(w,h),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,u.getX(k)*w/3,u.getY(k)*h/1.6);const t=woodTex();t.wrapS=t.wrapT=T3.RepeatWrapping;t.needsUpdate=true;
+ const m=new T3.Mesh(g,new T3.MeshStandardMaterial({map:t,color:0x8a6a50,roughness:.9}));m.rotation.x=-Math.PI/2;m.position.set(i+w/2,.105,j+h/2);m.receiveShadow=true;scene.add(m)}}
+/* Bett über zwei Felder; e = belegt (Kopffeld), s = leer (Fußfeld, dort versteckt sich Ryn). Kopf zeigt örtlich nach −z */
+function bed(i,j,c){const s=c==='s',up=s?tile(i,j-1)==='f':tile(i,j+1)==='f',cz=s?(up?j:j+1):(up?j+1:j),g=new T3.Group();g.position.set(i+.5,.1,cz);g.rotation.y=up?0:Math.PI;scene.add(g);
+ const cl=[0x47608a,0x5a5f78,0x6a5a4a][(i*7+j)%3];
+ g.add(bakeFig(p=>{for(const q of[-1,1]){p(new T3.BoxGeometry(.07,.12,1.8),0x5a3c28,q*.36,.3,0);for(const z of[-.88,.88])p(new T3.BoxGeometry(.09,z<0?.75:.5,.09),0x4a3020,q*.36,z<0?.37:.25,z)}
+  p(new T3.BoxGeometry(.7,.3,.06),0x5a3c28,0,.5,-.9);p(new T3.BoxGeometry(.68,.14,1.74),0xcfc4a8,0,.37,0);p(new T3.BoxGeometry(.5,.1,.3),0xe8e2d4,0,.48,-.68);if(s)p(new T3.BoxGeometry(.7,.05,.75),cl,0,.45,.48)}));
+ const lump=bakeFig(p=>{p(SPH(.33,10,7),cl,0,.45,.2).scale.set(1,.62,2.2);p(new T3.BoxGeometry(.72,.05,1.2),cl,0,.45,.28)});g.add(lump);
+ if(s){lump.visible=false;const hood=bakeFig(p=>p(SPH(.16),0x4a2a66,0,.56,-.62));lump.add(hood);BEDS.push({i,j,lump});return}
+ const tor=new T3.Group();tor.position.set(0,.5,-.1);g.add(tor);const hr=[0x3a2418,0x6a4a2a,0x2a1c14,0x8a6a3a][(i*3+j)%4];
+ tor.add(bakeFig(p=>{p(SPH(.24),0xd8d0bc,0,.02,-.22).scale.set(1,.7,1.25);p(SPH(.145),SKIN,0,.07,-.56);p(SPH(.15),hr,0,.05,-.6).scale.set(1.02,.9,.95)}));
+ const lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.z,depthTest:false,transparent:true,fog:false}));lab.renderOrder=29;lab.visible=false;scene.add(lab);
+ const sn=BARR.snore[i+','+j],q={x:i+.5,z:j+.5,st:0,t:0,lump,tor,lab,sn,seed:i*1.7+j,on:false};if(sn)q.disc=coverDisc(q.x,q.z,BARR.R,0x9fd0ff);SLP.push(q)}
+/* Kreis am Boden: So weit überdeckt ein lautes Geräusch Ryns Schritte */
+function coverDisc(x,z,r,c){const g=new T3.Group(),mt=o=>new T3.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false}),a=new T3.Mesh(new T3.CircleGeometry(r,48),mt(.16)),b=new T3.Mesh(new T3.RingGeometry(r-.09,r,64),mt(.6));
+ for(const m of[a,b]){m.rotation.x=-Math.PI/2;m.renderOrder=2;g.add(m)}g.position.set(x,.19,z);g.visible=false;scene.add(g);return{g,a:a.material,b:b.material}}
+function armourStand(i,j){const g=bakeFig(p=>{p(CY(.2,.24,.06,8),0x4a3020,0,.03,0);p(CY(.03,.03,1.2,6),0x5a3c28,0,.6,0);p(SPH(.22),0x9aa4b8,0,.95,0).scale.set(1,1.15,.75);p(CY(.13,.2,.2),0x3a5a92,0,.68,0);p(SPH(.13),0xaab4c6,0,1.32,0);p(CY(.19,.19,.02,10),0x8a94a8,0,1.3,0);for(const q of[-1,1])p(SPH(.09),0x8a94a8,q*.22,1.08,0)});g.position.set(i+.5,.1,j+.5);g.rotation.y=.6;scene.add(g)}
+if(BARR)BARR.cheer.disc=null;
+
 /* ---------- Burg innen ---------- */
 /* Teppich: rot mit goldener Kante; darauf rennt Ryn lautlos */
 function carpet(i,j){const x=i+.5,z=j+.5,gold=col(0xc9a43a,.75),e=(a,b)=>tile(i+a,j+b)!=='~';BR.push([x,.105,z,1.001,.03,1.001,col(0x7a1e24,.85+rnd(i,j,90)*.12)]);
@@ -1060,11 +1126,14 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=tile(i,j),x=i+.5,z=j+.5;
  if(c==='l'&&M.floor==='village'){dirt(i,j);palisade(i,j);continue}
  if(c==='b'){stones(i,j);shelf(i,j);continue}if(c==='d'){stones(i,j);doorTile(i,j);continue}
  if(WH[c]){wallTile(i,j,WH[c]);continue}
- if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNVM'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else stones(i,j);
+ if(c===','||c==='B'&&(FOREST||onGrass(i,j)))grass(i,j);else if(c==='B'){stones(i,j);patch(i,j)}else if('EpF'.includes(c)||FOREST&&'TUQNVM'.includes(c))dirt(i,j);else if('YOAX'.includes(c))floorDark(i,j);else if(FOREST)grass(i,j);else if(c==='_')plank(i,j);else if(!woody(i,j))stones(i,j);
  if(c==='C')crate(x,z,.8,(rnd(i,j)-.5)*.3);else if(c==='R')barrel(x,z);else if(c==='W')well(x,z);else if(c==='B')bush(i,j);else if(c==='T')torch(i,j);
  else if(c==='Y')tree(x+(rnd(i,j,70)-.5)*.3,z+(rnd(i,j,71)-.5)*.3,.8+rnd(i,j,72)*.35);else if(c==='O')rock(i,j);else if(c==='A')tent(i,j);else if(c==='F')campfire(i,j);
  else if(c==='U')torch(i,j,true);else if(c==='Q')chest(i,j);else if(c==='N')anvil(i,j);else if(c==='M')forge(i,j);else if(c==='V')tower(i,j);else if(c==='L')climbSpot(i,j);
- else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j);else if(c==='k')wardrobe(i,j);else if(c==='g')railing(i,j)}
+ else if(c==='I')cageTile(i,j);else if(c==='~')carpet(i,j);else if(c==='v')curtain(i,j);else if(c==='t')table(i,j);else if(c==='h')desk(i,j);else if(c==='k')wardrobe(i,j);else if(c==='g')railing(i,j);else if(c==='e'||c==='s')bed(i,j,c);else if(c==='r')armourStand(i,j)}
+if(BARR){woodFloor();const c=BARR.cheer;c.disc=coverDisc(c.x,c.z,c.r,0xffd36b);c.lab=new T3.Sprite(new T3.SpriteMaterial({map:TEX.rede,depthTest:false,transparent:true,fog:false}));c.lab.scale.set(.7,.7,1);c.lab.position.set(c.x,2,c.z);c.lab.renderOrder=30;scene.add(c.lab);
+ scene.add(bakeFig(p=>{for(const[x,z]of[[20.8,10.8],[21.05,11.1]])p(new T3.BoxGeometry(.09,.09,.09),0xf4ecd8,x,.83,z,.3,.2);p(CY(.07,.09,.14,8),0x6a4a2a,21.4,.86,10.6);for(const[x,z]of[[20.4,11.4],[21.6,11.3]])p(CY(.05,.045,.14,8),0x9a7a3a,x,.86,z);for(let k=0;k<7;k++)p(CY(.03,.03,.012,7),0xe8bf4a,20.6+k*.09,.79,11.45+(k%3)*.06)}));
+ const l=new T3.PointLight(0xffb868,1.3,8,1.2);l.position.set(c.x,2.4,c.z);scene.add(l)}
 if(M.decor)M.decor();
 sandPath();
 /* Pflasterfläche: Textur läuft über die ganze Karte (2,5 Felder je Wiederholung), Helligkeit je Ecke leicht verschieden
@@ -1444,7 +1513,9 @@ function lampUpd(g){const L=g.lamp;if(!L)return;
 for(const g of guards)if(g.def.knight){const s=new T3.Sprite(new T3.SpriteMaterial({map:TEX.shield,depthTest:false,transparent:true,fog:false}));s.scale.set(.46,.46,1);s.position.y=2.3;s.renderOrder=29;g.g.add(s)}
 /* Ritter: gleiche Figur, etwas größer, in blanker Rüstung (eigene Materialien, damit die anderen Wachen blau bleiben) */
 function knightLook(e){e.g.userData.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){const m=o.material.clone();m.color=new T3.Color(0xd4dbe8);m.emissiveIntensity=.3;m.metalness=.15;m.roughness=.45;o.material=m}})}
-if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',g.def.knight?1.64:1.5,FOREST?0xffa888:0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]]);
+/* Hauptmann: rötlicher Waffenrock und etwas größer */
+function captLook(e){e.g.userData.model.scale.multiplyScalar(1.07);e.g.userData.model.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){const m=o.material.clone();m.color=new T3.Color(0xffa890);o.material=m}})}
+if(T3.SkeletonUtils)for(const g of guards)loadChar(g,'models/wache.glb',g.def.knight?1.64:1.5,FOREST?0xffa888:0,[['idle','models/wache_idle.glb'],['down','models/wache_down.glb',true]],'walk',g.def.captain?captLook:undefined);
 const GUESTS=[],VOGT=FEST?{x:0,z:0,a:0,ta:0,path:[],ph:0}:null;let MAID=null,FORB=null;
 /* Echte Modelle für Mission 6. Gäste: je ein Modell für Damen und Herren; das grüne Gewand wird je Gast umgefärbt (Farbton in der Textur). */
 const rigG=b=>{const g=new T3.Group();g.add(b);g.userData={rig:{b}};return g},TINT={};
@@ -1477,6 +1548,36 @@ const behind=()=>{const V=VOGT;if(!V||V.path.length)return false;const dx=ryn.x-
 function festReset(){if(!FEST)return;const s=FEST.stops[0];Object.assign(VOGT,{x:s.x,z:s.z,a:s.a,ta:s.a,path:[],s:0,t:0,k:s.k,n:0,warn:false,look:false});Object.assign(S,{disg:false,dress:false,blown:0,press:false,imp:0,vm:0,gm:0,gcd:0});WARD.item.visible=WARD.glow.visible=true;GUESTS.forEach(q=>q.a=q.ba)}
 function festCall(msg,r){S.spotted++;S.alarm=true;S.press=false;S.blown=10;sfx('alarm');toast(msg);if(!guards.some(o=>o.state==='alert'))S.slow=1;
  for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-ryn.x,g.z-ryn.z)<r)investigate(g,ryn.x,ryn.z)}
+/* ---------- Kaserne: Schlafende, Dielen, Abschreiben ---------- */
+const covered=(x,z)=>!!BARR&&(SLP.some(q=>q.on&&Math.hypot(q.x-x,q.z-z)<BARR.R)||BARR.cheer.now&&Math.hypot(BARR.cheer.x-x,BARR.cheer.z-z)<BARR.cheer.r);
+/* erstes Geräusch: unruhig („?“, 6 s), zweites: wach */
+function hear(x,z,r){for(const q of SLP){if(q.on||q.st===2||Math.hypot(q.x-x,q.z-z)>r)continue;if(!q.st){q.st=1;q.t=6;sfx('sus',q.x,q.z,.5);if(!S.sleepHint){S.sleepHint=true;toast('Ein Soldat wird unruhig – bleib still, bis er wieder schläft!')}}else if(q.t<5.7)wakeUp(q);if(S.over)return}}
+function wakeUp(q){if(SLP.some(o=>o.st===2)){q.st=2;q.t=8;return}q.st=2;q.t=8;S.spotted++;S.alarm=true;S.slow=1;sfx('alarm',q.x,q.z);toast('Ein Soldat ist wach! Schnell in ein leeres Bett oder aus dem Saal!');for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-q.x,g.z-q.z)<14)investigate(g,q.x,q.z<5?3.5:6.5)}
+function barrReset(){if(!BARR)return;for(const q of SLP)Object.assign(q,{st:0,t:0,on:false});BARR.cheer.now=false;S.lt='';S.wm=0;S.imp=0;ryn.bed=ryn.okP=false}
+const nearPlank=()=>{const i=ryn.x|0,j=ryn.z|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(tile(i+a,j+b)==='_')return true;return tile(i,j+2)==='_'&&walk(i,j+1)};
+/* vor knarrenden Dielen hält Ryn an; der nächste Tipp führt sie hinüber */
+function plankStop(R){if(!BARR||R.okP||!R.path.length||tile(R.x|0,R.z|0)==='_'||guards.some(g=>g.state==='alert'))return;const p=R.path[0],d=Math.hypot(p.x-R.x,p.z-R.z)||1,e=Math.min(d,.6);
+ const q=R.path[1],gap=q&&tile(q.x|0,q.z|0)==='_'&&'w#'.includes(tile((p.x|0)-1,p.z|0))&&'w#'.includes(tile((p.x|0)+1,p.z|0));/* nicht mitten in der Tür anhalten, sondern davor */
+ if(!gap&&tile(R.x+(p.x-R.x)/d*e|0,R.z+(p.z-R.z)/d*e|0)!=='_')return;R.path=[];R.run=false;R.intent=null;const w=gap?q:p;if(!covered(w.x,w.z)||!S.plankHint){S.plankHint=true;toast(R.x>16?'Knarrende Dielen! Warte, bis die Würfelspieler jubeln – dann tipp weiter.':'Knarrende Dielen! Warte, bis einer laut schnarcht – dann tipp weiter.')}}
+function upBarr(dt){if(!BARR||S.over)return;const R=ryn,ez=EASY?.5:1,C=BARR.cheer;doorAuto();
+ const cn=S.t%C.per<C.on;if(cn&&!C.now)sfx('cheer',C.x,C.z,.9);C.now=cn&&!guards.some(g=>g.state==='alert'||g.state==='investigate'&&g.def.post);
+ for(const q of SLP){if(q.sn){const on=!q.st&&(S.t+q.sn[2])%q.sn[0]<q.sn[1];if(on&&!q.on)sfx('snore',q.x,q.z,.9);q.on=on}if(q.st){q.t-=dt;if(q.t<=0){q.st=0;q.t=0}}}
+ const k=(R.x|0)+','+(R.z|0);if(k!==S.lt){const was=S.pl;S.lt=k;S.pl=tile(R.x|0,R.z|0)==='_';if(S.pl){R.okP=true;const c=covered(R.x,R.z);sfx('plank',R.x,R.z,c?.35:1);if(!c)noise(R.x,R.z,3.6)}else if(was)R.okP=false;if(S.over)return}
+ R.bed=tile(R.x|0,R.z|0)==='s';
+ /* wach: schaut sich um, sieht Ryn, wenn sie nicht im Bett liegt */
+ let see=false;for(const q of SLP)if(q.st===2&&!R.hid){const dx=R.x-q.x,dz=R.z-q.z,d=Math.hypot(dx,dz);if(d<7&&ray(q.x,q.z,Math.atan2(dx,dz),d)>=d-.1){see=true;break}}
+ S.wm=see?S.wm+dt/1.8*ez:Math.max(0,S.wm-dt*.4);if(S.wm>=1){finish(false,'„Da ist jemand!“ – ein Dutzend Soldaten springt aus den Betten.');return}
+ /* Abschreiben: läuft, solange Ryn still am Schreibtisch steht; Fortschritt bleibt */
+ S.copy=!S.got&&!R.moving&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45&&!guards.some(g=>g.state==='alert');
+ if(S.copy){R.ta=Math.atan2(DESK.x-R.x,DESK.z-R.z);turn(R,R.ta,10,dt);S.imp=Math.min(1,S.imp+dt/(EASY?8:12));if(S.imp>=1){S.got=true;S.copy=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}}}
+function barrDraw(dt){if(!BARR)return;const k=Math.min(1,dt*7);
+ const inBed=ryn.bed&&!ryn.moving,u=ryn.g.userData;if(u.model)u.model.visible=!inBed;else u.rig.b.visible=!inBed;for(const b of BEDS)b.lump.visible=inBed&&b.i===(ryn.x|0)&&b.j===(ryn.z|0);
+ const disc=(D,on,left)=>{D.g.visible=on;if(on){const f=Math.min(1,left/.9);D.a.opacity=.17*f;D.b.opacity=(.45+.25*Math.sin(AT*6))*f}};
+ for(const q of SLP){const br=Math.sin(AT*(q.on?2.2:1.3)+q.seed);q.lump.scale.y=1+br*(q.on?.16:.04);q.tor.rotation.x+=((q.st===2?1.25:q.st?.3+Math.sin(AT*5)*.08:q.on?.06+br*.05:0)-q.tor.rotation.x)*k;
+  const m=q.st===2?'!':q.st?'?':q.on?'z':null;q.lab.visible=!!m;if(m){if(q.lab.material.map!==TEX[m]){q.lab.material.map=TEX[m];q.lab.material.needsUpdate=true}const s=m==='z'?.7+.2*Math.sin(AT*4):.6;q.lab.scale.set(s,s,1);q.lab.position.set(q.x,1.35+(m==='z'?.12*Math.sin(AT*2):0),q.z)}
+  if(q.disc)disc(q.disc,q.on,q.sn[1]-(S.t+q.sn[2])%q.sn[0])}
+ const C=BARR.cheer;disc(C.disc,C.now,C.on-S.t%C.per);C.lab.visible=C.now;
+ const b=$('press');b.hidden=!S.copy||S.over;if(S.copy){const p=Math.round(S.imp*100);b.textContent='Ryn schreibt ab · '+p+' %';b.style.background=`linear-gradient(90deg,rgba(120,90,190,.85) ${p}%,rgba(9,12,24,.88) ${p}%)`}}
 function upFest(dt){if(!FEST||S.over)return;const V=VOGT,R=ryn,F=FEST,ez=EASY?.5:1;S.blown=Math.max(0,S.blown-dt);S.gcd=Math.max(0,S.gcd-dt);doorAuto();
  if(guards.some(g=>g.state==='alert'))S.blown=Math.max(S.blown,6);
  /* Runde des Vogts */
@@ -1528,7 +1629,7 @@ function reset(){
  if(CHEST){CHEST.lid.rotation.x=0;CHEST.glow.visible=true}
  closeLock();for(const k in DOORS){const D=DOORS[k];D.open=D.unl=D.chk=false;D.set=0;D.g.rotation.y=0;D.glow.visible=!D.bar}if(DESK){DESK.item.visible=true;DESK.glow.visible=true}
  ryn.cl=null;ryn.y0=0;if(CLIMB){CLIMB.rope.visible=false;CLIMB.item.visible=true;CLIMB.mark.visible=true}
- festReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
+ festReset();barrReset();setAim(false);ammoShow();setObj();toastT=0;setHint(DEF);target.set(ryn.x,0,ryn.z);manual=0;hudCache={}}
 function setObj(){$('objt').textContent=M.obj[FEST?(S.got?2:S.dress?1:0):(CAGE&&bram.freed||S.got)?1:0]}
 /* Goldener Pfeil am Bildrand zeigt zur Truhe, solange die Schleuder fehlt und die Truhe nicht im Bild ist */
 function chestArrow(){const el=$('chestArrow'),C=CHEST&&!S.sling?CHEST:WARD&&!S.dress&&!S.got?WARD:null;if(!C||S.over||paused){el.hidden=true;return}const r=cv.getBoundingClientRect(),[px,py]=scr(C.x,.6,C.z),m=44;
@@ -1557,12 +1658,12 @@ function stepPath(o,sp,dt){o.moving=false;let rem=sp*dt;while(rem>0&&o.path.leng
  if(d<=rem){o.x=p.x;o.z=p.z;rem-=d;o.path.shift()}else{o.x+=dx/d*rem;o.z+=dz/d*rem;rem=0}o.moving=true}return!o.path.length}
 function turn(o,ta,rate,dt){const d=wrap(ta-o.a);o.a=wrap(o.a+Math.sign(d)*Math.min(Math.abs(d),rate*dt))}
 const sees=(g,o,body)=>FEST&&o===ryn&&!body&&masked(g)?0:seesRaw(g,o,body);
-function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&d>1.5)return 0;
+function seesRaw(g,o,body){const dx=o.x-g.x,dz=o.z-g.z,d=Math.hypot(dx,dz);if(d>8)return 0;if(!body&&o.hid&&(d>1.5||o.bed&&g.state!=='alert'))return 0;
  const an=Math.atan2(dx,dz);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA))return 0;const k=vk(),L=light(o.x,o.z);if(d>(V_DARK+V_LIT*L)*k)return 0;
  if(ray(g.x,g.z,an,d)<d-.05)return 0;if(d<=V_IN*k)return EASY?1:3.5;let r=(.5+.5*L)*(EASY?.5:1);if(o.running)r*=1.5;if(o.cl&&L>.4)r*=1.6;return r}
 /* Turmwachen können nicht herunter: Bei einem Geräusch schauen sie 4 s in diese Richtung und suchen sie mit Blicken ab */
 function investigate(g,x,z){if(g.down||g.state==='alert')return;if(g.def.tower){g.state='look';g.timer=4;g.base=Math.atan2(x-g.x,z-g.z);g.moving=false;g.path=[];return}g.state='investigate';g.wait=0;g.last={x,z};g.path=pathNear(g.x,g.z,x,z)||[]}
-function noise(x,z,r){ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
+function noise(x,z,r){if(BARR){if(covered(x,z))return;hear(x,z,r);if(S.over)return}ringFx(x,z,r,.9,0xefe6d2);for(const g of guards)if(!g.down&&g.state!=='alert'&&Math.hypot(g.x-x,g.z-z)<r)investigate(g,x,z)}
 function alertG(g){sfx('alarm');g.state='alert';g.rp=0;g.lost=0;g.meter=1;g.wait=0;if(!guards.some(o=>o!==g&&o.state==='alert'))S.slow=1;S.spotted++;toast('Entdeckt! Brich die Sichtlinie und versteck dich.');
  for(const o of guards)if(o!==g&&!o.down&&o.state!=='alert'&&Math.hypot(o.x-g.x,o.z-g.z)<7)investigate(o,g.last.x,g.last.z)}
 /* Wache auf einem Gerüst ohne Horn (horn:false): kann nicht herunter, ruft aber die anderen herbei und schaut 3 s zu Ryn */
@@ -1600,7 +1701,7 @@ function upGuard(g,dt){if(g.down&&!S.over)wakeTick(g,dt);if(g.down||S.over)retur
  /* back: alle so viele Sekunden Gehen bleibt die Wache stehen und leuchtet 2,2 s nach hinten – gegen das bequeme Hinterherschleichen */
  if(D.back){if(g.backT>0){g.backT-=dt;g.moving=false;turn(g,g.backA,4,dt);if(g.backT<=0)g.bt=0;return}
   g.bt+=dt;if(g.bt>=D.back){g.backT=2.2;g.backA=g.a+Math.PI;g.moving=false;return}}
- if(stepPath(g,sp,dt)){g.wait=1.6;g.base=g.a}else turn(g,g.ta,6,dt)}
+ if(stepPath(g,sp,dt)){const w=D.wp[g.wi];g.wait=w[2]||1.6;g.base=w[3]!==undefined?w[3]:g.a}else turn(g,g.ta,6,dt)}
 /* Klettern am Seil: hoch 1,3 Felder/s, runter 2 Felder/s. Am Seil ist Ryn nicht versteckt und kann nicht fliehen;
    oben auf dem Turm ist sie in Deckung, nimmt den Gegenstand und kann von dort sogar die Schleuder benutzen. */
 const CL_UP=1.3,CL_DN=2;
@@ -1627,13 +1728,13 @@ function upRyn(dt){const R=ryn,it=R.intent;if(R.cl){upClimb(dt);return}
  if(CHEST&&!S.sling&&Math.hypot(CHEST.x-R.x,CHEST.z-R.z)<1.35){S.sling=true;S.got=true;sfx('creak',CHEST.x,CHEST.z);sfx('chime',undefined,undefined,.8);CHEST.lid.rotation.x=-1.9;CHEST.glow.visible=false;$('chestArrow').hidden=true;ammoShow();setObj();toast(M.slingMsg)}
  /* Ohne Schleuder zur Sperre: rechtzeitig warnen (die Turmwachen sehen Ryn an den hohen Fackeln sofort) */
  if(CHEST&&!S.sling){const near=torches.some(t=>t.high&&t.lit&&Math.hypot(t.x-R.x,t.z-R.z)<6);if(near&&!S.slingWarn){S.slingWarn=true;toast('Halt! Ohne Schleuder kommst du an den hohen Fackeln nicht vorbei. Hol sie zuerst aus Brams Truhe – folge dem goldenen Pfeil.')}else if(!near&&!torches.some(t=>t.high&&Math.hypot(t.x-R.x,t.z-R.z)<8))S.slingWarn=false}
- stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
- R.running=R.run&&R.moving;R.hid='Bv'.includes(tile(R.x|0,R.z|0));
+ plankStop(R);stepPath(R,R.run?RUN:SNEAK,dt);if(R.moving)turn(R,R.ta,14,dt);if(!R.path.length)R.run=false;
+ R.running=R.run&&R.moving;R.hid='Bvs'.includes(tile(R.x|0,R.z|0));
  /* Schreibtisch des Vogts: Notizen im Vorbeigehen einstecken */
- if(DESK&&!S.got&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45){S.got=true;DESK.item.visible=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}
+ if(DESK&&!BARR&&!S.got&&Math.hypot(DESK.x-R.x,DESK.z-R.z)<1.45){S.got=true;DESK.item.visible=false;DESK.glow.visible=false;sfx('chime',undefined,undefined,.8);setObj();toast(M.gotMsg)}
  const tr=S.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(lp.x-R.x,lp.z-R.z)>.2)tr.push({x:R.x,z:R.z});
  /* Rennen ist laut – außer auf Teppich */
- if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~')noise(R.x,R.z,2.6)}}else S.nt=0;
+ if(R.running){S.nt-=dt;if(S.nt<=0){S.nt=.4;if(tile(R.x|0,R.z|0)!=='~'){const cl=BARR&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tile((R.x|0)+a,(R.z|0)+b)==='r');if(cl)sfx('kstep',R.x,R.z,1.2);noise(R.x,R.z,cl?5.5:2.6)}}}else S.nt=0;
  if(tile(R.x|0,R.z|0)==='E'){if(SOLO?S.got:bram.freed&&Math.hypot(bram.x-R.x,bram.z-R.z)<2.6)finish(true);else if(!S.exitHint){S.exitHint=true;toast(bram.freed&&!SOLO?'Bram ist zu weit weg – warte auf ihn.':M.exitHint)}}}
 function upBram(dt){const p=bram,R=ryn;p.moving=false;if(!p.freed)return;
  p.v=(R.run?4.3:2.4)*(Math.hypot(R.x-p.x,R.z-p.z)>3?1.3:1);let rem=p.v*dt;
@@ -1701,6 +1802,9 @@ const SFX={
  win(o,t){[392,494,587,784].forEach((f,i)=>tone(o,t+i*.13,1.5-i*.12,'triangle',f,0,.13,.02))},
  chime(o,t){[880,1319,1760].forEach((f,i)=>tone(o,t+i*.09,1.1,'sine',f,0,.1))},
  glas(o,t){[0,.16,.32].forEach(d=>{tone(o,t+d,.5,'sine',2637,0,.12);tone(o,t+d,.35,'sine',3951,0,.05)})},
+ plank(o,t){tone(o,t,.22,'sawtooth',210,330,.05,.03);tone(o,t+.14,.2,'sawtooth',300,190,.05,.02);nz(o,t,.3,'bandpass',900,8,.14)},
+ snore(o,t){for(let k=0;k<2;k++){const a=t+k*1.9;nz(o,a,1.1,'bandpass',190,3,.8);tone(o,a,.95,'sawtooth',62,48,.13,.25);nz(o,a+1.15,.6,'bandpass',620,2,.16)}},
+ cheer(o,t){for(let k=0;k<7;k++)tone(o,t+k*.09+Math.random()*.1,.5+Math.random()*.4,'sawtooth',150+Math.random()*160,190+Math.random()*120,.035,.06);nz(o,t,1.6,'bandpass',800,.8,.22);for(let k=0;k<5;k++)nz(o,t+.7+k*.23,.05,'bandpass',1500,2,.25)},
  creak(o,t){tone(o,t,.55,'sawtooth',85,150,.05,.08);nz(o,t,.5,'bandpass',700,6,.12)},
  hook(o,t){tone(o,t,.14,'square',2300,1800,.06);nz(o,t,.05,'bandpass',4200,4,.35);tone(o,t+.2,.1,'square',2000,1700,.05)},
  rope(o,t){nz(o,t,.2,'bandpass',800,5,.2)},
@@ -1736,17 +1840,17 @@ function setDoor(D,open){if(!open&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)<.6){toa
  if(!open&&guards.some(g=>!g.down&&Math.hypot(g.x-D.i-.5,g.z-D.j-.5)<.8))return;
  D.open=open;if(!open)D.chk=false;sfx('creak',D.i+.5,D.j+.5,.6);
  /* Burgfest: Ryn huscht nach dem Öffnen gleich hindurch und zieht die Tür hinter sich zu (doorAuto) – der Besitzer scheiterte hier ständig am Schließen */
- if(open&&FEST&&D.bar){D.ot=S.t;D.from=inside(D);const k=D.from?-1:1;ryn.path=path(ryn.x,ryn.z,D.i+D.bar[0]*k+.5,D.j+D.bar[1]*k+.5)||[];ryn.intent=null;ryn.run=false}}
+ if(open&&AUTOD&&D.bar){D.ot=S.t;D.from=inside(D);const k=D.from?-1:1;ryn.path=path(ryn.x,ryn.z,D.i+D.bar[0]*k+.5,D.j+D.bar[1]*k+.5)||[];ryn.intent=null;ryn.run=false}}
 function doorAuto(){for(const k in DOORS){const D=DOORS[k];if(D.bar&&D.open&&!!inside(D)!==D.from&&Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5)>.7)setDoor(D,false)}}
 /* von innen verriegelte Tür: von drinnen Riegel zurückschieben (Fluchtweg), von draußen nichts zu machen */
 const inside=D=>D.bar&&(ryn.x-D.i-.5)*D.bar[0]+(ryn.z-D.j-.5)*D.bar[1]>.3;
-function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast(FEST?'Riegel zurück – Ryn huscht hindurch und zieht die Tür leise hinter sich zu.':'Riegel zurückgeschoben – die Tür ist offen.')}
+function unbar(D){if(!inside(D)){toast('Die Tür ist von innen verriegelt – von hier kommst du nicht hinein.');return}D.unl=true;sfx('clack',D.i+.5,D.j+.5,.6);setDoor(D,true);toast(AUTOD?'Riegel zurück – Ryn huscht hindurch und zieht die Tür leise hinter sich zu.':'Riegel zurückgeschoben – die Tür ist offen.')}
 /* nur wenn die Riegelseite wirklich nah ist – sonst liefe Ryn auf einem langen Umweg los */
 function walkable_inside(D){const p=path(ryn.x,ryn.z,D.i+D.bar[0]+.5,D.j+D.bar[1]+.5);return !!p&&p.length<13}
 function nearDoor(){let b=null,bd=1.6;for(const k in DOORS){const D=DOORS[k];if(!D.unl)continue;const d=Math.hypot(ryn.x-D.i-.5,ryn.z-D.j-.5);if(d<bd&&d>.55){bd=d;b=D}}return b}
 function doorBtn(){const D=S.over||ryn.cl?null:nearDoor(),b=$('doorb');b.hidden=!D;if(D)b.textContent=D.open?'Tür schließen':'Tür öffnen'}
 $('doorb').addEventListener('click',e=>{e.stopPropagation();const D=nearDoor();if(D)setDoor(D,!D.open)});
-function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||FEST&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
+function doorNotice(g){if(g.state==='alert'||g.def.tower)return;for(const k in DOORS){const D=DOORS[k];if(!D.open||D.chk||AUTOD&&D.bar&&S.t-D.ot<3)continue;/* kurzes Hindurchhuschen fällt nicht auf */
  const cx=D.i+.5,cz=D.j+.5,d=Math.hypot(cx-g.x,cz-g.z);if(d>7||d<.4)continue;const an=Math.atan2(cx-g.x,cz-g.z);if(Math.abs(wrap(an-g.a))>(g.def.knight?KHA:HA)+.15)continue;if(ray(g.x,g.z,an,d)<d-.6)continue;
  D.chk=true;const sd=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(D.i+a,D.j+b)).sort((p,q)=>Math.hypot(D.i+q[0]+.5-g.x,D.j+q[1]+.5-g.z)-Math.hypot(D.i+p[0]+.5-g.x,D.j+p[1]+.5-g.z))[0];
  if(!sd)continue;let tx=D.i+sd[0]*2+.5,tz=D.j+sd[1]*2+.5;if(!walk(tx|0,tz|0)){tx=D.i+sd[0]+.5;tz=D.j+sd[1]+.5}
@@ -1806,7 +1910,7 @@ function ground(sx,sy){const r=cv.getBoundingClientRect();v2.set((sx-r.left)/r.w
 function scr(x,y,z){const r=cv.getBoundingClientRect();v3.set(x,y,z).project(cam);return[r.left+(v3.x+1)/2*r.width,r.top+(1-v3.y)/2*r.height]}
 const pxu=()=>(cv.clientHeight||innerHeight)/VS;
 let lastTap={t:0,x:0,y:0};
-function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;return true}return false}
+function go(x,z,run){const p=pathNear(ryn.x,ryn.z,x,z);if(p){ryn.path=p;ryn.run=run;if(BARR)ryn.okP=nearPlank();return true}return false}
 /* Ziel-Ring: lila = schleichen, orange = rennen (laut), rot = Angriff */
 function mark(x,z,c){ringFx(x,z,.45,.6,c||0xcbb8ff)}
 function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<34;lastTap={t:dbl?0:now,x:sx,y:sy};const u=pxu();
@@ -1825,6 +1929,7 @@ function tap(sx,sy){if(paused||S.over)return;const now=performance.now(),dbl=now
     (früher stürmte sie bei jedem Tipp in Wachennähe los und lief dabei anderen Wachen in die Arme) */
  if(FEST&&!S.got){const V=VOGT,[px,py]=scr(V.x,.9,V.z);if(Math.hypot(px-sx,py-sy)<.4*u){toast(behind()?'Jetzt! Drück den Knopf „Schlüssel ins Wachs drücken“.':'Der Schlüssel hängt hinten an seinem Gürtel – komm von hinten, am besten während seiner Rede.');return}}
  for(const g of guards){if(g.down)continue;const[px,py]=scr(g.x,.8+g.y0,g.z);if(Math.hypot(px-sx,py-sy)<.5*u){
+  if(M.nohit){if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;toast('Nicht hier! Fehlt morgens ein Soldat, ändert der Hauptmann den Plan. Nur schleichen.');return}
   if(S.disg)break;/* verkleidet: einfach vorbeigehen */
   if(g.def.tower){toast('Diese Wache steht zu hoch – an sie kommst du nicht heran.');break}
   if(Math.hypot(g.x-ryn.x,g.z-ryn.z)>4.5)break;
@@ -1873,6 +1978,7 @@ $('bstory').textContent=M.story||'';$('bstory').hidden=!M.story;$('btext').textC
 if(M.img){$('bimg').src=M.img;$('bimg').alt=M.name;$('bimg').hidden=false}
 if(M.outImg)$('eimg').src=M.outImg;
 document.querySelectorAll('.cage').forEach(e=>e.hidden=!CAGE);
+if(M.nohit){document.querySelectorAll('.hit').forEach(e=>e.hidden=true);const t=document.querySelector('#brief .tip');t.textContent='Im kräftigen inneren Teil des Sichtkegels sieht dich eine Wache sofort, im blassen äußeren erst nach kurzer Zeit. Leere Betten und Vorhänge sind Verstecke. Niederschlagen ist hier tabu.'}
 document.querySelectorAll('.sling').forEach(e=>e.hidden=!SLING);
 document.querySelectorAll('.climb').forEach(e=>e.hidden=!CLIMB);
 document.querySelectorAll('.pick').forEach(e=>e.hidden=!Object.values(DOORS).some(D=>!D.bar));
@@ -1914,9 +2020,9 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  if(!paused&&!S.over)ambTick(rdt);
  if(!paused)lockTick(rdt);
  doorBtn();
- if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
+ if(!paused&&!S.over){let sc=1;if(S.slow>0){S.slow-=rdt;sc=.28}const dt=rdt*sc;S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);for(const g of guards)upGuard(g,dt);upProj(dt);hud()}
  $('flash').style.opacity=S.slow>0?(S.slow*.22).toFixed(3):'0';
- pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);
+ pose(ryn,rdt);pose(bram,rdt);festDraw(rdt);barrDraw(rdt);
  if(ryn.mixer)animChar(ryn,rdt,!ryn.moving?'idle':ryn.running?'run':'walk',{walk:ryn.moving?(ryn.running?RUN:SNEAK):0,run:RUN});
  if(bram.mixer){const v=bram.v||2.4;animChar(bram,rdt,bram.sit?'sit':!bram.moving?'idle':v>1.2&&bram.acts.run?'run':'walk',{walk:bram.moving?v:0,run:v});stoolUpd()}
  blowUpd(ryn,rdt);
@@ -1947,10 +2053,10 @@ function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;AT+=rdt;
  SEE.value.set(ryn.x,.6,ryn.z);
  cam.position.copy(target).addScaledVector(DIR,50);cam.lookAt(target);
  renderer.render(scene,cam);requestAnimationFrame(frame)}
-if(location.hash==='#test')window.NK={VOGT,GUESTS,get MD(){return MD},knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
+if(location.hash==='#test')window.NK={VOGT,GUESTS,get MD(){return MD},SLP,BARR,covered,seesRaw,hear,knock,blowUpd,cam,renderer,target,frame,AT:()=>AT,swapDress,forb,sees,path,ground,ryn,bram,guards,gate,go,M,MI,finish,get S(){return S},CHEST,torches,tap,scr,ammoBtn,
  get aim(){return aim},CLIMB,sfx,SFX,MUS,audioInit,DOORS,get DESK(){return DESK},get LOCK(){return LOCK},openLock,tryPin,closeLock,get AC(){return AC},scene,info:()=>({children:scene.children.length,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,calls:renderer.info.render.calls,prog:renderer.info.programs.length}),
  /* Zeitraffer für Tests: n Schritte Spielzeit rechnen, ohne zu zeichnen */
- step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
+ step(n,dt=.05){for(let k=0;k<n&&!S.over;k++){S.t+=dt;upRyn(dt);upBram(dt);upFest(dt);upBarr(dt);for(const g of guards)upGuard(g,dt);upProj(dt)}}};
 /* ---------- Hauptmenü und Abspann ----------
    Ohne ?m= in der Adresse (frischer Aufruf) erscheint das Hauptmenü. „Weiterspielen“ führt zur ersten noch nicht geschafften Mission. */
 const CREDIT_NAME='Messmann';
@@ -1963,7 +2069,7 @@ const CREDITS=[['h2','Nachtklinge'],['p','Akt 1 · Die Flucht'],
  ['h3','Schriften'],['p','Cinzel & Alegreya Sans<small>SIL Open Font License</small>'],
  ['h3','3D-Technik'],['p','three.js<small>MIT-Lizenz</small>'],
  ['h3','Mit Dank an'],['p','alle, die Ryn durch die Nacht begleitet haben'],
- ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>die erste Mission ist schon spielbar</small>']];
+ ['h3','Weiter geht es in'],['p','Akt 2 · Der Coup<small>die ersten Missionen sind schon spielbar</small>']];
 function openRoll(){const r=$('rollin');r.innerHTML='';for(const[t,h]of CREDITS){const e=document.createElement(t);e.innerHTML=h;r.appendChild(e)}
  $('rollx').hidden=false;$('rollend').hidden=true;r.style.animation='none';void r.offsetWidth;r.style.animation='';$('roll').hidden=false}
 $('rollin').addEventListener('animationend',()=>{$('rollend').hidden=false;$('rollx').hidden=true});
